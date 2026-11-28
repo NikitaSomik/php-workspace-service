@@ -6,12 +6,12 @@ namespace App\Tests\Application\Workspace;
 
 use App\AuditLog\Enum\AuditLogEntityType;
 use App\AuditLog\Repository\AuditLogRepository;
-use App\Auth\Contract\UserRegistered;
 use App\Auth\Entity\User;
 use App\Auth\Repository\UserRepository;
 use App\Fixtures\Auth\UserFactory;
 use App\Fixtures\Workspace\WorkspaceFactory;
 use App\Tests\ApiTestCase;
+use App\Tests\Support\FailOnUserRegistered;
 use App\Workspace\Entity\Workspace;
 use App\Workspace\Enum\WorkspaceRole;
 use App\Workspace\Repository\WorkspaceRepository;
@@ -70,10 +70,7 @@ final class WorkspaceControllerTest extends ApiTestCase
     #[Test]
     public function registrationShouldBeUndoneWhenWhatItSetsOffFails(): void
     {
-        static::getContainer()->get('event_dispatcher')->addListener(
-            UserRegistered::class,
-            static fn () => throw new \RuntimeException('The personal workspace could not be created.'),
-        );
+        static::getContainer()->get(FailOnUserRegistered::class)->enable();
 
         $this->post($this->route('api_auth_register'), ['email' => 'new@example.com', 'password' => 'secret123']);
 
