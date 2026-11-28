@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/NikitaSomik/symfony-todo-app/actions/workflows/ci.yml/badge.svg)
 ![PHP](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)
-![Symfony](https://img.shields.io/badge/Symfony-8.1-000000?logo=symfony&logoColor=white)
+![Symfony](https://img.shields.io/badge/Symfony-8.2-000000?logo=symfony&logoColor=white)
 ![PHPStan](https://img.shields.io/badge/PHPStan-level%2010-brightgreen)
 
 A task API built as a modular Symfony monolith. The domain is small on purpose: the
@@ -167,7 +167,7 @@ maintainer ([0039](docs/adr/0039-a-review-bot-reviews-against-the-rules-and-clau
 
 ## Stack
 
-PHP 8.5 · Symfony 8.1 · Doctrine ORM · PostgreSQL 18 · Redis · RabbitMQ · Mailpit · Docker Compose
+PHP 8.5 · Symfony 8.2 · Doctrine ORM · PostgreSQL 18 · Redis · RabbitMQ · Mailpit · Docker Compose
 
 ## Quick start
 

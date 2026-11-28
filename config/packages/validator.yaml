@@ -7,6 +7,10 @@ framework:
 
 when@test:
     framework:
+        validation:
+            # Symfony 8.2 turns the check off when `framework.test` is on; it stays on here.
+            not_compromised_password:
+                enabled: true
         # The check runs in tests against PwnedPasswordsStub instead of haveibeenpwned.com.
         http_client:
             mock_response_factory: App\Tests\Support\PwnedPasswordsStub
