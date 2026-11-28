@@ -8,6 +8,12 @@ framework:
             # blocklisted on logout would be forgotten before the next request.
             cache.jwt_blocklist:
                 adapter: cache.adapter.filesystem
-            # Same for login throttling counters; ApiTestCase clears this pool before every test.
-            cache.rate_limiter:
-                adapter: cache.adapter.filesystem
+
+services:
+    # Same for the rate limiter counters. Since Symfony 8.2 RateLimiterBundle defines this pool
+    # itself and overwrites a `framework.cache.pools` entry of the same name, so it is a service here.
+    # ApiTestCase clears it before every test, which also covers counters left by an interrupted run.
+    cache.rate_limiter:
+        parent: cache.adapter.filesystem
+        tags:
+            - { name: cache.pool }

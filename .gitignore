@@ -5,6 +5,7 @@
 
 ###> symfony/framework-bundle ###
 /config/reference.php
+/config/schema.json
 /.env.local
 /.env.local.php
 /.env.*.local
