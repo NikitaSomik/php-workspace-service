@@ -234,67 +234,10 @@ lives in `Message/`, and its one handler in `Handler/`, named after the message 
 
 ### How a fact reaches its handler
 
-The path of `TaskAssigned`, from the request that assigns a task to the email
-([0040](adr/0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md),
-[0024](adr/0024-the-assignee-is-told-by-email-from-the-worker.md)):
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Client
-    participant S as AssignTask<br/>(php-fpm)
-    participant DB as PostgreSQL
-    participant R as worker-outbox
-    participant MQ as RabbitMQ
-    participant W as worker
-    participant M as Mail server
-
-    C->>S: PUT /tasks/{id}/assignee
-    Note right of S: before the transaction: 404, 403, 422
-    Note over S,DB: one transaction
-    S->>S: assign the task, TaskUpdated → audit entry
-    S->>DB: EventPublisher → INSERT INTO messenger_outbox
-    S->>DB: flush, COMMIT: the task, its audit entry and the fact
-    S-->>C: 200 + the task
-    R->>DB: every second: SELECT … FOR UPDATE SKIP LOCKED
-    R->>MQ: publish TaskAssigned to the async queue
-    R->>DB: DELETE the row
-    MQ->>W: TaskAssigned
-    W->>DB: read the task and the assignee's email
-    W->>M: "You were assigned …"
-    W->>MQ: ack
-```
-
-Who does what:
-
-1. **php-fpm, `AssignTask`** checks that the caller may assign the task, before any
-   transaction, as every endpoint does.
-2. **php-fpm, inside `wrapInTransaction`**: the task is assigned, `TaskUpdated` reaches the
-   audit log through the event dispatcher, and, when the assignee changed, `EventPublisher`
-   dispatches `TaskAssigned` on `event.bus`. Messenger routes it to `async`, whose outbox,
-   the transport `async.outbox`, inserts a row into `messenger_outbox` on the connection of
-   the transaction. Nothing has left PostgreSQL yet.
-3. **PostgreSQL** commits the task, the audit entry and the row together. A failure anywhere
-   before the commit rolls all three back and the request answers `500`: no email can tell
-   of an assignment that did not happen. `ReassignTasks`, the hand-over, does the same with
-   one row per task.
-4. **`worker-outbox`** takes committed rows once a second, `SKIP LOCKED` so that a second
-   relay would never take the same row, publishes each to RabbitMQ's `async` queue, then
-   deletes it. It calls no handler.
-5. **`worker`** hands the message to `SendTaskAssignedEmail`, which reads the task as it is
-   now: nothing to oneself, nothing for a task deleted, handed on or out of the assignee's
-   reach. Otherwise it sends the email and acknowledges the message.
-
-When something fails:
-
-| Fails | What happens |
-|---|---|
-| The flush, the commit, or the insert into the outbox | Everything is rolled back, the fact with it; `500`, and a retry is safe |
-| RabbitMQ is down | Facts wait in the outbox; the relay retries each 20 times, from 1 s, doubling, at most 5 min apart, about an hour; then it goes to `failed`, and `messenger:failed:retry` sends it on |
-| `worker-outbox` is not running | Facts wait in the outbox, nothing is lost; `make queue-stats` shows `async.outbox` growing |
-| The relay dies after taking a row, before sending it | The row is offered again after 5 minutes (`redeliver_timeout`) |
-| The relay dies after sending, before deleting | The fact is sent twice and the email may go twice, until the inbox |
-| The mail server | `worker` retries 3 times, after 1, 2 and 4 s; then the message goes to `failed` |
+A fact a module publishes for others, such as `TaskAssigned`, is written to the outbox, a
+table, in the transaction of its change; `worker-outbox` relays it to RabbitMQ once it is
+committed, and `worker` hands it to its handler. The steps, what happens when each one fails,
+what the approach gives and costs, and when to use it: [The outbox](outbox.md).
 
 ## Authentication
 

@@ -212,10 +212,11 @@ Mail sent in development goes to Mailpit and never leaves the machine: read it a
 
 Messages for background work go to RabbitMQ (<http://127.0.0.1:15672>, `guest` / `guest`) and
 are handled by the `worker` container. A fact first waits in the outbox, a PostgreSQL table,
-until `worker-outbox` relays it to RabbitMQ. A message that still fails after its retries is kept
-in PostgreSQL: `make queue-failed` lists them, `make queue-stats` counts what is waiting. The
-worker runs the code it started with, so `make restart-worker` after changing a handler, and
-`docker compose restart worker-outbox` after changing a fact's class.
+until `worker-outbox` relays it to RabbitMQ ([how it works](docs/outbox.md)). A message that
+still fails after its retries is kept in PostgreSQL: `make queue-failed` lists them,
+`make queue-stats` counts what is waiting. The worker runs the code it started with, so
+`make restart-worker` after changing a handler, and `docker compose restart worker-outbox`
+after changing a fact's class.
 
 ## Commands
 
