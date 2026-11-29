@@ -1,8 +1,8 @@
 # 0039. A review bot reviews against the project's rules, without the session, and Claude triages its findings
 
 - Status: accepted
-- Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
-- Implemented in: #PR
+- Date: 2026-11-26
+- Implemented in: #147
 
 ## Context
 
