@@ -35,9 +35,10 @@ carries no fact that could be lost. The outbox is weighed on its own.
 
 ## Decision
 
-- **The `async` transport has an outbox** on Doctrine's transport, in a table of its own,
-  `messenger_outbox`, created by a migration like the one of `failed`:
-  `outbox: 'doctrine://default?table_name=messenger_outbox&queue_name=outbox&redeliver_timeout=300&auto_setup=0'`.
+- **The `async` transport has an outbox**, the transport `async.outbox`, on Doctrine's
+  transport, in a table of its own, `messenger_outbox`, created by a migration like the one
+  of `failed`:
+  `doctrine://default?table_name=messenger_outbox&queue_name=outbox&redeliver_timeout=300&auto_setup=0`.
   Everything routed to `async` goes through it; today that is `TaskAssigned`.
 - **The outbox does not share `messenger_messages` with `failed`.** Its rows are written
   and deleted for every fact and live seconds; failed messages are rare and wait for days.
@@ -45,6 +46,13 @@ carries no fact that could be lost. The outbox is weighed on its own.
 - **A row the relay took and did not delete is offered again after five minutes**
   (`redeliver_timeout=300`, against Doctrine's default hour). Sending to RabbitMQ takes
   milliseconds, so five minutes cannot catch a relay that is still working.
+- **The relay waits out RabbitMQ for about an hour.** `async.outbox` is configured as a
+  transport of its own, with retries of its own: 20, from one second, doubling, at most
+  five minutes apart (`max_retries: 20, delay: 1000, multiplier: 2, max_delay: 300000`),
+  about 63 minutes in all. A restart, a deploy or a short outage of RabbitMQ passes without
+  anyone stepping in; a fact still unsent after that goes to `failed`, where `messenger:failed:retry`
+  sends it on. `async` keeps Symfony's three retries, one, two and four seconds apart,
+  for a failed email.
 - **A fact is published inside the transaction of its change**, through `EventPublisher`,
   in `AssignTask` and `ReassignTasks`, and in every service that publishes a fact from now
   on. A rolled-back change takes its fact with it; a committed one cannot lose it.
@@ -78,6 +86,15 @@ carries no fact that could be lost. The outbox is weighed on its own.
   setting a busy outbox needs; the outbox's dead rows would bloat the table of failed
   messages. Moving later means draining the rows that wait in the old table during a
   deploy; today the table is empty.
+- **Let the outbox inherit the retries of `async`**, as a DSN in the `outbox` option does.
+  Nothing to configure, but three retries in seven seconds: a RabbitMQ down longer sends
+  the fact to `failed`, and until there are alerts (ticket 014) nobody knows it must be
+  retried. The outbox is there to wait out the broker.
+- **Lengthen the retries of `async` itself.** One setting, but the same strategy retries a
+  failed email in `worker`, which would then retry for an hour too.
+- **Retry for ever**, with a `max_retries` without a practical end. Nothing would ever reach
+  `failed`, but a RabbitMQ down for more than an hour is an incident, and its facts are
+  easier to see in `failed` than among the rows waiting in the outbox.
 - **Keep Doctrine's `redeliver_timeout` of an hour.** A relay that dies between taking a
   row and deleting it would delay that email by an hour.
 - **Let `worker` relay as well** (`messenger:consume async.outbox async`). No new process,
@@ -105,6 +122,12 @@ carries no fact that could be lost. The outbox is weighed on its own.
   `async.outbox` beside the other transports; an alert on its length waits for metrics
   (ticket 014). `make restart-worker` restarts only `worker` and has to restart
   `worker-outbox` too.
+- `async.outbox` no longer takes the settings of `async`, as an outbox built from a DSN
+  does: a `failure_transport` or `sign` given to `async` later has to be given to it too.
+- An hour is a setting, not a rule: shorter once an alert on the outbox exists (ticket
+  014), longer if RabbitMQ is ever seen down for longer. While RabbitMQ is down, every
+  waiting fact is tried again on its own schedule; each attempt fails fast and costs the
+  relay one rewritten row.
 - The relay polls the table once a second: one query a second, and up to a second more
   before an email leaves. Postgres's `LISTEN/NOTIFY` (`use_notify`) is the answer if either
   starts to matter.

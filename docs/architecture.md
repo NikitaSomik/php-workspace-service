@@ -85,7 +85,7 @@ flowchart LR
 
 One codebase runs as php-fpm and workers: php-fpm answers requests, and the worker handles what
 the request does not wait for. A module writes a fact to the outbox, a table, in the transaction of its change;
-`worker-outbox` takes it to RabbitMQ once committed
+`worker-outbox` takes it to RabbitMQ once committed, and keeps trying for about an hour while RabbitMQ is down
 ([0040](adr/0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md)).
 Today the only such fact is `TaskAssigned`. A message that still fails after its
 retries is kept in PostgreSQL. Stripe's webhook reaches php-fpm outside `/api`, guarded

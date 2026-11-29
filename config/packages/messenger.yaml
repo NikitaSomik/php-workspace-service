@@ -22,7 +22,16 @@ framework:
             # A fact is written to the outbox in its change's transaction; worker-outbox relays it (ADR 0040).
             async:
                 dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
-                outbox: 'doctrine://default?table_name=messenger_outbox&queue_name=outbox&redeliver_timeout=300&auto_setup=0'
+                outbox: async.outbox
+            # Retries of its own, so that a relay waits out RabbitMQ for about an hour before a fact goes
+            # to failed, while a failed email keeps the three quick retries of async (ADR 0040).
+            async.outbox:
+                dsn: 'doctrine://default?table_name=messenger_outbox&queue_name=outbox&redeliver_timeout=300&auto_setup=0'
+                retry_strategy:
+                    max_retries: 20
+                    delay: 1000
+                    multiplier: 2
+                    max_delay: 300000
             # Exactly one consumer: two syncs of one subscription never run at once (ADR 0037).
             # A second one needs a lock per workspace or a single active consumer first.
             stripe_events:

@@ -49,7 +49,8 @@ The rules it enforces now:
   unless they assigned it themselves — and not if by then the task is gone, held by someone
   else, or out of their reach ([0024](docs/adr/0024-the-assignee-is-told-by-email-from-the-worker.md)).
   The announcement is written with the assignment and leaves only if it commits, so a
-  broker that is down a moment later loses nothing
+  broker that is down a moment later loses nothing: the relay keeps trying for about an
+  hour, after which the announcement waits in `failed` to be sent on by hand
   ([0040](docs/adr/0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md)).
 - **People work together in workspaces.** A workspace has owners, members and viewers,
   always at least one owner, and every user starts with a personal one
