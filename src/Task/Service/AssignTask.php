@@ -33,16 +33,16 @@ final readonly class AssignTask
 
         $previousAssigneeId = $task->getAssigneeId();
 
-        $this->em->wrapInTransaction(function () use ($task, $assigneeId, $actorId): void {
+        $this->em->wrapInTransaction(function () use ($task, $assigneeId, $actorId, $previousAssigneeId): void {
             $previousState = TaskState::fromTask($task);
 
             $task->assignTo($assigneeId);
             $this->eventDispatcher->dispatch(TaskUpdated::from($task, $actorId, $previousState));
-        });
 
-        if ($previousAssigneeId !== $assigneeId) {
-            $this->events->publish(new TaskAssigned($task->getId(), $task->getWorkspaceId(), assigneeId: $assigneeId, actorId: $actorId));
-        }
+            if ($previousAssigneeId !== $assigneeId) {
+                $this->events->publish(new TaskAssigned($task->getId(), $task->getWorkspaceId(), assigneeId: $assigneeId, actorId: $actorId));
+            }
+        });
 
         return $task;
     }

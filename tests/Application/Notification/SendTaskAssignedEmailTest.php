@@ -11,6 +11,7 @@ use App\Fixtures\Workspace\WorkspaceFactory;
 use App\Task\Contract\TaskAssigned;
 use App\Task\Entity\Task;
 use App\Tests\ApiTestCase;
+use App\Tests\Support\OutboxRelay;
 use App\Workspace\Entity\Workspace;
 use App\Workspace\Enum\WorkspaceRole;
 use PHPUnit\Framework\Attributes\Test;
@@ -45,6 +46,11 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
         self::assertResponseStatusCodeSame(200);
     }
 
+    private function outbox(): OutboxRelay
+    {
+        return static::getContainer()->get(OutboxRelay::class);
+    }
+
     /**
      * Read it before the next request: that one boots a new container with an empty queue.
      *
@@ -52,6 +58,8 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
      */
     private function queued(): array
     {
+        $this->outbox()->relayEverythingWaiting();
+
         /** @var InMemoryTransport $queue */
         $queue = static::getContainer()->get('messenger.transport.async');
 
@@ -101,11 +109,11 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
     }
 
     #[Test]
-    public function assignmentShouldOnlyBeQueuedByTheRequest(): void
+    public function assignmentShouldOnlyBeWrittenToTheOutboxByTheRequest(): void
     {
         $this->assign($this->task(), $this->colleague);
 
-        self::assertCount(1, $this->queued());
+        self::assertSame(1, $this->outbox()->countWaiting());
         self::assertEmailCount(0);
     }
 

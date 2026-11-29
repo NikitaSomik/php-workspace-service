@@ -42,6 +42,7 @@ flowchart LR
     subgraph system [Todo app API]
         nginx[nginx]
         app[php-fpm<br/>Symfony 8.1]
+        relay[worker-outbox<br/>messenger:consume async.outbox]
         worker[worker<br/>messenger:consume async]
         stripeworker[worker-stripe-events<br/>messenger:consume stripe_events<br/>one process]
         db[(PostgreSQL 18)]
@@ -68,7 +69,9 @@ flowchart LR
     client -->|WebRTC, with the LiveKit<br/>token Meet issued| livekit
     app -->|tasks, users, refresh tokens,<br/>audit log, full-text search,<br/>workspaces' Stripe customers| db
     app -->|JWT blocklist, rate-limit counters,<br/>Stripe price ids, query results<br/>in production| redis
-    app -->|events, after the commit| mq
+    app -->|facts, in the transaction<br/>of their change: the outbox| db
+    relay -->|takes committed facts<br/>from the outbox| db
+    relay -->|facts| mq
     mq -->|async queue| worker
     worker -->|reads the task and the email;<br/>keeps messages that still fail| db
     worker -->|SMTP| mail
@@ -80,13 +83,14 @@ flowchart LR
     app -->|HTTPS: 3 s to connect,<br/>30 s an attempt, one retry| stripe
 ```
 
-One codebase runs as two processes: php-fpm answers requests, and the worker handles what
-the request does not wait for. A module announces a fact only after its transaction commits
-([0023](adr/0023-facts-announced-after-the-commit.md)); the facts with a reaction in the
-worker go to RabbitMQ, today only `TaskAssigned`. A message that still fails after its
+One codebase runs as php-fpm and workers: php-fpm answers requests, and the worker handles what
+the request does not wait for. A module writes a fact to the outbox, a table, in the transaction of its change;
+`worker-outbox` takes it to RabbitMQ once committed, and keeps trying for about an hour while RabbitMQ is down
+([0040](adr/0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md)).
+Today the only such fact is `TaskAssigned`. A message that still fails after its
 retries is kept in PostgreSQL. Stripe's webhook reaches php-fpm outside `/api`, guarded
 only by its signature; the request reads only the event's type and the subscription's
-id, and queues the id on `stripe_events`. A second worker consumes only `stripe_events` and must run
+id, and queues the id on `stripe_events`. `worker-stripe-events` consumes only `stripe_events` and must run
 as exactly one process: it fetches a subscription from Stripe and is the only writer of its
 copy, so two syncs of one subscription never run at once
 ([0037](adr/0037-a-stripe-webhook-is-a-signal-to-fetch-the-subscription-again.md)). A second
@@ -227,6 +231,13 @@ Work a module queues for itself is not a reaction to an event: its message, name
 lives in `Message/`, and its one handler in `Handler/`, named after the message with
 `Handler`, since the verb is already the message's name
 (`Billing/Message/SyncSubscription`, `Billing/Handler/SyncSubscriptionHandler`).
+
+### How a fact reaches its handler
+
+A fact a module publishes for others, such as `TaskAssigned`, is written to the outbox, a
+table, in the transaction of its change; `worker-outbox` relays it to RabbitMQ once it is
+committed, and `worker` hands it to its handler. The steps, what happens when each one fails,
+what the approach gives and costs, and when to use it: [The outbox](outbox.md).
 
 ## Authentication
 

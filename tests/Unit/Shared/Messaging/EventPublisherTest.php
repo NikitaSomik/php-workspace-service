@@ -7,7 +7,6 @@ namespace App\Tests\Unit\Shared\Messaging;
 use App\Shared\Messaging\EventPublisher;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\AbstractLogger;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Exception\TransportException;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -28,36 +27,20 @@ final class EventPublisherTest extends TestCase
         };
     }
 
-    private function logger(): AbstractLogger
-    {
-        return new class extends AbstractLogger {
-            /** @var list<array{level: mixed, message: string, context: array<mixed>}> */
-            public array $records = [];
-
-            public function log($level, \Stringable|string $message, array $context = []): void
-            {
-                $this->records[] = ['level' => $level, 'message' => (string) $message, 'context' => $context];
-            }
-        };
-    }
-
     #[Test]
-    public function eventThatCannotReachItsTransportShouldBeLoggedInsteadOfFailingTheRequest(): void
+    public function factThatCannotBeWrittenShouldFailTheCaller(): void
     {
-        $logger = $this->logger();
-        $publisher = new EventPublisher($this->busThatThrows(new TransportException('The broker is down.')), $logger);
+        $publisher = new EventPublisher($this->busThatThrows(new TransportException('The outbox could not be written.')));
+
+        $this->expectException(TransportException::class);
 
         $publisher->publish(new \stdClass());
-
-        self::assertCount(1, $logger->records);
-        self::assertSame('error', $logger->records[0]['level']);
-        self::assertSame(\stdClass::class, $logger->records[0]['context']['event']);
     }
 
     #[Test]
     public function failureOfAListenerShouldNotBeHidden(): void
     {
-        $publisher = new EventPublisher($this->busThatThrows(new \LogicException('A listener failed.')), $this->logger());
+        $publisher = new EventPublisher($this->busThatThrows(new \LogicException('A listener failed.')));
 
         $this->expectException(\LogicException::class);
 

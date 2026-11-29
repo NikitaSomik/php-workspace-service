@@ -13,6 +13,8 @@ use App\Task\Entity\Task;
 use App\Task\Enum\TaskStatus;
 use App\Tests\ApiTestCase;
 use App\Tests\Support\AuditLogFailureToggle;
+use App\Tests\Support\FlushFailureToggle;
+use App\Tests\Support\OutboxRelay;
 use App\Workspace\Entity\Workspace;
 use App\Workspace\Enum\WorkspaceRole;
 use PHPUnit\Framework\Attributes\Test;
@@ -58,8 +60,13 @@ final class TaskAssignedTest extends ApiTestCase
         $this->post($this->route('api_workspace_task_reassign', ['id' => $this->workspace->getId()->toRfc4122()]), ['from' => $from->id(), 'to' => $to->id()]);
     }
 
+    private function outbox(): OutboxRelay
+    {
+        return static::getContainer()->get(OutboxRelay::class);
+    }
+
     /** @return list<TaskAssigned> */
-    private function published(): array
+    private function queued(): array
     {
         /** @var InMemoryTransport $queue */
         $queue = static::getContainer()->get('messenger.transport.async');
@@ -68,6 +75,18 @@ final class TaskAssignedTest extends ApiTestCase
             array_map(static fn (Envelope $envelope): object => $envelope->getMessage(), $queue->getSent()),
             static fn (object $message): bool => $message instanceof TaskAssigned,
         ));
+    }
+
+    /**
+     * What reaches the queue once worker-outbox has relayed what the request wrote.
+     *
+     * @return list<TaskAssigned>
+     */
+    private function published(): array
+    {
+        $this->outbox()->relayEverythingWaiting();
+
+        return $this->queued();
     }
 
     #[Test]
@@ -131,6 +150,36 @@ final class TaskAssignedTest extends ApiTestCase
     }
 
     #[Test]
+    public function assignmentThatFailsAfterItsFactIsWrittenShouldAnnounceNothing(): void
+    {
+        $task = $this->task();
+        $failure = static::getContainer()->get(FlushFailureToggle::class);
+        $failure->enable();
+
+        $this->assign($task, $this->colleague);
+        self::assertResponseStatusCodeSame(500);
+
+        self::assertSame(1, $failure->outboxRowsAtFailure());
+        self::assertSame(0, $this->outbox()->countWaiting());
+        self::assertSame([], $this->published());
+    }
+
+    #[Test]
+    public function announcementShouldWaitInTheOutboxUntilItIsRelayed(): void
+    {
+        $task = $this->task();
+
+        $this->assign($task, $this->colleague);
+        self::assertResponseStatusCodeSame(200);
+
+        self::assertSame([], $this->queued());
+        self::assertSame(1, $this->outbox()->countWaiting());
+
+        self::assertCount(1, $this->published());
+        self::assertSame(0, $this->outbox()->countWaiting());
+    }
+
+    #[Test]
     public function takingATaskOffItsAssigneeShouldAnnounceNothing(): void
     {
         $task = $this->task($this->colleague);
@@ -172,6 +221,22 @@ final class TaskAssignedTest extends ApiTestCase
         $this->reassign($this->colleague, $this->user);
         self::assertResponseStatusCodeSame(500);
 
+        self::assertSame([], $this->published());
+    }
+
+    #[Test]
+    public function handOverThatFailsAfterItsFactsAreWrittenShouldAnnounceNothing(): void
+    {
+        $this->task($this->colleague);
+        $this->task($this->colleague);
+        $failure = static::getContainer()->get(FlushFailureToggle::class);
+        $failure->enable();
+
+        $this->reassign($this->colleague, $this->user);
+        self::assertResponseStatusCodeSame(500);
+
+        self::assertSame(2, $failure->outboxRowsAtFailure());
+        self::assertSame(0, $this->outbox()->countWaiting());
         self::assertSame([], $this->published());
     }
 }

@@ -187,10 +187,10 @@ Each decision, with the alternatives that lost and what it costs, is an
 
 - [x] `Task\Contract\TaskAssigned`, published after the commit on an event bus ([ADR 0023](adr/0023-facts-announced-after-the-commit.md))
 - [x] Email to the assignee, through the queue and Mailer — not to the one who assigned, not to someone who has since lost access ([ADR 0024](adr/0024-the-assignee-is-told-by-email-from-the-worker.md))
-- [ ] A notification recorded once, so a message delivered twice does not send two emails
+- [ ] A notification recorded once, so a message delivered twice does not send two emails — with Messenger's inbox
 - [ ] One email for a hand-over of many tasks, instead of one per task
 - [ ] In-app inbox — `GET /api/v1/notifications`, mark as read
-- [ ] Transactional outbox from Symfony 8.2, so an announcement cannot be lost
+- [x] Transactional outbox from Symfony 8.2, so an announcement cannot be lost — a fact written in its change's transaction, relayed by `worker-outbox` ([ADR 0040](adr/0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md))
 
 ---
 
@@ -205,7 +205,7 @@ Each decision, with the alternatives that lost and what it costs, is an
 - [x] Checkout for the first purchase — `POST /workspaces/{id}/billing/checkout`, owners only (`manage_billing`), a price found by its lookup key, one Stripe customer per workspace, `409 already_subscribed` from our plan or Stripe's subscriptions, `503 payment_provider_unavailable` with `Retry-After`
 - [x] One open Checkout page per workspace — a new page closes the others, a paid one answers `409` ([ADR 0033](adr/0033-a-workspace-has-one-open-checkout-page.md))
 - [x] Webhooks — `POST /webhooks/stripe` with its signature checked, `SyncSubscription` on `stripe_events` with one consumer, the subscription fetched again and written with its status, one row per subscription, `GET /workspaces/{id}/billing`; a second subscription for the same customer logged as an `error` with both ids and refunded by hand ([ADR 0037](adr/0037-a-stripe-webhook-is-a-signal-to-fetch-the-subscription-again.md), [ADR 0033](adr/0033-a-workspace-has-one-open-checkout-page.md))
-- [ ] Plan changes — `POST /workspaces/{id}/billing/plan-change` answering `next: redirect` to the Customer Portal, and the outbox on Messenger's Doctrine transport with it
+- [ ] Plan changes — `POST /workspaces/{id}/billing/plan-change` answering `next: redirect` to the Customer Portal
 - [ ] Email to owners over a limit, thirty days ahead; a release plan and runbook, rehearsed on seeded data
 - [ ] `BILLING_LIMITS=on`, then the setting removed
 - [ ] Stripe Tax for VAT in the EU

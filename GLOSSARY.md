@@ -71,8 +71,16 @@ One row of the audit log.
 _Avoid_: activity, log line
 
 **Fact**:
-Something that happened in a module, announced to the others after the commit; its class is named in the past tense.
+Something that happened in a module, announced to the others: written in the transaction of the change, delivered after the commit; its class is named in the past tense.
 _Avoid_: notification, message (for the fact itself)
+
+**Outbox**:
+The table a fact is written to in the transaction of its change, so that it is kept if and only if the change is. Messenger's `outbox` option of a transport, in `messenger_outbox`.
+_Avoid_: event store, queue (for the table)
+
+**Relay**:
+The process that takes committed facts from the outbox to RabbitMQ and deletes them: `worker-outbox`. It runs no handler.
+_Avoid_: publisher, dispatcher, forwarder
 
 ## Meetings
 

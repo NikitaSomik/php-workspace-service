@@ -71,6 +71,11 @@ longer be allowed to read it ([0011](0011-foreign-task-answers-404.md)).
   name and fields included, and messages may wait in the queue across a deploy. Its class is
   renamed or its constructor changed only compatibly — a new field with a default — or after
   the queue has drained.
+  *Corrected on 2026-11-29, in #151: a new field with a default is not compatible.
+  Unserializing does not run the constructor, so a new promoted property stays
+  uninitialized in an old copy and reading it throws. The class changes only after no copy
+  waits in the outbox, the queue or `failed`, or together with code that reads the old
+  copies.*
 - Routing is per message, not per listener: every listener of `TaskAssigned` runs in the
   worker. A listener that must run in the request needs its own message, or the routing
   revisited.
