@@ -64,8 +64,8 @@ queue-stats:    ## Count the messages waiting in each transport
 queue-failed:   ## List the messages that failed for good
 	$(EXEC) php bin/console messenger:failed:show
 
-restart-worker: ## Restart the worker: it keeps the code it started with
-	docker compose restart worker
+restart-worker: ## Restart the worker and the relay: they keep the code they started with
+	docker compose restart worker worker-outbox
 
 ## —— Code Quality —————————————————————————————————
 run-phpstan:    ## Run PHPStan static analysis
