@@ -214,9 +214,8 @@ Messages for background work go to RabbitMQ (<http://127.0.0.1:15672>, `guest` /
 are handled by the `worker` container. A fact first waits in the outbox, a PostgreSQL table,
 until `worker-outbox` relays it to RabbitMQ ([how it works](docs/outbox.md)). A message that
 still fails after its retries is kept in PostgreSQL: `make queue-failed` lists them,
-`make queue-stats` counts what is waiting. The worker runs the code it started with, so
-`make restart-worker` after changing a handler, and `docker compose restart worker-outbox`
-after changing a fact's class.
+`make queue-stats` counts what is waiting. The worker and the relay run the code they
+started with, so `make restart-worker` after changing a handler or a fact's class.
 
 ## Commands
 

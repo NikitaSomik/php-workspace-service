@@ -1,7 +1,7 @@
 # 0040. A fact is written to the outbox in the transaction of its change, and a relay takes it to the queue
 
 - Status: accepted
-- Date: YYYY-MM-DD
+- Date: 2026-11-29
 - Implemented in: #151
 
 ## Context

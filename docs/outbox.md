@@ -237,8 +237,8 @@ In this application that means: every fact a module publishes for others goes th
 
 - **Deploy:** run the migrations, start `worker-outbox` with the new code. Facts written
   before it starts wait in the outbox; nothing is lost if it starts a little later.
-- **After changing a fact's class or the relay's configuration:**
-  `docker compose restart worker-outbox`, as `worker` is restarted after changing a handler.
+- **After changing a fact's class, a handler or the relay's configuration:**
+  `make restart-worker`, which restarts `worker` and `worker-outbox`.
 - **Looking:** `make queue-stats` counts what is ready to go in each transport,
   `async.outbox` included; a fact waiting for its next retry is not ready, so it is not
   counted. Every row still in the outbox, ready or not:
