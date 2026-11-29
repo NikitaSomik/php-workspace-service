@@ -19,6 +19,17 @@ returns and logs it when it cannot be sent. That leaves two holes it names itsel
   happened, or reads the task before the commit and mails nothing. Nothing calls
   `AssignTask` or `ReassignTasks` that way yet, and nothing would warn if something did.
 
+```mermaid
+sequenceDiagram
+    participant S as AssignTask
+    participant DB as PostgreSQL
+    participant MQ as RabbitMQ
+    S->>DB: wrapInTransaction: the task, its audit entry, COMMIT
+    S->>MQ: then EventPublisher: TaskAssigned
+    Note over S,MQ: RabbitMQ unreachable: a log line, and the fact is lost
+    Note over S,DB: inside an outer transaction the COMMIT was a savepoint:<br/>the fact has left, and the outer transaction can still roll back
+```
+
 0023 deferred the transactional outbox because building it by hand meant custom
 infrastructure that Symfony 8.2 would replace. 8.2 shipped it: a transport takes an
 `outbox` option, Messenger writes the message to a table through the
