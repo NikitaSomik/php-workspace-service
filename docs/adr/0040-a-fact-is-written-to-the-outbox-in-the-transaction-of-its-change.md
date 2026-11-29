@@ -133,6 +133,8 @@ carries no fact that could be lost. The outbox is weighed on its own.
   `async.outbox` beside the other transports; an alert on its length waits for metrics
   (ticket 014). `make restart-worker` restarts only `worker` and has to restart
   `worker-outbox` too.
+  *Extended on 2026-11-29, in #152: `make restart-worker` restarts `worker-outbox` with
+  `worker`.*
 - `async.outbox` no longer takes the settings of `async`, as an outbox built from a DSN
   does: a `failure_transport` or `sign` given to `async` later has to be given to it too.
 - An hour is a setting, not a rule: shorter once an alert on the outbox exists (ticket
