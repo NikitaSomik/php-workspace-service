@@ -32,6 +32,13 @@ services:
     environment:
       XDEBUG_MODE: "off"
 
+  worker-outbox:
+    extends:
+      service: app
+    command: ["php", "bin/console", "messenger:consume", "async.outbox", "--time-limit=3600", "--memory-limit=128M"]
+    environment:
+      XDEBUG_MODE: "off"
+
   worker-stripe-events:
     extends:
       service: app

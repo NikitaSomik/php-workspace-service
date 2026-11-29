@@ -47,12 +47,12 @@ final readonly class ReassignTasks
                 $this->eventDispatcher->dispatch(TaskUpdated::from($task, $actorId, $previousState));
             }
 
+            foreach ($tasks as $task) {
+                $this->events->publish(new TaskAssigned($task->getId(), $task->getWorkspaceId(), assigneeId: $toUserId, actorId: $actorId));
+            }
+
             return $tasks;
         });
-
-        foreach ($tasks as $task) {
-            $this->events->publish(new TaskAssigned($task->getId(), $task->getWorkspaceId(), assigneeId: $toUserId, actorId: $actorId));
-        }
 
         return $tasks;
     }

@@ -7,7 +7,10 @@ use App\Billing\Payment\PaymentProvider;
 use App\Tests\Support\AuditLogFailureToggle;
 use App\Tests\Support\ConcurrentTokenExchange;
 use App\Tests\Support\FailAuditLogEventSubscriber;
+use App\Tests\Support\FailFlushListener;
 use App\Tests\Support\FailOnUserRegistered;
+use App\Tests\Support\FlushFailureToggle;
+use App\Tests\Support\OutboxRelay;
 use App\Tests\Support\PaymentProviderStub;
 use App\Tests\Support\PwnedPasswordsStub;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -19,6 +22,13 @@ return static function (ContainerConfigurator $di): void {
         ->set(FailAuditLogEventSubscriber::class)
         ->args([service(AuditLogFailureToggle::class)])
         ->tag('kernel.event_subscriber')
+        ->set(FlushFailureToggle::class)
+        ->set(FailFlushListener::class)
+        ->args([service(FlushFailureToggle::class)])
+        ->tag('doctrine.event_listener', ['event' => 'onFlush'])
+        ->set(OutboxRelay::class)
+        ->args([service('messenger.transport.async.outbox'), service('event.bus')])
+        ->public()
         ->set(ConcurrentTokenExchange::class)
         ->args([service('doctrine.dbal.default_connection')])
         ->tag('doctrine.event_listener', ['event' => 'postLoad'])
