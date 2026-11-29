@@ -168,10 +168,12 @@ When something fails:
 - **Stuck facts are quiet.** A fact waiting in the outbox or sitting in `failed` hurts nobody
   loudly; someone has to look (`make queue-stats`, `make queue-failed`) until there is an
   alert.
-- **A fact's class is a stored format.** Facts are PHP-serialized and may wait in the outbox
-  or the queue across a deploy, so a fact's class is renamed or its constructor changed only
-  compatibly, a new field with a default, or after both have drained
-  ([ADR 0024](adr/0024-the-assignee-is-told-by-email-from-the-worker.md)).
+- **A fact's class is a stored format.** Facts are PHP-serialized and may wait across a
+  deploy in the outbox, in the queue, or in `failed`. Unserializing does not run the
+  constructor, so even a new promoted property with a default is left uninitialized in an
+  old copy, and reading it throws. A fact's class is renamed or its fields changed only
+  after the outbox, `async` and `failed` hold none of it, or together with code that reads
+  the old copies ([ADR 0024](adr/0024-the-assignee-is-told-by-email-from-the-worker.md)).
 
 ## Why it is the right choice here
 
@@ -237,7 +239,13 @@ In this application that means: every fact a module publishes for others goes th
   before it starts wait in the outbox; nothing is lost if it starts a little later.
 - **After changing a fact's class or the relay's configuration:**
   `docker compose restart worker-outbox`, as `worker` is restarted after changing a handler.
-- **Looking:** `make queue-stats` counts what waits in each transport, `async.outbox`
-  included; `make queue-failed` lists what failed for good.
+- **Looking:** `make queue-stats` counts what is ready to go in each transport,
+  `async.outbox` included; a fact waiting for its next retry is not ready, so it is not
+  counted. Every row still in the outbox, ready or not:
+  `docker compose exec app bin/console dbal:run-sql 'SELECT count(*) FROM messenger_outbox'`.
+  `make queue-failed` lists what failed for good.
+- **Before dropping the outbox**, when reverting: stop what writes to it first, then wait
+  until `messenger_outbox` has no rows at all, not until `make queue-stats` shows zero, and
+  check that `failed` holds no fact the old code could not read.
 - **Sending failed facts on:** `docker compose exec app bin/console messenger:failed:retry`.
   A fact the relay could not send is forwarded to RabbitMQ by it, not handled in place.
