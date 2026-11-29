@@ -5,7 +5,7 @@ framework:
         default_bus: messenger.bus.default
         buses:
             messenger.bus.default: ~
-            # Events a module publishes for other modules after its transaction commits.
+            # Facts a module publishes for other modules, inside the transaction of their change.
             # An event may have no handlers yet; Messenger must not treat that as an error.
             event.bus:
                 default_middleware:
@@ -46,7 +46,5 @@ when@test:
     framework:
         messenger:
             transports:
-                async:
-                    dsn: 'in-memory://'
-                    outbox: 'doctrine://default?table_name=messenger_outbox&queue_name=outbox&redeliver_timeout=300&auto_setup=0'
+                async: 'in-memory://'
                 stripe_events: 'in-memory://'

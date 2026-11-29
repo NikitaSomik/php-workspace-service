@@ -24,7 +24,7 @@ return static function (ContainerConfigurator $di): void {
         ->tag('kernel.event_subscriber')
         ->set(FlushFailureToggle::class)
         ->set(FailFlushListener::class)
-        ->args([service(FlushFailureToggle::class)])
+        ->args([service(FlushFailureToggle::class), service('doctrine.dbal.default_connection')])
         ->tag('doctrine.event_listener', ['event' => 'onFlush'])
         ->set(OutboxRelay::class)
         ->args([service('messenger.transport.async.outbox'), service('event.bus')])

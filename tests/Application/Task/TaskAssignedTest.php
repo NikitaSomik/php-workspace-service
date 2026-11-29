@@ -153,11 +153,13 @@ final class TaskAssignedTest extends ApiTestCase
     public function assignmentThatFailsAfterItsFactIsWrittenShouldAnnounceNothing(): void
     {
         $task = $this->task();
-        static::getContainer()->get(FlushFailureToggle::class)->enable();
+        $failure = static::getContainer()->get(FlushFailureToggle::class);
+        $failure->enable();
 
         $this->assign($task, $this->colleague);
         self::assertResponseStatusCodeSame(500);
 
+        self::assertSame(1, $failure->outboxRowsAtFailure());
         self::assertSame(0, $this->outbox()->countWaiting());
         self::assertSame([], $this->published());
     }
@@ -227,11 +229,13 @@ final class TaskAssignedTest extends ApiTestCase
     {
         $this->task($this->colleague);
         $this->task($this->colleague);
-        static::getContainer()->get(FlushFailureToggle::class)->enable();
+        $failure = static::getContainer()->get(FlushFailureToggle::class);
+        $failure->enable();
 
         $this->reassign($this->colleague, $this->user);
         self::assertResponseStatusCodeSame(500);
 
+        self::assertSame(2, $failure->outboxRowsAtFailure());
         self::assertSame(0, $this->outbox()->countWaiting());
         self::assertSame([], $this->published());
     }

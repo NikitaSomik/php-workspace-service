@@ -84,13 +84,13 @@ flowchart LR
 ```
 
 One codebase runs as php-fpm and workers: php-fpm answers requests, and the worker handles what
-the request does not wait for. A module writes a fact to the outbox, a table, in the transaction of its change; a third
-process, `worker-outbox`, takes it to RabbitMQ once committed
+the request does not wait for. A module writes a fact to the outbox, a table, in the transaction of its change;
+`worker-outbox` takes it to RabbitMQ once committed
 ([0040](adr/0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md)).
 Today the only such fact is `TaskAssigned`. A message that still fails after its
 retries is kept in PostgreSQL. Stripe's webhook reaches php-fpm outside `/api`, guarded
 only by its signature; the request reads only the event's type and the subscription's
-id, and queues the id on `stripe_events`. A second worker consumes only `stripe_events` and must run
+id, and queues the id on `stripe_events`. `worker-stripe-events` consumes only `stripe_events` and must run
 as exactly one process: it fetches a subscription from Stripe and is the only writer of its
 copy, so two syncs of one subscription never run at once
 ([0037](adr/0037-a-stripe-webhook-is-a-signal-to-fetch-the-subscription-again.md)). A second

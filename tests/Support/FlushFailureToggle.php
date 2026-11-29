@@ -7,6 +7,7 @@ namespace App\Tests\Support;
 final class FlushFailureToggle
 {
     private bool $enabled = false;
+    private ?int $outboxRowsAtFailure = null;
 
     public function enable(): void
     {
@@ -16,5 +17,18 @@ final class FlushFailureToggle
     public function enabled(): bool
     {
         return $this->enabled;
+    }
+
+    public function recordOutboxRowsAtFailure(int $rows): void
+    {
+        $this->outboxRowsAtFailure = $rows;
+    }
+
+    /**
+     * What the outbox held when the flush failed, inside the transaction about to roll back.
+     */
+    public function outboxRowsAtFailure(): ?int
+    {
+        return $this->outboxRowsAtFailure;
     }
 }

@@ -48,6 +48,9 @@ The rules it enforces now:
 - **Whoever gets a task hears about it.** The assignee is told by email, shortly after,
   unless they assigned it themselves — and not if by then the task is gone, held by someone
   else, or out of their reach ([0024](docs/adr/0024-the-assignee-is-told-by-email-from-the-worker.md)).
+  The announcement is written with the assignment and leaves only if it commits, so a
+  broker that is down a moment later loses nothing
+  ([0040](docs/adr/0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md)).
 - **People work together in workspaces.** A workspace has owners, members and viewers,
   always at least one owner, and every user starts with a personal one
   ([0019](docs/adr/0019-workspaces-members-and-roles.md)).
@@ -207,9 +210,11 @@ Mail sent in development goes to Mailpit and never leaves the machine: read it a
 <http://127.0.0.1:8025>.
 
 Messages for background work go to RabbitMQ (<http://127.0.0.1:15672>, `guest` / `guest`) and
-are handled by the `worker` container. A message that still fails after its retries is kept
+are handled by the `worker` container. A fact first waits in the outbox, a PostgreSQL table,
+until `worker-outbox` relays it to RabbitMQ. A message that still fails after its retries is kept
 in PostgreSQL: `make queue-failed` lists them, `make queue-stats` counts what is waiting. The
-worker runs the code it started with, so `make restart-worker` after changing a handler.
+worker runs the code it started with, so `make restart-worker` after changing a handler, and
+`docker compose restart worker-outbox` after changing a fact's class.
 
 ## Commands
 

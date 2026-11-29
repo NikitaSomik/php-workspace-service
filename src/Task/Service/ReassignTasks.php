@@ -37,7 +37,7 @@ final readonly class ReassignTasks
             throw new AssigneeCannotWorkException();
         }
 
-        $tasks = $this->em->wrapInTransaction(function () use ($workspaceId, $fromUserId, $toUserId, $actorId): array {
+        return $this->em->wrapInTransaction(function () use ($workspaceId, $fromUserId, $toUserId, $actorId): array {
             $tasks = $this->tasks->findUnfinishedAssignedTo($workspaceId, $fromUserId);
 
             foreach ($tasks as $task) {
@@ -53,7 +53,5 @@ final readonly class ReassignTasks
 
             return $tasks;
         });
-
-        return $tasks;
     }
 }
