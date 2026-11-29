@@ -73,7 +73,8 @@ wraps it (`make help`). `make up` first.
   another only through its `Contract/` namespace, and refers to another module's records by
   id, without a foreign key ([0018](docs/adr/0018-modules-meet-through-contracts.md)).
   Deptrac enforces it.
-- Facts are announced after the commit, through `EventPublisher` ([0023](docs/adr/0023-facts-announced-after-the-commit.md)).
+- A fact is published inside the transaction of its change, through `EventPublisher`; the
+  outbox keeps it until the commit and a relay takes it to the queue ([0040](docs/adr/0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md)).
 - A resource outside the user's reach answers 404, not 403 ([0011](docs/adr/0011-foreign-task-answers-404.md));
   an empty query parameter is a 422 ([0029](docs/adr/0029-an-empty-query-parameter-is-refused.md)).
 - Responses are JSON:API 1.1; request bodies are plain JSON, with

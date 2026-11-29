@@ -56,7 +56,7 @@ Statuses:
 | [0020](0020-a-task-belongs-to-a-workspace.md) | A task belongs to a workspace, and membership decides who reaches it | accepted | 2026-10-06 |
 | [0021](0021-a-task-has-an-assignee-who-can-work.md) | A task has one assignee, and only someone who can work in its workspace | accepted | 2026-10-07 |
 | [0022](0022-code-asks-for-a-permission.md) | Code asks for a permission; a role is a named set of them | accepted | 2026-10-08 |
-| [0023](0023-facts-announced-after-the-commit.md) | A module announces a fact to the others after its transaction has committed | accepted | 2026-10-10 |
+| [0023](0023-facts-announced-after-the-commit.md) | A module announces a fact to the others after its transaction has committed | accepted, superseded in part by [0040](0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md) | 2026-10-10 |
 | [0024](0024-the-assignee-is-told-by-email-from-the-worker.md) | The assignee is told by email, from the worker, about the task as it is when the email leaves | accepted | 2026-10-11 |
 | [0025](0025-refresh-token-families-and-reuse-detection.md) | A sign-in is a family of refresh tokens; a spent token presented again revokes it | accepted | 2026-10-13 |
 | [0026](0026-new-passwords-checked-against-known-breaches.md) | A new password is checked against known breaches, and the check never blocks a sign-up | accepted | 2026-10-13 |
@@ -73,3 +73,4 @@ Statuses:
 | [0037](0037-a-stripe-webhook-is-a-signal-to-fetch-the-subscription-again.md) | A Stripe webhook is a signal: one consumer fetches the subscription again and is the only one to write it | accepted, superseded in part by [0038](0038-a-payer-keeps-its-subscriptions-and-the-rule-of-one.md) | 2026-11-16 |
 | [0038](0038-a-payer-keeps-its-subscriptions-and-the-rule-of-one.md) | A payer is the aggregate of its subscriptions: it syncs them from Stripe and keeps the rule of one | accepted | 2026-11-18 |
 | [0039](0039-a-review-bot-reviews-against-the-rules-and-claude-triages-its-findings.md) | A review bot reviews against the project's rules, without the session, and Claude triages its findings | accepted | YYYY-MM-DD |
+| [0040](0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md) | A fact is written to the outbox in the transaction of its change, and a relay takes it to the queue | accepted | YYYY-MM-DD |

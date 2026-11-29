@@ -42,6 +42,7 @@ flowchart LR
     subgraph system [Todo app API]
         nginx[nginx]
         app[php-fpm<br/>Symfony 8.1]
+        relay[worker-outbox<br/>messenger:consume async.outbox]
         worker[worker<br/>messenger:consume async]
         stripeworker[worker-stripe-events<br/>messenger:consume stripe_events<br/>one process]
         db[(PostgreSQL 18)]
@@ -68,7 +69,9 @@ flowchart LR
     client -->|WebRTC, with the LiveKit<br/>token Meet issued| livekit
     app -->|tasks, users, refresh tokens,<br/>audit log, full-text search,<br/>workspaces' Stripe customers| db
     app -->|JWT blocklist, rate-limit counters,<br/>Stripe price ids, query results<br/>in production| redis
-    app -->|events, after the commit| mq
+    app -->|facts, in the transaction<br/>of their change: the outbox| db
+    relay -->|takes committed facts<br/>from the outbox| db
+    relay -->|facts| mq
     mq -->|async queue| worker
     worker -->|reads the task and the email;<br/>keeps messages that still fail| db
     worker -->|SMTP| mail
@@ -80,10 +83,11 @@ flowchart LR
     app -->|HTTPS: 3 s to connect,<br/>30 s an attempt, one retry| stripe
 ```
 
-One codebase runs as two processes: php-fpm answers requests, and the worker handles what
-the request does not wait for. A module announces a fact only after its transaction commits
-([0023](adr/0023-facts-announced-after-the-commit.md)); the facts with a reaction in the
-worker go to RabbitMQ, today only `TaskAssigned`. A message that still fails after its
+One codebase runs as php-fpm and workers: php-fpm answers requests, and the worker handles what
+the request does not wait for. A module writes a fact to the outbox, a table, in the transaction of its change; a third
+process, `worker-outbox`, takes it to RabbitMQ once committed
+([0040](adr/0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md)).
+Today the only such fact is `TaskAssigned`. A message that still fails after its
 retries is kept in PostgreSQL. Stripe's webhook reaches php-fpm outside `/api`, guarded
 only by its signature; the request reads only the event's type and the subscription's
 id, and queues the id on `stripe_events`. A second worker consumes only `stripe_events` and must run

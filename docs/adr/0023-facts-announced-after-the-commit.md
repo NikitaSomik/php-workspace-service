@@ -3,6 +3,7 @@
 - Status: accepted
 - Date: 2026-10-10
 - Implemented in: #86
+- Superseded in part by [0040](0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md): when a fact is published, and what happens when it cannot be
 
 ## Context
 
