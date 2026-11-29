@@ -55,14 +55,15 @@ silently.
 - Another module's data for a list is fetched through its contract for the whole page at
   once, not per row.
 
-**Transactions and facts** ([0012](../../../docs/adr/0012-synchronous-audit-log-one-transaction.md), [0023](../../../docs/adr/0023-facts-announced-after-the-commit.md))
+**Transactions and facts** ([0012](../../../docs/adr/0012-synchronous-audit-log-one-transaction.md), [0023](../../../docs/adr/0023-facts-announced-after-the-commit.md), [0040](../../../docs/adr/0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md))
 - A complete use case owns one `wrapInTransaction()` and does not call `flush()` itself; a
   building block used inside another operation never flushes.
 - What must hold when the request ends (audit entries, taking tasks off someone) goes
   through the event dispatcher inside the transaction.
 - A fact for other modules is a class in `Contract/`, published through `EventPublisher`
-  after `wrapInTransaction()` returns, and not for a change that was refused or changed
-  nothing. A fact that cannot be sent is logged; the request still succeeds.
+  inside the transaction of its change, after the change it announces, and not for a
+  change that was refused or changed nothing. The outbox keeps it until the commit; a fact
+  that cannot be written fails the change.
 
 **Access** ([0011](../../../docs/adr/0011-foreign-task-answers-404.md), [0020](../../../docs/adr/0020-a-task-belongs-to-a-workspace.md), [0022](../../../docs/adr/0022-code-asks-for-a-permission.md))
 - Code asks for a `WorkspacePermission` (through a voter or `WorkspaceAccess`), never
