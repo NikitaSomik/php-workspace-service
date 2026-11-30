@@ -16,6 +16,7 @@ use Lcobucci\JWT\Signer\Hmac\Sha256 as HmacSha256;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use Lexik\Bundle\JWTAuthenticationBundle\Encoder\JWTEncoderInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
+use Monolog\Formatter\LineFormatter;
 use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\LogRecord;
@@ -67,11 +68,27 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
         return $this->meetingAccessOfWorkspace($this->workspace->getId()->toRfc4122());
     }
 
-    private function assertUnauthorizedInJsonApi(Response $response): void
+    /** Meet answers 503 to this one: its own token, not the member's, was refused. */
+    private function assertServiceTokenRefused(Response $response): void
     {
         self::assertResponseStatusCodeSame(401);
         self::assertSame(
             ['jsonapi' => ['version' => '1.1'], 'errors' => [['status' => '401', 'detail' => 'Unauthorized.']]],
+            $this->json($response),
+        );
+    }
+
+    /** Meet passes this one on to the member as their 401. */
+    private function assertMemberTokenRefused(Response $response): void
+    {
+        self::assertResponseStatusCodeSame(401);
+        self::assertSame(
+            ['jsonapi' => ['version' => '1.1'], 'errors' => [[
+                'status' => '401',
+                'detail' => 'Member access token refused.',
+                'code' => 'member_access_token_refused',
+                'title' => 'Member access token refused',
+            ]]],
             $this->json($response),
         );
     }
@@ -83,6 +100,32 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
         $logs = static::getContainer()->get('monolog.handler.test_records');
 
         return $logs->getRecords();
+    }
+
+    /** @return list<LogRecord> */
+    private function rejections(): array
+    {
+        return array_values(array_filter(
+            $this->logRecords(),
+            static fn (LogRecord $record): bool => 'security' === $record->channel && 'Access token rejected.' === $record->message && Level::Warning === $record->level,
+        ));
+    }
+
+    private function assertRejectedBecause(string $reason): void
+    {
+        $rejections = $this->rejections();
+
+        self::assertCount(1, $rejections);
+        self::assertSame($reason, $rejections[0]->context['reason']);
+        self::assertSame('meet', $rejections[0]->extra['caller']);
+    }
+
+    private function logOut(string $accessToken): void
+    {
+        $this->setCookie('access_token', $accessToken);
+        $this->post($this->route('api_auth_logout'));
+        self::assertResponseStatusCodeSame(204);
+        $this->clearCookies();
     }
 
     #[Test]
@@ -128,23 +171,17 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
     public function aTokenLoggedOutShouldBeRefused(): void
     {
         $token = $this->tokenOf($this->owner);
-        $this->setCookie('access_token', $token);
-        $this->post($this->route('api_auth_logout'));
-        self::assertResponseStatusCodeSame(204);
-        $this->clearCookies();
+        $this->logOut($token);
 
         $response = $this->asMeet()->withMemberToken($token)->meetingAccess();
 
-        $this->assertUnauthorizedInJsonApi($response);
+        $this->assertMemberTokenRefused($response);
     }
 
     #[Test]
     public function aTokenLoggedOutShouldNotStopAnotherTokenOfTheSameUser(): void
     {
-        $loggedOut = $this->tokenOf($this->owner);
-        $this->setCookie('access_token', $loggedOut);
-        $this->post($this->route('api_auth_logout'));
-        $this->clearCookies();
+        $this->logOut($this->tokenOf($this->owner));
 
         $response = $this->asMeet()->withMemberToken($this->tokenOf($this->owner))->meetingAccess();
 
@@ -163,7 +200,7 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
 
         $response = $this->asMeet()->withMemberToken($expired)->meetingAccess();
 
-        $this->assertUnauthorizedInJsonApi($response);
+        $this->assertMemberTokenRefused($response);
     }
 
     #[Test]
@@ -174,7 +211,7 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
 
         $response = $this->asMeet()->withMemberToken(implode('.', [$header, $payload, $signatureOfAnotherToken]))->meetingAccess();
 
-        $this->assertUnauthorizedInJsonApi($response);
+        $this->assertMemberTokenRefused($response);
     }
 
     #[Test]
@@ -192,7 +229,7 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
 
         $response = $this->asMeet()->withMemberToken($token)->meetingAccess();
 
-        $this->assertUnauthorizedInJsonApi($response);
+        $this->assertMemberTokenRefused($response);
     }
 
     #[Test]
@@ -206,7 +243,7 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
 
         $response = $this->asMeet()->withMemberToken($withoutId)->meetingAccess();
 
-        $this->assertUnauthorizedInJsonApi($response);
+        $this->assertMemberTokenRefused($response);
     }
 
     #[Test]
@@ -214,7 +251,7 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
     {
         $response = $this->asMeet()->withMemberToken('not-a-jwt')->meetingAccess();
 
-        $this->assertUnauthorizedInJsonApi($response);
+        $this->assertMemberTokenRefused($response);
     }
 
     #[Test]
@@ -222,7 +259,7 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
     {
         $response = $this->asMeet()->meetingAccess();
 
-        $this->assertUnauthorizedInJsonApi($response);
+        $this->assertMemberTokenRefused($response);
     }
 
     #[Test]
@@ -230,7 +267,7 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
     {
         $response = $this->withMemberToken($this->tokenOf($this->owner))->meetingAccess();
 
-        $this->assertUnauthorizedInJsonApi($response);
+        $this->assertServiceTokenRefused($response);
     }
 
     #[Test]
@@ -240,7 +277,7 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
             ->withMemberToken($this->tokenOf($this->owner))
             ->meetingAccess();
 
-        $this->assertUnauthorizedInJsonApi($response);
+        $this->assertServiceTokenRefused($response);
     }
 
     #[Test]
@@ -256,7 +293,7 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
     {
         $response = $this->actingAs($this->owner)->asMeet()->meetingAccess();
 
-        $this->assertUnauthorizedInJsonApi($response);
+        $this->assertMemberTokenRefused($response);
     }
 
     #[Test]
@@ -268,25 +305,78 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
     }
 
     #[Test]
-    public function aRefusedTokenShouldBeLoggedWithTheCallerAndWithoutTheToken(): void
+    public function aTokenLoggedOutShouldBeLoggedAsRevokedWithTheCaller(): void
     {
         $token = $this->tokenOf($this->owner);
-        $this->setCookie('access_token', $token);
-        $this->post($this->route('api_auth_logout'));
-        $this->clearCookies();
+        $this->logOut($token);
 
         $this->asMeet()->withMemberToken($token)->meetingAccess();
 
-        $refusals = array_values(array_filter(
-            $this->logRecords(),
-            static fn (LogRecord $record): bool => str_contains($record->message, 'Member access token refused.'),
-        ));
-        self::assertCount(1, $refusals);
-        self::assertSame(Level::Warning, $refusals[0]->level);
-        self::assertSame('meet', $refusals[0]->extra['caller']);
+        $this->assertRejectedBecause('revoked');
+    }
+
+    #[Test]
+    public function aTokenWithAForeignSignatureShouldBeLoggedAsBadlySigned(): void
+    {
+        [$header, $payload] = explode('.', $this->tokenOf($this->owner));
+        [, , $signatureOfAnotherToken] = explode('.', $this->tokenOf($this->viewer));
+
+        $this->asMeet()->withMemberToken(implode('.', [$header, $payload, $signatureOfAnotherToken]))->meetingAccess();
+
+        $this->assertRejectedBecause('bad_signature');
+    }
+
+    #[Test]
+    public function aTokenWithoutAnIdShouldBeLoggedAsAnInvalidPayload(): void
+    {
+        $this->asMeet()->withMemberToken(static::getContainer()->get(JWTEncoderInterface::class)->encode([
+            'sub' => (string) $this->owner->getId(),
+            'iat' => time(),
+            'exp' => time() + 600,
+        ]))->meetingAccess();
+
+        $this->assertRejectedBecause('invalid_payload');
+    }
+
+    #[Test]
+    public function anExpiredTokenShouldNotBeLoggedAsRejected(): void
+    {
+        $this->asMeet()->withMemberToken(static::getContainer()->get(JWTEncoderInterface::class)->encode([
+            'sub' => (string) $this->owner->getId(),
+            'jti' => 'expired-token',
+            'iat' => time() - 120,
+            'exp' => time() - 60,
+        ]))->meetingAccess();
+
+        self::assertSame([], $this->rejections());
+    }
+
+    #[Test]
+    public function noLogOfAnInternalCallShouldHoldEitherToken(): void
+    {
+        $token = $this->tokenOf($this->owner);
+        $this->logOut($token);
+
+        $this->asMeet()->withMemberToken($token)->meetingAccess();
+
+        $formatter = new LineFormatter(allowInlineLineBreaks: true, includeStacktraces: true);
+        self::assertNotSame([], $this->logRecords());
         foreach ($this->logRecords() as $record) {
-            self::assertStringNotContainsString($token, json_encode([$record->message, $record->context, $record->extra], \JSON_THROW_ON_ERROR));
-            self::assertStringNotContainsString(self::SERVICE_TOKEN, json_encode([$record->message, $record->context, $record->extra], \JSON_THROW_ON_ERROR));
+            $formatted = $formatter->format($record);
+            self::assertStringNotContainsString($token, $formatted);
+            self::assertStringNotContainsString(self::SERVICE_TOKEN, $formatted);
         }
+    }
+
+    #[Test]
+    public function aLogOfThePublicApiShouldNameNoCaller(): void
+    {
+        $this->setCookie('access_token', 'not-a-jwt');
+        $this->get($this->route('api_profile_me'));
+        self::assertResponseStatusCodeSame(401);
+
+        $rejections = $this->rejections();
+        self::assertCount(1, $rejections);
+        self::assertArrayNotHasKey('caller', $rejections[0]->extra);
     }
 }

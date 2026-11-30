@@ -5,15 +5,28 @@ declare(strict_types=1);
 namespace App\Auth\Security\Token;
 
 use App\Auth\Contract\AccessTokens;
+use Lexik\Bundle\JWTAuthenticationBundle\Event\JWTInvalidEvent;
+use Lexik\Bundle\JWTAuthenticationBundle\Events;
+use Lexik\Bundle\JWTAuthenticationBundle\Exception\InvalidPayloadException;
+use Lexik\Bundle\JWTAuthenticationBundle\Exception\InvalidTokenException;
 use Lexik\Bundle\JWTAuthenticationBundle\Exception\JWTDecodeFailureException;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\BlockedTokenManagerInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
+/**
+ * Checks a token as the firewall does, and announces a rejected one with the same event, so
+ * that RejectedAccessTokenListener logs it with its reason and an expired one goes unlogged.
+ */
 final readonly class LexikAccessTokens implements AccessTokens
 {
     public function __construct(
         private JWTTokenManagerInterface $jwtManager,
         private BlockedTokenManagerInterface $blockedTokens,
+        private EventDispatcherInterface $dispatcher,
+        private RequestStack $requestStack,
     ) {
     }
 
@@ -21,24 +34,44 @@ final readonly class LexikAccessTokens implements AccessTokens
     {
         try {
             $payload = $this->jwtManager->parse($accessToken);
-        } catch (JWTDecodeFailureException) {
+        } catch (JWTDecodeFailureException $decodeFailure) {
+            if (JWTDecodeFailureException::EXPIRED_TOKEN !== $decodeFailure->getReason()) {
+                $this->announceRejected(new InvalidTokenException('Invalid JWT Token', 0, $decodeFailure));
+            }
+
             return null;
         }
 
-        // Lexik lets a token without "jti" pass its blocklist; a logout could never block it.
-        if (!isset($payload['jti'], $payload['exp']) || !is_string($payload['jti'])) {
+        // Lexik lets a token without "jti" through its blocklist; a logout could never block it.
+        if (!isset($payload['jti']) || !is_string($payload['jti'])) {
+            $this->announceRejected(new InvalidPayloadException('jti'));
+
             return null;
         }
 
         if ($this->blockedTokens->has($payload)) {
+            // The message RejectedAccessTokenListener reads as "revoked", as Lexik's own listener throws it.
+            $this->announceRejected(new InvalidTokenException('JWT blocked'));
+
             return null;
         }
 
-        $userId = $payload[$this->jwtManager->getUserIdClaim()] ?? null;
+        $userIdClaim = $this->jwtManager->getUserIdClaim();
+        $userId = $payload[$userIdClaim] ?? null;
         if (!is_string($userId) || !ctype_digit($userId)) {
+            $this->announceRejected(new InvalidPayloadException($userIdClaim));
+
             return null;
         }
 
         return (int) $userId;
+    }
+
+    private function announceRejected(AuthenticationException $rejection): void
+    {
+        $this->dispatcher->dispatch(
+            new JWTInvalidEvent($rejection, null, $this->requestStack->getCurrentRequest()),
+            Events::JWT_INVALID,
+        );
     }
 }

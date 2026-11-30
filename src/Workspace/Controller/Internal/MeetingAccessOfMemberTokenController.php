@@ -9,7 +9,6 @@ use App\Workspace\Contract\WorkspacePermission;
 use App\Workspace\Exception\MemberAccessTokenRefusedException;
 use App\Workspace\Service\GetMeetingAccess;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestHeader;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
@@ -32,10 +31,14 @@ final readonly class MeetingAccessOfMemberTokenController
     )]
     public function __invoke(
         Uuid $id,
-        #[MapRequestHeader('Member-Access-Token', validationFailedStatusCode: Response::HTTP_UNAUTHORIZED)]
+        #[MapRequestHeader('Member-Access-Token')]
         #[\SensitiveParameter]
-        string $memberAccessToken,
+        ?string $memberAccessToken = null,
     ): JsonResponse {
+        if (null === $memberAccessToken) {
+            throw new MemberAccessTokenRefusedException();
+        }
+
         $userId = $this->accessTokens->findUserIdOfLiveToken($memberAccessToken);
         if (null === $userId) {
             throw new MemberAccessTokenRefusedException();
