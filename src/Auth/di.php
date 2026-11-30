@@ -35,4 +35,5 @@ return static function (ContainerConfigurator $di): void {
     $services->set(RefreshToken\RandomRefreshTokenGenerator::class);
     $services->alias(RefreshToken\RefreshTokenGenerator::class, RefreshToken\RandomRefreshTokenGenerator::class);
     $services->alias(Contract\UserDirectory::class, Repository\UserRepository::class);
+    $services->alias(Contract\AccessTokens::class, Security\Token\LexikAccessTokens::class);
 };

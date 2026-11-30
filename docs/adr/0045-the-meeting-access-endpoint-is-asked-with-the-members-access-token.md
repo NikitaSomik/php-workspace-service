@@ -22,6 +22,15 @@ logged-out device then reuses.
 - **A service asks the meeting-access endpoint with the member's access token** as well as
   its own service token. The monolith takes the user from the token and refuses a token that
   is expired, badly signed or blocklisted, with `401`; the service passes that `401` on.
+- **The member's token goes in a `Member-Access-Token` header**, on
+  `GET /internal/v1/workspaces/{id}/meeting-access`. `Authorization` keeps the service
+  token, as before, so neither service changes how it sends its own; the browser's cookie is
+  not forwarded, so that no cookie counts on `/internal`.
+- **A refused member token answers `401` with the code `member_access_token_refused`**; a
+  refused service token answers `401` without a code. The service passes on the first and
+  answers `503` to the second, which is its own misconfiguration, not the member's.
+- **A token without `jti` is refused here**, although the public API accepts it: a logout
+  blocks a token by its `jti`, so one without it could never be logged out.
 - **Services keep answers per access token and workspace**, not per user and workspace,
   for at most the token's remaining life (0043).
 - **Logging out publishes a fact, `LoggedOut`, naming the token's `jti`**, through the

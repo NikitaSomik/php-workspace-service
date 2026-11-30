@@ -35,6 +35,10 @@ framework:
         App\Workspace\Exception\MemberAlreadyExistsException:
             status_code: 409
             log_level: info
+        # Its reason is logged to `security` when the token is checked; this is the answer only.
+        App\Workspace\Exception\MemberAccessTokenRefusedException:
+            status_code: 401
+            log_level: info
         App\Workspace\Exception\MemberNotFoundException:
             status_code: 404
             log_level: info
