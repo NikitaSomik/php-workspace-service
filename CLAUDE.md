@@ -75,6 +75,10 @@ wraps it (`make help`). `make up` first.
   Deptrac enforces it.
 - A fact is published inside the transaction of its change, through `EventPublisher`; the
   outbox keeps it until the commit and a relay takes it to the queue ([0040](docs/adr/0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md)).
+- Meet and Transcript keep a member's access for minutes; a change of it, or a logout, is
+  published to them as a signal to forget, never as the new permissions
+  ([0043](docs/adr/0043-the-services-keep-a-members-access-for-minutes-instead-of-asking-on-every-request.md),
+  [0044](docs/adr/0044-a-change-of-access-is-announced-to-the-services-as-a-signal-to-forget.md)).
 - A resource outside the user's reach answers 404, not 403 ([0011](docs/adr/0011-foreign-task-answers-404.md));
   an empty query parameter is a 422 ([0029](docs/adr/0029-an-empty-query-parameter-is-refused.md)).
 - Responses are JSON:API 1.1; request bodies are plain JSON, with
