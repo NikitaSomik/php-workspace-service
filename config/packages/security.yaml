@@ -16,6 +16,7 @@ security:
             memory:
                 users:
                     meet: ~
+                    transcript: ~
 
     firewalls:
         dev:
@@ -44,15 +45,15 @@ security:
             logout:
                 path: api_auth_logout
 
-        # Called by Meet over the private network, never by a browser: a service token in the
-        # Authorization header, and no cookie counts here.
+        # Called by Meet and Transcript over the private network, never by a browser: a service
+        # token in the Authorization header, and no cookie counts here.
         internal:
             pattern: ^/internal
             stateless: true
             provider: services
             entry_point: App\Auth\Security\Authentication\EntryPoint\ApiAuthenticationEntryPoint
             access_token:
-                token_handler: App\Workspace\Security\MeetServiceTokenHandler
+                token_handler: App\Workspace\Security\ServiceTokenHandler
                 failure_handler: App\Auth\Security\Authentication\Lexik\AuthenticationFailureHandler
 
         api:

@@ -20,7 +20,8 @@ use Symfony\Component\Uid\Uuid;
 
 final class MeetingAccessTest extends ApiTestCase
 {
-    private const string SERVICE_TOKEN = 'meet-service-token-for-tests';
+    private const string MEET_SERVICE_TOKEN = 'meet-service-token-for-tests';
+    private const string TRANSCRIPT_SERVICE_TOKEN = 'transcript-service-token-for-tests';
 
     private User $owner;
     private User $member;
@@ -48,7 +49,7 @@ final class MeetingAccessTest extends ApiTestCase
 
     private function asMeet(): static
     {
-        return $this->withHeader('Authorization', 'Bearer '.self::SERVICE_TOKEN);
+        return $this->withHeader('Authorization', 'Bearer '.self::MEET_SERVICE_TOKEN);
     }
 
     private function meetingAccess(string $workspaceId, int|string $userId): Response
@@ -177,6 +178,18 @@ final class MeetingAccessTest extends ApiTestCase
         $response = $this->withHeader('Authorization', 'Bearer not-the-service-token')->meetingAccessOf($this->owner);
 
         $this->assertUnauthorizedInJsonApi($response);
+    }
+
+    #[Test]
+    public function transcriptsServiceTokenShouldGetTheAnswerMeetGets(): void
+    {
+        $response = $this->withHeader('Authorization', 'Bearer '.self::TRANSCRIPT_SERVICE_TOKEN)->meetingAccessOf($this->owner);
+
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame([
+            'permissions' => ['view', 'manage_workspace', 'work_on_tasks', 'delete_tasks', 'manage_billing', 'host_meetings'],
+            'limits' => ['participants' => 3, 'minutes' => 40],
+        ], $this->json($response));
     }
 
     #[Test]
