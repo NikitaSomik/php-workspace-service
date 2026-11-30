@@ -103,11 +103,7 @@ browser's `access_token` cookie reaches it without a second login
 `/api/v1/meetings` to Meet and never to PHP. Meet verifies the token with the public key
 ([0035](adr/0035-access-tokens-signed-with-rs256.md)) and asks the monolith what the member
 may do and what the plan allows, on `/internal`
-([0036](adr/0036-meet-asks-the-monolith-for-permissions-and-limits.md)). It keeps the answer for
-minutes and forgets it when the monolith publishes a change of the member's access, or a
-logout, through the outbox ([0043](adr/0043-the-services-keep-a-members-access-for-minutes-instead-of-asking-on-every-request.md),
-[0044](adr/0044-a-change-of-access-is-announced-to-the-services-as-a-signal-to-forget.md),
-[0045](adr/0045-the-meeting-access-endpoint-is-asked-with-the-members-access-token.md)). nginx answers
+([0036](adr/0036-meet-asks-the-monolith-for-permissions-and-limits.md)). nginx answers
 `/internal` only on port 8080, which docker compose does not publish; on the public port it
 is a `404`. Audio and video go between the browsers and LiveKit and never pass through
 nginx, Meet or PHP. Meet, its PostgreSQL and LiveKit are started from Meet's repository;
