@@ -35,6 +35,9 @@ framework:
         App\Workspace\Exception\MemberAlreadyExistsException:
             status_code: 409
             log_level: info
+        App\Workspace\Exception\MemberAccessTokenRefusedException:
+            status_code: 401
+            log_level: warning
         App\Workspace\Exception\MemberNotFoundException:
             status_code: 404
             log_level: info
