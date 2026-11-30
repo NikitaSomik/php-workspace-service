@@ -29,7 +29,7 @@ with a cost per minute — bandwidth — so a plan has to bound it.
   between the containers; nginx does not route it from outside.
 - **Meet proves itself with a service token** in a header, a secret held in both services'
   environments. A call without it, or with a wrong one, is refused.
-  *Extended on 2026-11-30, in #PR: Transcript asks the same endpoint with a service token of
+  *Extended on 2026-12-01, in #155: Transcript asks the same endpoint with a service token of
   its own ([0042](0042-transcript-asks-the-meeting-access-endpoint-with-its-own-token.md)).*
 - **Starting a meeting takes a new permission, `host_meetings`.** Owners and members hold
   it, viewers do not; anyone who can `view` may join. When it is implemented, the table
