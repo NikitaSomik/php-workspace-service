@@ -60,7 +60,7 @@ id — [0027](0027-the-access-token-names-the-user-by-id.md)).
   refresh per user, as rotating the secret did.
 - A removed member stays in a meeting already joined, and a logged-out token opens Meet's
   read endpoints for up to 15 minutes.
-  *Extended on 2026-11-30, in #PR: the meeting-access endpoint can be asked with the
+  *Extended on 2026-11-30, in #154: the meeting-access endpoint can be asked with the
   member's access token and answers `401` to one logged out
   ([0045](0045-the-meeting-access-endpoint-is-asked-with-the-members-access-token.md));
   a logged-out token stops opening Meet and Transcript once they ask with it.*

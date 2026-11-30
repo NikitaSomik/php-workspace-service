@@ -26,7 +26,7 @@ useful if it can be tied to the request — and the user — it came from.
 - **Every record written while handling a request carries `request_id`**, and a record of
   an authenticated request carries `user_id` — never the email (#46). The id is returned in the `X-Request-Id` header on
   every response, error responses included, and CORS exposes it to browser code.
-  *Extended on 2026-11-30, in #PR: a record of an internal call carries `caller`, the
+  *Extended on 2026-11-30, in #154: a record of an internal call carries `caller`, the
   service that made it (`meet`), and never the tokens it called with.*
 - **The id is generated here** — a UUIDv7 — unless the request comes from a trusted proxy
   and carries an `X-Request-Id` made only of letters, digits, `.`, `_` and `-`, at most
