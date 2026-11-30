@@ -30,6 +30,10 @@ _Avoid_: access level, group
 Something code may ask whether a member can do: `view`, `manage_workspace`, `work_on_tasks`, `delete_tasks`, `manage_billing`, `host_meetings`.
 _Avoid_: right, privilege, capability
 
+**Access (of a member)**:
+The monolith's answer about one member in one workspace, for Meet and Transcript: their permissions and the plan's limits for a meeting. A service may keep it for minutes and forgets it on a signal; only the monolith decides it.
+_Avoid_: authorisation, rights, session (for the kept answer)
+
 **Actor**:
 The user who made a change, as an audit entry and an event name them.
 _Avoid_: author, initiator
