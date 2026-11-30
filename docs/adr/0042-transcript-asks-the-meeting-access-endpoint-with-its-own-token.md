@@ -1,7 +1,7 @@
 # 0042. Transcript asks the internal meeting-access endpoint, with a service token of its own
 
 - Status: accepted
-- Date: 2026-12-01
+- Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
 - Implemented in: #155
 
 ## Context
