@@ -70,9 +70,10 @@ the monolith refreshes the access token, so without it a user loses every servic
 
 ## Consequences
 
-- The monolith's load follows active users, not requests: with the model above, at most
-  about 33 requests a second per instance of a service while answers live 5 minutes, about
-  11 once they live 15.
+- The monolith's load follows active users, not requests: with the model above and one
+  workspace per active user, at most about 33 requests a second per instance of a service
+  while answers live 5 minutes, about 11 once they live 15; each further workspace a user
+  works in at the same time adds as many again.
 - A role changed or a member removed takes effect in a service within 5 minutes until the
   signals of 0044 exist. A meeting already joined is not ended, as before
   ([0035](0035-access-tokens-signed-with-rs256.md)).
