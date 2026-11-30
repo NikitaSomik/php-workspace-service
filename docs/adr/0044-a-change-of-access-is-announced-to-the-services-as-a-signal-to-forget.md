@@ -48,9 +48,11 @@ of facts, and neither side deduplicates.
   it or it ends, as [0035](0035-access-tokens-signed-with-rs256.md) says; the next start,
   read or join is refused. Losing access in the middle of a call is softer for the people
   in it than being cut off, and the access ends with the call.
-- **A change of plan sends no signal.** Limits are fixed when a meeting starts and a change
-  of plan applies from the next meeting (0036); an answer at most 15 minutes old is within
-  that rule.
+- **A change of plan sends no signal.** Limits are fixed when a meeting starts (0036), and
+  a change of plan applies to the meetings started once the answer a service keeps has
+  expired: up to 5 minutes after the change, 15 once signals exist. A meeting started in
+  between keeps the old plan's limits until it ends. A change of plan is rare, and a few
+  minutes of the old limits cost less than another signal from Billing.
 - **Once signals are delivered, an answer lives at most 15 minutes** (0043); the time is a
   bound for a signal that was lost, not the usual delay.
 
