@@ -224,6 +224,7 @@ Each decision, with the alternatives that lost and what it costs, is an
 - [x] An internal endpoint that answers Meet what a member may do and what the plan allows ([ADR 0036](adr/0036-meet-asks-the-monolith-for-permissions-and-limits.md))
 - [x] Meet: a member starts a meeting, reads it, joins it with a LiveKit token and ends it; it also ends at its limit of minutes and when its room finishes
 - [x] nginx routes `/api/v1/meetings` to Meet and keeps `/internal` inside; Meet's compose joins this one's network
+- [x] Transcript asks the same internal endpoint with a service token of its own ([ADR 0042](adr/0042-transcript-asks-the-meeting-access-endpoint-with-its-own-token.md))
 - [ ] Meet and Transcript keep a member's access for minutes instead of asking on every request ([ADR 0043](adr/0043-the-services-keep-a-members-access-for-minutes-instead-of-asking-on-every-request.md))
 - [ ] Changes of access and logouts reach the services as signals to forget, through the outbox ([ADR 0044](adr/0044-a-change-of-access-is-announced-to-the-services-as-a-signal-to-forget.md), [ADR 0045](adr/0045-the-meeting-access-endpoint-is-asked-with-the-members-access-token.md))
 - [ ] Guests by link, meetings on a schedule, recording, a meeting linked to a task

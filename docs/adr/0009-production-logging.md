@@ -28,6 +28,8 @@ useful if it can be tied to the request — and the user — it came from.
   every response, error responses included, and CORS exposes it to browser code.
   *Extended on 2026-11-30, in #154: a record of an internal call carries `caller`, the
   service that made it (`meet`), and never the tokens it called with.*
+  *Extended on 2026-11-30, in #155: Transcript is a caller too, named `transcript`
+  ([0042](0042-transcript-asks-the-meeting-access-endpoint-with-its-own-token.md)).*
 - **The id is generated here** — a UUIDv7 — unless the request comes from a trusted proxy
   and carries an `X-Request-Id` made only of letters, digits, `.`, `_` and `-`, at most
   128 characters. Then it is reused, so the proxy's logs and ours share one id.

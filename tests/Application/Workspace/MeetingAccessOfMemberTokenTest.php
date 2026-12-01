@@ -21,12 +21,14 @@ use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\LogRecord;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Uid\Uuid;
 
 final class MeetingAccessOfMemberTokenTest extends ApiTestCase
 {
-    private const string SERVICE_TOKEN = 'meet-service-token-for-tests';
+    private const string MEET_SERVICE_TOKEN = 'meet-service-token-for-tests';
+    private const string TRANSCRIPT_SERVICE_TOKEN = 'transcript-service-token-for-tests';
     private const string MEMBER_ACCESS_TOKEN_HEADER = 'Member-Access-Token';
 
     private User $owner;
@@ -45,7 +47,12 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
 
     private function asMeet(): static
     {
-        return $this->withHeader('Authorization', 'Bearer '.self::SERVICE_TOKEN);
+        return $this->withServiceToken(self::MEET_SERVICE_TOKEN);
+    }
+
+    private function withServiceToken(string $serviceToken): static
+    {
+        return $this->withHeader('Authorization', 'Bearer '.$serviceToken);
     }
 
     private function withMemberToken(string $accessToken): static
@@ -111,13 +118,13 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
         ));
     }
 
-    private function assertRejectedBecause(string $reason): void
+    private function assertRejectedBecause(string $reason, string $caller): void
     {
         $rejections = $this->rejections();
 
         self::assertCount(1, $rejections);
         self::assertSame($reason, $rejections[0]->context['reason']);
-        self::assertSame('meet', $rejections[0]->extra['caller']);
+        self::assertSame($caller, $rejections[0]->extra['caller']);
     }
 
     private function logOut(string $accessToken): void
@@ -129,15 +136,27 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
     }
 
     #[Test]
-    public function theTokenOfAnOwnerShouldGetEveryPermissionAndTheLimitsOfFree(): void
+    #[TestWith([self::MEET_SERVICE_TOKEN])]
+    #[TestWith([self::TRANSCRIPT_SERVICE_TOKEN])]
+    public function theTokenOfAnOwnerShouldGetEveryPermissionAndTheLimitsOfFree(string $serviceToken): void
     {
-        $response = $this->asMeet()->withMemberToken($this->tokenOf($this->owner))->meetingAccess();
+        $response = $this->withServiceToken($serviceToken)->withMemberToken($this->tokenOf($this->owner))->meetingAccess();
 
         self::assertResponseStatusCodeSame(200);
         self::assertSame([
             'permissions' => ['view', 'manage_workspace', 'work_on_tasks', 'delete_tasks', 'manage_billing', 'host_meetings'],
             'limits' => ['participants' => 3, 'minutes' => 40],
         ], $this->json($response));
+    }
+
+    #[Test]
+    public function aServiceTokenWithACharacterChangedShouldBeRefused(): void
+    {
+        $response = $this->withHeader('Authorization', 'Bearer '.substr(self::TRANSCRIPT_SERVICE_TOKEN, 0, -1).'X')
+            ->withMemberToken($this->tokenOf($this->owner))
+            ->meetingAccess();
+
+        $this->assertServiceTokenRefused($response);
     }
 
     #[Test]
@@ -150,18 +169,22 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
     }
 
     #[Test]
-    public function theTokenOfSomeoneWhoIsNotAMemberShouldGetNoPermissionsAndNoLimits(): void
+    #[TestWith([self::MEET_SERVICE_TOKEN])]
+    #[TestWith([self::TRANSCRIPT_SERVICE_TOKEN])]
+    public function theTokenOfSomeoneWhoIsNotAMemberShouldGetNoPermissionsAndNoLimits(string $serviceToken): void
     {
-        $response = $this->asMeet()->withMemberToken($this->tokenOf(UserFactory::createOne()))->meetingAccess();
+        $response = $this->withServiceToken($serviceToken)->withMemberToken($this->tokenOf(UserFactory::createOne()))->meetingAccess();
 
         self::assertResponseStatusCodeSame(200);
         self::assertSame(['permissions' => [], 'limits' => null], $this->json($response));
     }
 
     #[Test]
-    public function aWorkspaceThatDoesNotExistShouldAnswerLikeOneTheUserIsNotAMemberOf(): void
+    #[TestWith([self::MEET_SERVICE_TOKEN])]
+    #[TestWith([self::TRANSCRIPT_SERVICE_TOKEN])]
+    public function aWorkspaceThatDoesNotExistShouldAnswerLikeOneTheUserIsNotAMemberOf(string $serviceToken): void
     {
-        $response = $this->asMeet()->withMemberToken($this->tokenOf($this->owner))->meetingAccessOfWorkspace(Uuid::v7()->toRfc4122());
+        $response = $this->withServiceToken($serviceToken)->withMemberToken($this->tokenOf($this->owner))->meetingAccessOfWorkspace(Uuid::v7()->toRfc4122());
 
         self::assertResponseStatusCodeSame(200);
         self::assertSame(['permissions' => [], 'limits' => null], $this->json($response));
@@ -305,14 +328,16 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
     }
 
     #[Test]
-    public function aTokenLoggedOutShouldBeLoggedAsRevokedWithTheCaller(): void
+    #[TestWith([self::MEET_SERVICE_TOKEN, 'meet'])]
+    #[TestWith([self::TRANSCRIPT_SERVICE_TOKEN, 'transcript'])]
+    public function aTokenLoggedOutShouldBeLoggedAsRevokedWithTheCaller(string $serviceToken, string $caller): void
     {
         $token = $this->tokenOf($this->owner);
         $this->logOut($token);
 
-        $this->asMeet()->withMemberToken($token)->meetingAccess();
+        $this->withServiceToken($serviceToken)->withMemberToken($token)->meetingAccess();
 
-        $this->assertRejectedBecause('revoked');
+        $this->assertRejectedBecause('revoked', caller: $caller);
     }
 
     #[Test]
@@ -323,7 +348,7 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
 
         $this->asMeet()->withMemberToken(implode('.', [$header, $payload, $signatureOfAnotherToken]))->meetingAccess();
 
-        $this->assertRejectedBecause('bad_signature');
+        $this->assertRejectedBecause('bad_signature', caller: 'meet');
     }
 
     #[Test]
@@ -335,7 +360,7 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
             'exp' => time() + 600,
         ]))->meetingAccess();
 
-        $this->assertRejectedBecause('invalid_payload');
+        $this->assertRejectedBecause('invalid_payload', caller: 'meet');
     }
 
     #[Test]
@@ -352,19 +377,21 @@ final class MeetingAccessOfMemberTokenTest extends ApiTestCase
     }
 
     #[Test]
-    public function noLogOfAnInternalCallShouldHoldEitherToken(): void
+    #[TestWith([self::MEET_SERVICE_TOKEN])]
+    #[TestWith([self::TRANSCRIPT_SERVICE_TOKEN])]
+    public function noLogOfAnInternalCallShouldHoldEitherToken(string $serviceToken): void
     {
         $token = $this->tokenOf($this->owner);
         $this->logOut($token);
 
-        $this->asMeet()->withMemberToken($token)->meetingAccess();
+        $this->withServiceToken($serviceToken)->withMemberToken($token)->meetingAccess();
 
         $formatter = new LineFormatter(allowInlineLineBreaks: true, includeStacktraces: true);
         self::assertNotSame([], $this->logRecords());
         foreach ($this->logRecords() as $record) {
             $formatted = $formatter->format($record);
             self::assertStringNotContainsString($token, $formatted);
-            self::assertStringNotContainsString(self::SERVICE_TOKEN, $formatted);
+            self::assertStringNotContainsString($serviceToken, $formatted);
         }
     }
 

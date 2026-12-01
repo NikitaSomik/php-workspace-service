@@ -74,6 +74,8 @@ Statuses:
 | [0038](0038-a-payer-keeps-its-subscriptions-and-the-rule-of-one.md) | A payer is the aggregate of its subscriptions: it syncs them from Stripe and keeps the rule of one | accepted | 2026-11-18 |
 | [0039](0039-a-review-bot-reviews-against-the-rules-and-claude-triages-its-findings.md) | A review bot reviews against the project's rules, without the session, and Claude triages its findings | accepted | 2026-11-26 |
 | [0040](0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md) | A fact is written to the outbox in the transaction of its change, and a relay takes it to the queue | accepted | 2026-11-29 |
+| [0041](0041-transcripts-run-in-a-separate-python-service.md) | Transcripts of meetings run in a separate Python service, Transcript, behind the same origin | proposed | |
+| [0042](0042-transcript-asks-the-meeting-access-endpoint-with-its-own-token.md) | Transcript asks the internal meeting-access endpoint, with a service token of its own | accepted | |
 | [0043](0043-the-services-keep-a-members-access-for-minutes-instead-of-asking-on-every-request.md) | Meet and Transcript keep a member's access for minutes, instead of asking the monolith on every request | proposed | |
 | [0044](0044-a-change-of-access-is-announced-to-the-services-as-a-signal-to-forget.md) | A change of a member's access is announced to the services as a signal to forget what they keep | proposed | |
 | [0045](0045-the-meeting-access-endpoint-is-asked-with-the-members-access-token.md) | The meeting-access endpoint is asked with the member's access token, so that a token logged out is refused | proposed | |
