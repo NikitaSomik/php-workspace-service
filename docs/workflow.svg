@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1262" viewBox="0 0 960 1262" role="img" aria-labelledby="title">
+<title id="title">How a change is built: /grill-with-docs, /to-spec when a sign shows, /to-tickets, /implement, review, pull request, merge, then the next ticket</title>
+<rect width="960" height="1262" rx="16" fill="#0d1117"/>
+<text x="60" y="50" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#e6edf3" text-anchor="start">How a change is built</text>
+<text x="60" y="76" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#8b949e" text-anchor="start">From an idea to main, in the order the skills run. Claude does the work; you decide once per step.</text>
+<rect x="60" y="110" width="780" height="96" rx="12" fill="#161b22" stroke="#30363d"/>
+<rect x="60" y="122" width="4" height="72" rx="2" fill="#a371f7"/>
+<text x="84" y="142" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#a371f7" text-anchor="start">You — Product Owner</text>
+<text x="84" y="168" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="start">One decision per step.</text>
+<text x="84" y="190" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#e6edf3"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#e3b341" font-weight="600">yes</tspan> approves the step and runs the next one  ·  <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#e3b341" font-weight="600">stop</tspan> approves only</text>
+<line x1="450.0" y1="206" x2="450.0" y2="234" stroke="#8b949e" stroke-width="2"/>
+<path d="M444.0,233 L450.0,242 L456.0,233 Z" fill="#8b949e"/>
+<rect x="60" y="242" width="780" height="124" rx="12" fill="#161b22" stroke="#30363d"/>
+<rect x="60" y="254" width="4" height="100" rx="2" fill="#58a6ff"/>
+<text x="84" y="274" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="19" font-weight="600" fill="#58a6ff" text-anchor="start">/grill-with-docs</text>
+<rect x="270" y="259" width="54" height="20" rx="10" fill="#1f3a5f"/>
+<text x="297.0" y="273" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#79c0ff" text-anchor="middle">START</text>
+<text x="84" y="300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="start">Reads the ADRs, the README, the roadmap and the code</text>
+<text x="84" y="322" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#8b949e" text-anchor="start">Asks the open decisions in rounds, each with options, costs and a recommendation; new terms go to GLOSSARY.md</text>
+<text x="84" y="348" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#e6edf3"><tspan fill="#e3b341" font-weight="600">You decide:</tspan> each answer, then the summary and the ADR diff</text>
+<line x1="450.0" y1="366" x2="450.0" y2="388" stroke="#8b949e" stroke-width="2"/>
+<path d="M444.0,387 L450.0,396 L456.0,387 Z" fill="#8b949e"/>
+<rect x="190.0" y="396" width="520" height="64" rx="32" fill="#0d1117" stroke="#39c5cf" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="450.0" y="423" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#e6edf3" text-anchor="middle">one of the five signs?</text>
+<text x="450.0" y="444" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#8b949e" text-anchor="middle">more than one ticket · two modules · an async flow · a rollout in steps · three ADRs</text>
+<path d="M320.0,454 L320.0,472 L245.0,472 L245.0,492" fill="none" stroke="#8b949e" stroke-width="2" stroke-linejoin="round"/>
+<path d="M239.0,491 L245.0,500 L251.0,491 Z" fill="#8b949e"/>
+<text x="255.0" y="490" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#8b949e" text-anchor="start">yes</text>
+<path d="M580.0,454 L580.0,472 L655.0,472 L655.0,492" fill="none" stroke="#8b949e" stroke-width="2" stroke-linejoin="round"/>
+<path d="M649.0,491 L655.0,500 L661.0,491 Z" fill="#8b949e"/>
+<text x="665.0" y="490" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#8b949e" text-anchor="start">no</text>
+<rect x="60" y="500" width="370" height="116" rx="12" fill="#161b22" stroke="#30363d"/>
+<rect x="60" y="512" width="4" height="92" rx="2" fill="#39c5cf"/>
+<text x="84" y="532" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="19" font-weight="600" fill="#39c5cf" text-anchor="start">/to-spec</text>
+<rect x="190" y="517" width="61" height="20" rx="10" fill="#123d40"/>
+<text x="220.6" y="531" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#56d4dd" text-anchor="middle">IF YES</text>
+<text x="84" y="558" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="start">Decisions, the flow across modules,</text>
+<text x="84" y="578" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="start">the cases and the seams to test at</text>
+<text x="84" y="602" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#e6edf3"><tspan fill="#e3b341" font-weight="600">You decide:</tspan> the spec</text>
+<rect x="470" y="500" width="370" height="116" rx="12" fill="#161b22" stroke="#30363d"/>
+<rect x="470" y="512" width="4" height="92" rx="2" fill="#39c5cf"/>
+<text x="494" y="532" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="19" font-weight="600" fill="#39c5cf" text-anchor="start">/to-tickets</text>
+<text x="494" y="558" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="start">Vertical slices, one pull request each,</text>
+<text x="494" y="578" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="start">with blocked-by and the seam of each case</text>
+<text x="494" y="602" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#e6edf3"><tspan fill="#e3b341" font-weight="600">You decide:</tspan> the numbered cut</text>
+<line x1="430" y1="558.0" x2="462" y2="558.0" stroke="#8b949e" stroke-width="2"/>
+<path d="M461,552.0 L470,558.0 L461,564.0 Z" fill="#8b949e"/>
+<path d="M655.0,616 L655.0,634 L450.0,634 L450.0,648" fill="none" stroke="#8b949e" stroke-width="2" stroke-linejoin="round"/>
+<path d="M444.0,647 L450.0,656 L456.0,647 Z" fill="#8b949e"/>
+<rect x="60" y="656" width="780" height="108" rx="12" fill="#161b22" stroke="#30363d"/>
+<rect x="60" y="668" width="4" height="84" rx="2" fill="#3fb950"/>
+<text x="84" y="688" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="19" font-weight="600" fill="#3fb950" text-anchor="start">/implement &lt;ticket&gt;</text>
+<text x="84" y="712" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#8b949e" text-anchor="start">Takes an open ticket whose blockers are done</text>
+<rect x="84" y="726" width="175" height="26" rx="6" fill="#12261a" stroke="#2ea043"/>
+<text x="171.60000000000002" y="744" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#7ee787" text-anchor="middle">tests at the seams</text>
+<text x="273.20000000000005" y="744" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#8b949e" text-anchor="middle">→</text>
+<rect x="287.20000000000005" y="726" width="58" height="26" rx="6" fill="#12261a" stroke="#2ea043"/>
+<text x="316.00000000000006" y="744" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#7ee787" text-anchor="middle">code</text>
+<text x="358.80000000000007" y="744" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#8b949e" text-anchor="middle">→</text>
+<rect x="372.80000000000007" y="726" width="116" height="26" rx="6" fill="#12261a" stroke="#2ea043"/>
+<text x="431.00000000000006" y="744" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#7ee787" text-anchor="middle">make verify</text>
+<text x="503.20000000000005" y="744" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#8b949e" text-anchor="middle">→</text>
+<rect x="517.2" y="726" width="125" height="26" rx="6" fill="#12261a" stroke="#2ea043"/>
+<text x="579.6" y="744" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#7ee787" text-anchor="middle">local commit</text>
+<text x="656.0" y="744" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#8b949e" text-anchor="middle">→</text>
+<rect x="670.0" y="726" width="74" height="26" rx="6" fill="#12261a" stroke="#2ea043"/>
+<text x="707.2" y="744" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#7ee787" text-anchor="middle">report</text>
+<line x1="450.0" y1="764" x2="450.0" y2="792" stroke="#8b949e" stroke-width="2"/>
+<path d="M444.0,791 L450.0,800 L456.0,791 Z" fill="#8b949e"/>
+<rect x="60" y="800" width="780" height="96" rx="12" fill="#161b22" stroke="#30363d"/>
+<rect x="60" y="812" width="4" height="72" rx="2" fill="#d29922"/>
+<text x="84" y="832" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#d29922" text-anchor="start">Independent review</text>
+<text x="84" y="858" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#e6edf3">project-review  ·  security-review</text>
+<text x="84" y="882" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#e6edf3"><tspan fill="#e3b341" font-weight="600">You decide:</tspan> push and the pull request</text>
+<line x1="450.0" y1="896" x2="450.0" y2="924" stroke="#8b949e" stroke-width="2"/>
+<path d="M444.0,923 L450.0,932 L456.0,923 Z" fill="#8b949e"/>
+<rect x="60" y="932" width="780" height="96" rx="12" fill="#161b22" stroke="#30363d"/>
+<rect x="60" y="944" width="4" height="72" rx="2" fill="#db61a2"/>
+<text x="84" y="964" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#db61a2" text-anchor="start">Pull request &amp; CI</text>
+<text x="84" y="990" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#e6edf3">Described with the <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">pr</tspan> skill; Claude fixes red CI</text>
+<text x="84" y="1012" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#8b949e">Review comments answered with <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">answer-review</tspan>: fixed, declined with a reason, or left for you</text>
+<line x1="450.0" y1="1028" x2="450.0" y2="1056" stroke="#8b949e" stroke-width="2"/>
+<path d="M444.0,1055 L450.0,1064 L456.0,1055 Z" fill="#8b949e"/>
+<rect x="60" y="1064" width="780" height="72" rx="12" fill="#161b22" stroke="#30363d"/>
+<rect x="60" y="1076" width="4" height="48" rx="2" fill="#a371f7"/>
+<text x="84" y="1096" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#a371f7" text-anchor="start">Your inbox</text>
+<text x="84" y="1120" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#e6edf3"><tspan fill="#e3b341" font-weight="600">You decide:</tspan> the merge, and the review threads left for you</text>
+<path d="M840,1100.0 L884,1100.0 L884,710.0 L849,710.0" fill="none" stroke="#3fb950" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round"/>
+<path d="M850,704.0 L841,710.0 L850,716.0 Z" fill="#3fb950"/>
+<text transform="translate(902,905.0) rotate(90)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#7ee787" text-anchor="middle">next open ticket, fresh session</text>
+<line x1="60" y1="1172" x2="840" y2="1172" stroke="#30363d"/>
+<text x="60" y="1200" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#8b949e"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#e6edf3">/retro</tspan> on request, after a change that went harder than it should   ·   <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#e6edf3">dead-end</tspan> stops a fix that keeps failing</text>
+<text x="60" y="1222" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#8b949e">A typo, a rename or a comment is made directly   ·   no new design: straight to <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#e6edf3">/implement</tspan>, with one plan to approve</text>
+</svg>

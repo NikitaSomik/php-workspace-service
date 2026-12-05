@@ -4,17 +4,7 @@ From an idea to `main`, in the order the skills in `.claude/skills/` run. Nikita
 `/grill-with-docs`; each step ends by offering the next, and his "yes" approves the step and
 runs the next one, while "stop" approves only. He decides once per step; Claude does the work.
 
-```mermaid
-flowchart TD
-    G["/grill-with-docs<br/>questions in rounds, ADRs"] --> S{"one of the five signs?"}
-    S -- yes --> SP["/to-spec<br/>spec with its seams"]
-    S -- no --> T["/to-tickets<br/>vertical slices, blockers"]
-    SP --> T
-    T --> I["/implement &lt;ticket&gt;<br/>tests, code, verify, reviews, report"]
-    I --> PR["pull request<br/>on Nikita's word"]
-    PR --> M(["merged by Nikita"])
-    M -. "next open ticket,<br/>fresh session" .-> I
-```
+![How a change is built: /grill-with-docs, /to-spec when the work shows a sign, /to-tickets, /implement, review, pull request, merge, then the next ticket](workflow.svg)
 
 ## The steps
 
