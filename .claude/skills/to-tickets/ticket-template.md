@@ -9,6 +9,8 @@ pr:                     # set when the pull request opens
 
 # NNN. What it builds, as a sentence
 
+Repository: `symfony-todo-app`
+
 ADRs: `docs/adr/NNNN-....md`
 
 ## Behaviour

@@ -27,6 +27,9 @@ spec holds its design, stop and ask whether to write the spec first, so that "ye
 - A slice cuts a narrow but complete path: migration, entity, use case, endpoint, its
   tests and docs, and it fits one session with a fresh context. A slice per layer (the
   migration, then the endpoint) is not one: it cannot be tested on its own.
+- A slice lives in one repository. Work that needs Meet or Transcript to change is a ticket
+  for `go-meet-service` or `py-transcript-service`, with that `Repository:`, and blocks or
+  is blocked by the ticket here.
 - A change that is easier after a refactor gets the refactor as its own ticket, first.
 - A wide refactor goes expand, migrate, contract: the new form beside the old, the callers
   moved in batches, each blocked by the expand, and the old form removed in a ticket blocked
