@@ -64,9 +64,9 @@ approved, or from this list.
   would make it needed; `implement` does not take it until Nikita opens it.
 - Exactly one ticket carries the grill's patch (`grill-<topic>.patch`, all of the grill's
   edits): the first in the approved list that implements one of its ADRs, or the first
-  ticket when the grill wrote none. Its Docs name the patch. The Docs of the last ticket
-  that implements an ADR say that it turns the ADR `accepted`; when that is another ticket,
-  it is blocked by the carrier.
+  ticket of this repository when the grill wrote none. Its Docs name the patch. The Docs of
+  the last ticket that implements an ADR say that it turns the ADR `accepted`; when that is
+  another ticket, it is blocked by the carrier.
 - End with the list of files written and the questions left open, and ask whether to
   build the first ticket without blockers, so that "yes" runs `implement` with it. Nikita
   may still correct a ticket's file before it is taken; the file is the plan.

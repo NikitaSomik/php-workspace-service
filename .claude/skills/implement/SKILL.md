@@ -19,9 +19,9 @@ checks, tests first. Nikita is asked at the plan and at the report.
   means its number is in the subject of a squash or a merge commit on `origin/main`, not
   only mentioned in a body:
   `git log origin/main --format=%s | grep -E "\(#N\)$|^Merge pull request #N "`.
-  A ticket of Meet or Transcript is left to its own repository, since pull request numbers
-  repeat across repositories. A spec (`kind: spec`) whose tickets are all `done` turns
-  `done` too.
+  A ticket of Meet or Transcript is checked the same way in its own repository, never
+  against this one, since pull request numbers repeat across repositories. A spec
+  (`kind: spec`) whose tickets are all `done` turns `done` too.
 - Read what the change rests on: the ticket and its spec, the ADR, the discussion.
 - A ticket of this repository is the approved plan. Take it only while it says
   `status: open` (never `waiting` or a spec) and every ticket in its `blocked-by` is `done`:
