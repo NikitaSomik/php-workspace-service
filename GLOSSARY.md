@@ -78,6 +78,10 @@ _Avoid_: activity, log line
 Something that happened in a module, announced to the others: written in the transaction of the change, delivered after the commit; its class is named in the past tense.
 _Avoid_: notification, message (for the fact itself)
 
+**Signal**:
+A message that says something changed and carries none of the new state, so its order and duplicates do not matter; whoever receives it fetches again or forgets. Stripe's webhook is one: the subscription is fetched again (0037). The monolith sends Meet and Transcript one when a member's access changes or a token is logged out, and they forget what they keep: a class of its own in a module's `Contract/Signal/`, JSON under a type name such as `workspace.membership_ended` (0044, 0046).
+_Avoid_: event, notification, sync message
+
 **Outbox**:
 The table a fact is written to in the transaction of its change, so that it is kept if and only if the change is. Messenger's `outbox` option of a transport, in `messenger_outbox`.
 _Avoid_: event store, queue (for the table)

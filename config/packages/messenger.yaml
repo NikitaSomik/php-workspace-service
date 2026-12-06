@@ -32,6 +32,17 @@ framework:
                     delay: 1000
                     multiplier: 2
                     max_delay: 300000
+            # Signals to Meet and Transcript: JSON under our type names, a copy for every instance of
+            # each service, which declares its own queue; through the outbox of async (ADR 0046).
+            access_signals:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                serializer: messenger.transport.interop_serializer
+                outbox: async.outbox
+                options:
+                    exchange:
+                        name: access_signals
+                        type: fanout
+                    queues: false
             # Exactly one consumer: two syncs of one subscription never run at once (ADR 0037).
             # A second one needs a lock per workspace or a single active consumer first.
             stripe_events:
@@ -49,6 +60,9 @@ framework:
 
         routing:
             App\Task\Contract\TaskAssigned: async
+            App\Workspace\Contract\Signal\MembershipEnded: access_signals
+            App\Workspace\Contract\Signal\MemberPermissionsChanged: access_signals
+            App\Auth\Contract\Signal\LoggedOut: access_signals
             App\Billing\Message\SyncSubscription: stripe_events
 
 when@test:
@@ -57,3 +71,5 @@ when@test:
             transports:
                 async: 'in-memory://'
                 stripe_events: 'in-memory://'
+                # Serialized, so that the tests read the signals as the services do.
+                access_signals: 'in-memory://?serialize=true'

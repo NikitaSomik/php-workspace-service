@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Workspace\Service;
 
+use App\Shared\Messaging\EventPublisher;
 use App\Workspace\Contract\MembershipEnded;
+use App\Workspace\Contract\Signal;
 use App\Workspace\Entity\Workspace;
 use App\Workspace\Event\MemberLeft;
 use Doctrine\ORM\EntityManagerInterface;
@@ -15,6 +17,7 @@ final readonly class LeaveWorkspace
     public function __construct(
         private EntityManagerInterface $em,
         private EventDispatcherInterface $eventDispatcher,
+        private EventPublisher $events,
     ) {
     }
 
@@ -30,6 +33,7 @@ final readonly class LeaveWorkspace
                 role: $membership->getRole(),
             ));
             $this->eventDispatcher->dispatch(new MembershipEnded($workspace->getId(), userId: $userId, actorId: $userId));
+            $this->events->publish(new Signal\MembershipEnded($workspace->getId(), userId: $userId));
         });
     }
 }

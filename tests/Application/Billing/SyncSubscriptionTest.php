@@ -15,6 +15,8 @@ use App\Billing\Query\WorkspacePlans;
 use App\Billing\Repository\PayerRepository;
 use App\Fixtures\Workspace\WorkspaceFactory;
 use App\Tests\ApiTestCase;
+use App\Tests\Support\AccessSignalExchange;
+use App\Tests\Support\OutboxRelay;
 use App\Tests\Support\PaymentProviderStub;
 use App\Workspace\Entity\Workspace;
 use Monolog\Handler\TestHandler;
@@ -125,6 +127,18 @@ final class SyncSubscriptionTest extends ApiTestCase
         self::assertSame(SubscriptionStatus::ACTIVE, $row->getStatus());
         self::assertSame(Plan::BUSINESS, $this->planOfTheWorkspace());
         self::assertSame(['sub_paid'], $this->stripe()->fetchedSubscriptions);
+    }
+
+    #[Test]
+    public function aChangeOfPlanShouldSignalNothingToTheServices(): void
+    {
+        $this->stripeAnswers('sub_paid', SubscriptionStatus::ACTIVE, Plan::BUSINESS);
+
+        $this->deliver('sub_paid');
+        self::assertSame(Plan::BUSINESS, $this->planOfTheWorkspace());
+
+        static::getContainer()->get(OutboxRelay::class)->relayEverythingWaiting();
+        self::assertSame([], static::getContainer()->get(AccessSignalExchange::class)->sentSignals());
     }
 
     #[Test]

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Workspace\Service;
 
+use App\Shared\Messaging\EventPublisher;
 use App\Workspace\Contract\MemberPermissionsChanged;
+use App\Workspace\Contract\Signal;
 use App\Workspace\Entity\Membership;
 use App\Workspace\Entity\Workspace;
 use App\Workspace\Enum\WorkspaceRole;
@@ -18,6 +20,7 @@ final readonly class ChangeMemberRole
     public function __construct(
         private EntityManagerInterface $em,
         private EventDispatcherInterface $eventDispatcher,
+        private EventPublisher $events,
     ) {
     }
 
@@ -47,6 +50,7 @@ final readonly class ChangeMemberRole
                     permissions: $role->permissions(),
                     actorId: $actorId,
                 ));
+                $this->events->publish(new Signal\MemberPermissionsChanged($workspace->getId(), userId: $userId));
             }
 
             return $membership;
