@@ -99,6 +99,7 @@
         "deptrac/deptrac": "^4.7",
         "doctrine/doctrine-fixtures-bundle": "^4.3.1",
         "friendsofphp/php-cs-fixer": "^3.95.26",
+        "justinrainbow/json-schema": "^6.16",
         "nelmio/api-doc-bundle": "^5.12.2",
         "phpstan/extension-installer": "^1.4.3",
         "phpstan/phpstan": "^2.3",

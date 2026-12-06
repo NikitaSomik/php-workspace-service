@@ -5,27 +5,32 @@ declare(strict_types=1);
 namespace App\Auth\EventListener;
 
 use App\Auth\Factory\JwtCookieFactory;
-use App\Auth\Service\RevokeRefreshTokens;
+use App\Auth\Service\LogOut;
 use App\Shared\Api\JsonApiResponse;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
 
-#[AsEventListener(event: LogoutEvent::class)]
-final class LogoutListener
+/**
+ * Runs before Lexik's listener blocks the access token, which this one could no longer tell
+ * from a token logged out before.
+ */
+#[AsEventListener(event: LogoutEvent::class, priority: 1)]
+final readonly class LogoutListener
 {
     public function __construct(
-        private readonly RevokeRefreshTokens $revokeRefreshTokens,
-        private readonly JwtCookieFactory $cookieFactory,
+        private LogOut $logOut,
+        private JwtCookieFactory $cookieFactory,
     ) {
     }
 
     public function __invoke(LogoutEvent $event): void
     {
-        $refreshTokenValue = $event->getRequest()->cookies->get(JwtCookieFactory::REFRESH_COOKIE);
+        $cookies = $event->getRequest()->cookies;
 
-        if (null !== $refreshTokenValue) {
-            $this->revokeRefreshTokens->handle($refreshTokenValue);
-        }
+        $this->logOut->handle(
+            plainRefreshToken: $cookies->get(JwtCookieFactory::REFRESH_COOKIE),
+            accessToken: $cookies->get(JwtCookieFactory::JWT_COOKIE),
+        );
 
         $event->setResponse($this->logoutResponse());
     }

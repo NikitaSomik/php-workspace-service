@@ -21,6 +21,9 @@ return static function (ContainerConfigurator $di): void {
             __DIR__.'/{di,routing}.php',
         ]);
 
+    // Not services: loading them lets #[AsMessage] map their type names, so that they decode.
+    $services->load('App\Auth\Contract\Signal\\', __DIR__.'/Contract/Signal/');
+
     $services->set(Factory\JwtCookieFactory::class)
         ->arg('$jwtTtl', '%app.jwt_ttl%')
         ->arg('$secure', '%app.cookie_secure%');

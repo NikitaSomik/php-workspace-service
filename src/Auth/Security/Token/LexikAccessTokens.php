@@ -32,6 +32,28 @@ final readonly class LexikAccessTokens implements AccessTokens
 
     public function findUserIdOfLiveToken(#[\SensitiveParameter] string $accessToken): ?int
     {
+        $liveToken = $this->findClaimsOfLiveToken($accessToken);
+        if (null === $liveToken) {
+            return null;
+        }
+
+        return $liveToken['userId'];
+    }
+
+    /** The "jti" a logout blocks the token by, for a token that is live. */
+    public function findIdOfLiveToken(#[\SensitiveParameter] string $accessToken): ?string
+    {
+        $liveToken = $this->findClaimsOfLiveToken($accessToken);
+        if (null === $liveToken) {
+            return null;
+        }
+
+        return $liveToken['id'];
+    }
+
+    /** @return array{id: string, userId: int}|null */
+    private function findClaimsOfLiveToken(string $accessToken): ?array
+    {
         try {
             $payload = $this->jwtManager->parse($accessToken);
         } catch (JWTDecodeFailureException $decodeFailure) {
@@ -64,7 +86,7 @@ final readonly class LexikAccessTokens implements AccessTokens
             return null;
         }
 
-        return (int) $userId;
+        return ['id' => $payload['jti'], 'userId' => (int) $userId];
     }
 
     private function announceRejected(AuthenticationException $rejection): void

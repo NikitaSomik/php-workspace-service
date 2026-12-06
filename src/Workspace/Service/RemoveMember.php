@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Workspace\Service;
 
+use App\Shared\Messaging\EventPublisher;
 use App\Workspace\Contract\MembershipEnded;
+use App\Workspace\Contract\Signal;
 use App\Workspace\Entity\Workspace;
 use App\Workspace\Event\MemberRemoved;
 use App\Workspace\Exception\CannotRemoveYourselfException;
@@ -16,6 +18,7 @@ final readonly class RemoveMember
     public function __construct(
         private EntityManagerInterface $em,
         private EventDispatcherInterface $eventDispatcher,
+        private EventPublisher $events,
     ) {
     }
 
@@ -36,6 +39,7 @@ final readonly class RemoveMember
                 actorId: $actorId,
             ));
             $this->eventDispatcher->dispatch(new MembershipEnded($workspace->getId(), userId: $userId, actorId: $actorId));
+            $this->events->publish(new Signal\MembershipEnded($workspace->getId(), userId: $userId));
         });
     }
 }

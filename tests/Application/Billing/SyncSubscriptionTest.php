@@ -15,6 +15,7 @@ use App\Billing\Query\WorkspacePlans;
 use App\Billing\Repository\PayerRepository;
 use App\Fixtures\Workspace\WorkspaceFactory;
 use App\Tests\ApiTestCase;
+use App\Tests\Support\OutboxRelay;
 use App\Tests\Support\PaymentProviderStub;
 use App\Workspace\Entity\Workspace;
 use Monolog\Handler\TestHandler;
@@ -27,6 +28,7 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\ReceivedStamp;
+use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
 final class SyncSubscriptionTest extends ApiTestCase
 {
@@ -125,6 +127,20 @@ final class SyncSubscriptionTest extends ApiTestCase
         self::assertSame(SubscriptionStatus::ACTIVE, $row->getStatus());
         self::assertSame(Plan::BUSINESS, $this->planOfTheWorkspace());
         self::assertSame(['sub_paid'], $this->stripe()->fetchedSubscriptions);
+    }
+
+    #[Test]
+    public function aChangeOfPlanShouldSignalNothingToTheServices(): void
+    {
+        $this->stripeAnswers('sub_paid', SubscriptionStatus::ACTIVE, Plan::BUSINESS);
+
+        $this->deliver('sub_paid');
+        self::assertSame(Plan::BUSINESS, $this->planOfTheWorkspace());
+
+        static::getContainer()->get(OutboxRelay::class)->relayEverythingWaiting();
+        /** @var InMemoryTransport $exchange */
+        $exchange = static::getContainer()->get('messenger.transport.access_signals');
+        self::assertSame([], $exchange->getSent());
     }
 
     #[Test]

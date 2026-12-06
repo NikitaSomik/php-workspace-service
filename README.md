@@ -52,6 +52,14 @@ The rules it enforces now:
   broker that is down a moment later loses nothing: the relay keeps trying for about an
   hour, after which the announcement waits in `failed` to be sent on by hand
   ([0040](docs/adr/0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md)).
+- **Meet and Transcript hear when a member's access changes.** Removing a member, a member
+  leaving, a change of role and a logout each publish a signal, written with the change and
+  relayed like any fact, that tells every instance of the services to forget what it keeps
+  for that member, or that token; it never carries the permissions. Its type name, JSON body
+  and schema are in [docs/messages](docs/messages)
+  ([0044](docs/adr/0044-a-change-of-access-is-announced-to-the-services-as-a-signal-to-forget.md),
+  [0045](docs/adr/0045-the-meeting-access-endpoint-is-asked-with-the-members-access-token.md),
+  [0046](docs/adr/0046-a-signal-for-the-services-leaves-as-json-under-a-type-name-of-ours.md)).
 - **People work together in workspaces.** A workspace has owners, members and viewers,
   always at least one owner, and every user starts with a personal one
   ([0019](docs/adr/0019-workspaces-members-and-roles.md)).
@@ -78,8 +86,9 @@ and a limit on work in progress; then deadlines with consequences.
 | How is the code organised? | Modules that own their slice end to end and register themselves | [0001](docs/adr/0001-feature-based-modular-monolith.md) |
 | How does a browser stay logged in? | Short access token and rotating refresh token, both in HttpOnly cookies; logout revokes the session | [0004](docs/adr/0004-access-token-in-httponly-cookie.md), [0005](docs/adr/0005-revocable-sessions.md) |
 | Who can check an access token? | Anyone with the public key can verify its signature, not whether it was logged out; only the monolith holds the private key that signs it (RS256) | [0035](docs/adr/0035-access-tokens-signed-with-rs256.md) |
-| Where do video meetings run? | In Meet, a Go service of its own behind the same nginx: `/api/v1/meetings` goes to it with the browser's cookie; it verifies the token itself and asks the monolith, on an endpoint nginx keeps inside, what the member may do and what the plan allows | [0034](docs/adr/0034-meetings-run-in-a-separate-go-service.md), [0036](docs/adr/0036-meet-asks-the-monolith-for-permissions-and-limits.md) |
+| Where do video meetings run? | In Meet, a Go service of its own behind the same nginx: `/api/v1/meetings` goes to it with the browser's cookie; it verifies the token itself and asks the monolith, on an endpoint nginx keeps inside, what the member may do and what the plan allows, keeps the answer for minutes and forgets it when the monolith signals a change | [0034](docs/adr/0034-meetings-run-in-a-separate-go-service.md), [0036](docs/adr/0036-meet-asks-the-monolith-for-permissions-and-limits.md), [0043](docs/adr/0043-the-services-keep-a-members-access-for-minutes-instead-of-asking-on-every-request.md), [0044](docs/adr/0044-a-change-of-access-is-announced-to-the-services-as-a-signal-to-forget.md) |
 | Where are meetings transcribed? | In Transcript, a Python service of its own, planned behind the same nginx for `/api/v1/meetings/{id}/transcript` (not routed yet); it asks the same internal endpoint as Meet, with a token of its own | [0041](docs/adr/0041-transcripts-run-in-a-separate-python-service.md), [0042](docs/adr/0042-transcript-asks-the-meeting-access-endpoint-with-its-own-token.md) |
+| What leaves the monolith for Meet and Transcript? | Three signals to forget a member's access or a logged-out token, as JSON under our own type names, on the fanout exchange `access_signals`; their schemas and samples are in [docs/messages](docs/messages), and their fields are only added | [0044](docs/adr/0044-a-change-of-access-is-announced-to-the-services-as-a-signal-to-forget.md), [0045](docs/adr/0045-the-meeting-access-endpoint-is-asked-with-the-members-access-token.md), [0046](docs/adr/0046-a-signal-for-the-services-leaves-as-json-under-a-type-name-of-ours.md) |
 | How does a failure reach the client? | Exceptions mapped to statuses in configuration, rendered by a serializer normalizer — after a first design that did not hold | [0006](docs/adr/0006-errors-rendered-by-exception-subscriber.md) → [0007](docs/adr/0007-exception-mapping-and-error-normalizer.md) |
 | How far does the API follow JSON:API? | Responses and query parameters do, request bodies stay plain JSON — full compliance was built on a branch and measured | [0008](docs/adr/0008-json-api-responses-plain-json-requests.md) |
 | What is logged? | Per request: buffered quietly, written on failure, tagged with request and user ids | [0009](docs/adr/0009-production-logging.md) |

@@ -22,5 +22,11 @@ return static function (ContainerConfigurator $di): void {
                 __DIR__.'/{di,routing}.php',
             ]);
 
+    // Not services: loading them lets #[AsMessage] map their type names, so that they decode.
+    $di->services()
+        ->defaults()
+            ->autoconfigure()
+        ->load('App\Workspace\Contract\Signal\\', __DIR__.'/Contract/Signal/');
+
     $di->services()->alias(WorkspaceAccess::class, WorkspaceRepository::class);
 };

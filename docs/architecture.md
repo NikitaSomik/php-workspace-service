@@ -76,6 +76,8 @@ flowchart LR
     worker -->|reads the task and the email;<br/>keeps messages that still fail| db
     worker -->|SMTP| mail
     mq -->|stripe_events queue| stripeworker
+    relay -->|signals to forget a member's access<br/>or a logged-out token| mq
+    mq -->|access_signals fanout exchange:<br/>a queue of its own per instance| meet
     stripe -->|signed webhook, /webhooks/stripe:<br/>a subscription changed| nginx
     app -->|the subscription's id,<br/>after the signature| mq
     stripeworker -->|fetches the subscription| stripe
@@ -87,7 +89,12 @@ One codebase runs as php-fpm and workers: php-fpm answers requests, and the work
 the request does not wait for. A module writes a fact to the outbox, a table, in the transaction of its change;
 `worker-outbox` takes it to RabbitMQ once committed, and keeps trying for about an hour while RabbitMQ is down
 ([0040](adr/0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md)).
-Today the only such fact is `TaskAssigned`. A message that still fails after its
+Today these are `TaskAssigned`, on `async`, and the signals for Meet and Transcript, on
+`access_signals`: a fanout exchange on which the monolith declares no queue, so that every
+instance of each service reads a copy in a queue of its own; they leave as JSON under our
+own type names, with their schemas in [docs/messages](messages)
+([0044](adr/0044-a-change-of-access-is-announced-to-the-services-as-a-signal-to-forget.md),
+[0046](adr/0046-a-signal-for-the-services-leaves-as-json-under-a-type-name-of-ours.md)). A message that still fails after its
 retries is kept in PostgreSQL. Stripe's webhook reaches php-fpm outside `/api`, guarded
 only by its signature; the request reads only the event's type and the subscription's
 id, and queues the id on `stripe_events`. `worker-stripe-events` consumes only `stripe_events` and must run
@@ -103,7 +110,11 @@ browser's `access_token` cookie reaches it without a second login
 `/api/v1/meetings` to Meet and never to PHP. Meet verifies the token with the public key
 ([0035](adr/0035-access-tokens-signed-with-rs256.md)) and asks the monolith what the member
 may do and what the plan allows, on `/internal`
-([0036](adr/0036-meet-asks-the-monolith-for-permissions-and-limits.md)). nginx answers
+([0036](adr/0036-meet-asks-the-monolith-for-permissions-and-limits.md)). It keeps the answer for
+minutes and forgets it when the monolith publishes a change of the member's access, or a
+logout, through the outbox ([0043](adr/0043-the-services-keep-a-members-access-for-minutes-instead-of-asking-on-every-request.md),
+[0044](adr/0044-a-change-of-access-is-announced-to-the-services-as-a-signal-to-forget.md),
+[0045](adr/0045-the-meeting-access-endpoint-is-asked-with-the-members-access-token.md)). nginx answers
 `/internal` only on port 8080, which docker compose does not publish; on the public port it
 is a `404`. Audio and video go between the browsers and LiveKit and never pass through
 nginx, Meet or PHP. Meet, its PostgreSQL and LiveKit are started from Meet's repository;

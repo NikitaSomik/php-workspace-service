@@ -79,3 +79,4 @@ Statuses:
 | [0043](0043-the-services-keep-a-members-access-for-minutes-instead-of-asking-on-every-request.md) | Meet and Transcript keep a member's access for minutes, instead of asking the monolith on every request | proposed | |
 | [0044](0044-a-change-of-access-is-announced-to-the-services-as-a-signal-to-forget.md) | A change of a member's access is announced to the services as a signal to forget what they keep | proposed | |
 | [0045](0045-the-meeting-access-endpoint-is-asked-with-the-members-access-token.md) | The meeting-access endpoint is asked with the member's access token, so that a token logged out is refused | proposed | |
+| [0046](0046-a-signal-for-the-services-leaves-as-json-under-a-type-name-of-ours.md) | A signal for the services leaves the monolith as JSON under a type name of ours, on a fanout exchange, and its fields are only added | accepted | |
