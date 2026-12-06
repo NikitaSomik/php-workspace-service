@@ -108,5 +108,11 @@ sequenceDiagram
   released monolith first and removed monolith last.
 - The schemas use draft-07, which the PHP, Go and Python validators all read.
 - The monolith's tests depend on `justinrainbow/json-schema`, as a dev dependency.
+- A logout blocks the access token before the transaction that writes its signal, so that a
+  service that forgets the token and asks again is refused. If that transaction fails, the
+  logout answers `500` with the token already blocked, and a retry signals nothing, since the
+  token is already logged out: the services keep what they had for that token until their
+  minutes run out, the bound 0043 accepts. Revisit when a logout has to reach the services
+  at once, without those minutes.
 - Revisit when a consumer needs a signal in order, or once, rather than idempotent: it then
   needs a `message_id` and an inbox, and the grill on events between services decides them.
