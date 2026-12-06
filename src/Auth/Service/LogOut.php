@@ -25,28 +25,31 @@ final readonly class LogOut
 
     /**
      * Ends the session the refresh token belongs to, the user's other devices staying signed
-     * in, and tells the services to forget the access token if it is still live.
+     * in, blocks the access token if it is still live, and tells the services to forget it.
+     *
+     * The token is blocked before its signal is written: a service that forgets it asks the
+     * monolith again with it (ADR 0045), and must be refused.
      */
     public function handle(
         #[\SensitiveParameter] ?string $plainRefreshToken,
         #[\SensitiveParameter] ?string $accessToken,
     ): void {
-        $accessTokenId = null;
+        $blockedTokenId = null;
         if (null !== $accessToken) {
-            $accessTokenId = $this->accessTokens->findIdOfLiveToken($accessToken);
+            $blockedTokenId = $this->accessTokens->blockLiveToken($accessToken);
         }
 
-        if (null === $plainRefreshToken && null === $accessTokenId) {
+        if (null === $plainRefreshToken && null === $blockedTokenId) {
             return;
         }
 
-        $this->em->wrapInTransaction(function () use ($plainRefreshToken, $accessTokenId): void {
+        $this->em->wrapInTransaction(function () use ($plainRefreshToken, $blockedTokenId): void {
             if (null !== $plainRefreshToken) {
                 $this->revokeSessionOf($plainRefreshToken);
             }
 
-            if (null !== $accessTokenId) {
-                $this->events->publish(new LoggedOut($accessTokenId));
+            if (null !== $blockedTokenId) {
+                $this->events->publish(new LoggedOut($blockedTokenId));
             }
         });
     }

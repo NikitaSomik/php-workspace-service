@@ -40,18 +40,23 @@ final readonly class LexikAccessTokens implements AccessTokens
         return $liveToken['userId'];
     }
 
-    /** The "jti" a logout blocks the token by, for a token that is live. */
-    public function findIdOfLiveToken(#[\SensitiveParameter] string $accessToken): ?string
+    /**
+     * Blocks a live token, as Lexik's listener does after a logout, and returns the "jti" it
+     * blocked; null for a token that is not live, which is left as it is.
+     */
+    public function blockLiveToken(#[\SensitiveParameter] string $accessToken): ?string
     {
         $liveToken = $this->findClaimsOfLiveToken($accessToken);
         if (null === $liveToken) {
             return null;
         }
 
+        $this->blockedTokens->add($liveToken['payload']);
+
         return $liveToken['id'];
     }
 
-    /** @return array{id: string, userId: int}|null */
+    /** @return array{id: string, userId: int, payload: array<mixed>}|null */
     private function findClaimsOfLiveToken(string $accessToken): ?array
     {
         try {
@@ -86,7 +91,7 @@ final readonly class LexikAccessTokens implements AccessTokens
             return null;
         }
 
-        return ['id' => $payload['jti'], 'userId' => (int) $userId];
+        return ['id' => $payload['jti'], 'userId' => (int) $userId, 'payload' => $payload];
     }
 
     private function announceRejected(AuthenticationException $rejection): void

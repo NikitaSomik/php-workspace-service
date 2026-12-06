@@ -182,4 +182,23 @@ final class LoggedOutSignalTest extends ApiTestCase
         self::assertSame(0, $this->outbox()->countWaiting());
         self::assertSame([], $this->signalled());
     }
+
+    /**
+     * A service that forgets the token on the signal asks the monolith again with it (ADR 0045),
+     * so the token is refused before its signal can leave: here the logout fails after it.
+     */
+    #[Test]
+    public function aLogoutShouldRefuseTheAccessTokenBeforeItsSignalIsWritten(): void
+    {
+        $accessToken = $this->accessToken();
+        static::getContainer()->get(FlushFailureToggle::class)->enable();
+
+        $this->logOutWith($accessToken);
+        self::assertResponseStatusCodeSame(500);
+        $this->clearCookies();
+
+        $this->setCookie('access_token', $accessToken);
+        $this->get($this->route('api_profile_me'));
+        self::assertResponseStatusCodeSame(401);
+    }
 }

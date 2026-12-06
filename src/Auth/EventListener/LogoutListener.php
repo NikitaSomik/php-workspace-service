@@ -11,8 +11,8 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
 
 /**
- * Runs before Lexik's listener blocks the access token, which this one could no longer tell
- * from a token logged out before.
+ * Runs before Lexik's listener, which blocks the access token again: after it, LogOut could
+ * no longer tell the token from one logged out before.
  */
 #[AsEventListener(event: LogoutEvent::class, priority: 1)]
 final readonly class LogoutListener
