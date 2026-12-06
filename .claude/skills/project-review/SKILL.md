@@ -126,6 +126,10 @@ silently.
 - Every new or renamed class, method, property, array key and event: read it where it is
   used. If knowing what it is or does needs its body, a docblock or a question, that is a
   Should fix with a better name. A word that `GLOSSARY.md` lists under _Avoid_ is one too.
+- The change removes only what it made unused: an import or a function it left without
+  callers, a test of what it removed. Dead code that was there before, a reformat or an
+  "improvement" of neighbouring code is a Should fix unless the plan names it; the
+  author's report may mention such code instead.
 
 **Design smells** (Fowler, _Refactoring_, ch. 3)
 
