@@ -31,16 +31,20 @@ final readonly class LogOut
         #[\SensitiveParameter] ?string $plainRefreshToken,
         #[\SensitiveParameter] ?string $accessToken,
     ): void {
-        $this->em->wrapInTransaction(function () use ($plainRefreshToken, $accessToken): void {
+        $accessTokenId = null;
+        if (null !== $accessToken) {
+            $accessTokenId = $this->accessTokens->findIdOfLiveToken($accessToken);
+        }
+
+        if (null === $plainRefreshToken && null === $accessTokenId) {
+            return;
+        }
+
+        $this->em->wrapInTransaction(function () use ($plainRefreshToken, $accessTokenId): void {
             if (null !== $plainRefreshToken) {
                 $this->revokeSessionOf($plainRefreshToken);
             }
 
-            if (null === $accessToken) {
-                return;
-            }
-
-            $accessTokenId = $this->accessTokens->findIdOfLiveToken($accessToken);
             if (null !== $accessTokenId) {
                 $this->events->publish(new LoggedOut($accessTokenId));
             }

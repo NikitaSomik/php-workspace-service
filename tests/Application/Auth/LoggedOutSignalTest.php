@@ -11,13 +11,15 @@ use App\Auth\RefreshToken\RefreshTokenHash;
 use App\Fixtures\Auth\RefreshTokenFactory;
 use App\Fixtures\Auth\UserFactory;
 use App\Tests\ApiTestCase;
+use App\Tests\Support\AccessSignalExchange;
 use App\Tests\Support\FlushFailureToggle;
 use App\Tests\Support\OutboxRelay;
 use Lexik\Bundle\JWTAuthenticationBundle\Encoder\JWTEncoderInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
+use Monolog\Handler\TestHandler;
+use Monolog\Level;
+use Monolog\LogRecord;
 use PHPUnit\Framework\Attributes\Test;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
 final class LoggedOutSignalTest extends ApiTestCase
 {
@@ -70,10 +72,22 @@ final class LoggedOutSignalTest extends ApiTestCase
     {
         $this->outbox()->relayEverythingWaiting();
 
-        /** @var InMemoryTransport $exchange */
-        $exchange = static::getContainer()->get('messenger.transport.access_signals');
+        return static::getContainer()->get(AccessSignalExchange::class)->sentSignals();
+    }
 
-        return array_map(static fn (Envelope $envelope): object => $envelope->getMessage(), $exchange->getSent());
+    /** @return list<string> the reasons of the access tokens rejected, as the security log has them */
+    private function rejectionReasons(): array
+    {
+        /** @var TestHandler $logs */
+        $logs = static::getContainer()->get('monolog.handler.test_records');
+
+        return array_values(array_map(
+            static fn (LogRecord $record): mixed => $record->context['reason'] ?? null,
+            array_filter(
+                $logs->getRecords(),
+                static fn (LogRecord $record): bool => 'security' === $record->channel && 'Access token rejected.' === $record->message && Level::Warning === $record->level,
+            ),
+        ));
     }
 
     #[Test]
@@ -111,7 +125,7 @@ final class LoggedOutSignalTest extends ApiTestCase
     }
 
     #[Test]
-    public function loggingOutWithAnExpiredAccessTokenShouldSignalNothing(): void
+    public function loggingOutWithAnExpiredAccessTokenShouldSignalNothingAndLogNothing(): void
     {
         $expired = static::getContainer()->get(JWTEncoderInterface::class)->encode([
             'sub' => (string) $this->user->id(),
@@ -124,10 +138,11 @@ final class LoggedOutSignalTest extends ApiTestCase
         self::assertResponseStatusCodeSame(204);
 
         self::assertSame([], $this->signalled());
+        self::assertSame([], $this->rejectionReasons());
     }
 
     #[Test]
-    public function loggingOutWithABadlySignedAccessTokenShouldSignalNothing(): void
+    public function loggingOutWithABadlySignedAccessTokenShouldSignalNothingAndLogTheRejection(): void
     {
         [$header, $payload] = explode('.', $this->accessToken());
         [, , $signatureOfAnotherToken] = explode('.', static::getContainer()->get(JWTTokenManagerInterface::class)->create(UserFactory::createOne()));
@@ -136,10 +151,11 @@ final class LoggedOutSignalTest extends ApiTestCase
         self::assertResponseStatusCodeSame(204);
 
         self::assertSame([], $this->signalled());
+        self::assertSame(['bad_signature'], $this->rejectionReasons());
     }
 
     #[Test]
-    public function loggingOutAgainWithTheSameAccessTokenShouldSignalNothingMore(): void
+    public function loggingOutAgainWithTheSameAccessTokenShouldSignalNothingMoreAndLogItAsRevoked(): void
     {
         $accessToken = $this->accessToken();
         $this->logOutWith($accessToken);
@@ -150,6 +166,7 @@ final class LoggedOutSignalTest extends ApiTestCase
         self::assertResponseStatusCodeSame(204);
 
         self::assertEquals([new LoggedOut($this->jtiOf($accessToken))], $this->signalled());
+        self::assertSame(['revoked'], $this->rejectionReasons());
     }
 
     #[Test]

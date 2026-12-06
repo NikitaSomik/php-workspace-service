@@ -79,7 +79,7 @@ Something that happened in a module, announced to the others: written in the tra
 _Avoid_: notification, message (for the fact itself)
 
 **Signal**:
-A fact sent to Meet and Transcript, telling them to forget what they keep about a member's access or an access token; it never carries the new state, so its order and duplicates do not matter. A class of its own in a module's `Contract/Signal/`, JSON under a type name such as `workspace.membership_ended`.
+A message that says something changed and carries none of the new state, so its order and duplicates do not matter; whoever receives it fetches again or forgets. Stripe's webhook is one: the subscription is fetched again (0037). The monolith sends Meet and Transcript one when a member's access changes or a token is logged out, and they forget what they keep: a class of its own in a module's `Contract/Signal/`, JSON under a type name such as `workspace.membership_ended` (0044, 0046).
 _Avoid_: event, notification, sync message
 
 **Outbox**:

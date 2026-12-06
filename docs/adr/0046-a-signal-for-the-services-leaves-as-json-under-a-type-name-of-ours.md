@@ -98,8 +98,9 @@ sequenceDiagram
 
 ## Consequences
 
-- Each of Workspace's two changes publishes two messages, the fact and the signal; a test of
-  each use case shows both.
+- Each of Workspace's three changes (removing, leaving, changing a role) publishes two
+  messages, the in-process fact for Task and the signal for the services; the signals have
+  tests of their own beside Task's tests of the fact.
 - A new signal is a class in a contract, a type name, a schema, a sample and a route to
   `access_signals`; the wire test grows by one case.
 - Changing a body is a change of a contract between three repositories: an added field

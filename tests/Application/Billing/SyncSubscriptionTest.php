@@ -15,6 +15,7 @@ use App\Billing\Query\WorkspacePlans;
 use App\Billing\Repository\PayerRepository;
 use App\Fixtures\Workspace\WorkspaceFactory;
 use App\Tests\ApiTestCase;
+use App\Tests\Support\AccessSignalExchange;
 use App\Tests\Support\OutboxRelay;
 use App\Tests\Support\PaymentProviderStub;
 use App\Workspace\Entity\Workspace;
@@ -28,7 +29,6 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\ReceivedStamp;
-use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
 final class SyncSubscriptionTest extends ApiTestCase
 {
@@ -138,9 +138,7 @@ final class SyncSubscriptionTest extends ApiTestCase
         self::assertSame(Plan::BUSINESS, $this->planOfTheWorkspace());
 
         static::getContainer()->get(OutboxRelay::class)->relayEverythingWaiting();
-        /** @var InMemoryTransport $exchange */
-        $exchange = static::getContainer()->get('messenger.transport.access_signals');
-        self::assertSame([], $exchange->getSent());
+        self::assertSame([], static::getContainer()->get(AccessSignalExchange::class)->sentSignals());
     }
 
     #[Test]
