@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Auth\Contract\UserRegistered;
 use App\Billing\Payment\PaymentProvider;
-use App\Tests\Support\AccessSignalExchange;
 use App\Tests\Support\AuditLogFailureToggle;
 use App\Tests\Support\ConcurrentTokenExchange;
 use App\Tests\Support\FailAuditLogEventSubscriber;
@@ -29,9 +28,6 @@ return static function (ContainerConfigurator $di): void {
         ->tag('doctrine.event_listener', ['event' => 'onFlush'])
         ->set(OutboxRelay::class)
         ->args([service('messenger.transport.async.outbox'), service('event.bus')])
-        ->public()
-        ->set(AccessSignalExchange::class)
-        ->args([service('messenger.transport.access_signals')])
         ->public()
         ->set(ConcurrentTokenExchange::class)
         ->args([service('doctrine.dbal.default_connection')])

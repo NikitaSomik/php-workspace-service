@@ -15,7 +15,6 @@ use App\Billing\Query\WorkspacePlans;
 use App\Billing\Repository\PayerRepository;
 use App\Fixtures\Workspace\WorkspaceFactory;
 use App\Tests\ApiTestCase;
-use App\Tests\Support\AccessSignalExchange;
 use App\Tests\Support\OutboxRelay;
 use App\Tests\Support\PaymentProviderStub;
 use App\Workspace\Entity\Workspace;
@@ -25,15 +24,12 @@ use Monolog\LogRecord;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
-use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Messenger\Stamp\ReceivedStamp;
 
 final class SyncSubscriptionTest extends ApiTestCase
 {
     use ClockSensitiveTrait;
-
     private Workspace $workspace;
 
     protected function setUp(): void
@@ -71,12 +67,13 @@ final class SyncSubscriptionTest extends ApiTestCase
         );
     }
 
-    /** As the worker does: the received stamp makes the bus handle the message instead of queueing it again. */
+    /** Queued as the webhook queues it, then handled as the worker of stripe_events handles it. */
     private function deliver(string $subscriptionId): void
     {
         /** @var MessageBusInterface $bus */
         $bus = static::getContainer()->get('billing.bus');
-        $bus->dispatch(new Envelope(new SyncSubscription($subscriptionId), [new ReceivedStamp('stripe_events')]));
+        $bus->dispatch(new SyncSubscription($subscriptionId));
+        self::consumeQueuedMessages('stripe_events');
     }
 
     /** @return list<Subscription> */
@@ -138,7 +135,7 @@ final class SyncSubscriptionTest extends ApiTestCase
         self::assertSame(Plan::BUSINESS, $this->planOfTheWorkspace());
 
         static::getContainer()->get(OutboxRelay::class)->relayEverythingWaiting();
-        self::assertSame([], static::getContainer()->get(AccessSignalExchange::class)->sentSignals());
+        self::assertQueuedMessageCount(0, 'access_signals');
     }
 
     #[Test]

@@ -13,7 +13,6 @@ use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Stamp\SerializedMessageStamp;
-use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 use Symfony\Component\Messenger\Transport\Serialization\SerializerInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -70,10 +69,8 @@ final class AccessSignalWireFormTest extends KernelTestCase
     /** @return array{string, array<string, mixed>} the type header and the body, as the services' exchange gets them */
     private function sentOnTheExchange(object $signal): array
     {
-        /** @var InMemoryTransport $exchange */
-        $exchange = static::getContainer()->get('messenger.transport.access_signals');
-        $exchange->send(new Envelope($signal));
-        [$sent] = $exchange->getSent();
+        self::getMessengerTransport('access_signals')->send(new Envelope($signal));
+        [$sent] = self::getQueuedMessages('access_signals');
         $body = $sent->last(SerializedMessageStamp::class)?->getSerializedMessage();
         self::assertIsString($body, 'The exchange must carry the message serialized, not as a PHP object.');
 
@@ -100,7 +97,7 @@ final class AccessSignalWireFormTest extends KernelTestCase
 
     #[Test]
     #[DataProvider('signals')]
-    public function aSignalShouldLeaveWithoutStampsOrPhpClasses(string $typeName, object $signal): void
+    public function aBareSignalShouldLeaveWithOnlyItsTypeAndContentType(string $typeName, object $signal): void
     {
         /** @var SerializerInterface $serializer */
         $serializer = static::getContainer()->get('messenger.transport.interop_serializer');

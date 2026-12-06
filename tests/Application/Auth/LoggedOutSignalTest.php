@@ -11,7 +11,6 @@ use App\Auth\RefreshToken\RefreshTokenHash;
 use App\Fixtures\Auth\RefreshTokenFactory;
 use App\Fixtures\Auth\UserFactory;
 use App\Tests\ApiTestCase;
-use App\Tests\Support\AccessSignalExchange;
 use App\Tests\Support\FlushFailureToggle;
 use App\Tests\Support\OutboxRelay;
 use Lexik\Bundle\JWTAuthenticationBundle\Encoder\JWTEncoderInterface;
@@ -20,6 +19,7 @@ use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\LogRecord;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Messenger\Envelope;
 
 final class LoggedOutSignalTest extends ApiTestCase
 {
@@ -72,7 +72,7 @@ final class LoggedOutSignalTest extends ApiTestCase
     {
         $this->outbox()->relayEverythingWaiting();
 
-        return static::getContainer()->get(AccessSignalExchange::class)->sentSignals();
+        return array_map(static fn (Envelope $envelope): object => $envelope->getMessage(), self::getQueuedMessages('access_signals'));
     }
 
     /** @return list<string> the reasons of the access tokens rejected, as the security log has them */

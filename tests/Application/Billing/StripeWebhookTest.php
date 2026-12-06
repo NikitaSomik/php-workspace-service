@@ -17,7 +17,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Exception\TransportException;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 use Symfony\Component\Messenger\Transport\TransportInterface;
 
 /**
@@ -67,15 +66,12 @@ final class StripeWebhookTest extends ApiTestCase
     /** @return list<string> the subscription ids queued for a sync */
     private function queuedSyncs(): array
     {
-        /** @var InMemoryTransport $queue */
-        $queue = static::getContainer()->get('messenger.transport.stripe_events');
-
         return array_map(static function (Envelope $envelope): string {
             $message = $envelope->getMessage();
             self::assertInstanceOf(SyncSubscription::class, $message);
 
             return $message->stripeSubscriptionId;
-        }, $queue->getSent());
+        }, self::getQueuedMessages('stripe_events'));
     }
 
     /** @return list<LogRecord> */
