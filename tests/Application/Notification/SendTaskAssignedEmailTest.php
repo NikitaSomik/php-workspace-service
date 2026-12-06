@@ -8,17 +8,12 @@ use App\Auth\Entity\User;
 use App\Fixtures\Auth\UserFactory;
 use App\Fixtures\Task\TaskFactory;
 use App\Fixtures\Workspace\WorkspaceFactory;
-use App\Task\Contract\TaskAssigned;
 use App\Task\Entity\Task;
 use App\Tests\ApiTestCase;
 use App\Tests\Support\OutboxRelay;
 use App\Workspace\Entity\Workspace;
 use App\Workspace\Enum\WorkspaceRole;
 use PHPUnit\Framework\Attributes\Test;
-use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Messenger\Stamp\ReceivedStamp;
-use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
 final class SendTaskAssignedEmailTest extends ApiTestCase
 {
@@ -51,33 +46,9 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
         return static::getContainer()->get(OutboxRelay::class);
     }
 
-    /**
-     * Read it before the next request: that one boots a new container with an empty queue.
-     *
-     * @return list<Envelope>
-     */
-    private function queued(): array
+    private function handleAsTheWorker(): void
     {
-        $this->outbox()->relayEverythingWaiting();
-
-        /** @var InMemoryTransport $queue */
-        $queue = static::getContainer()->get('messenger.transport.async');
-
-        return array_values(array_filter($queue->getSent(), static fn (Envelope $envelope): bool => $envelope->getMessage() instanceof TaskAssigned));
-    }
-
-    /**
-     * As the worker does: the received stamp makes the bus handle the message instead of queueing it again.
-     *
-     * @param list<Envelope> $envelopes
-     */
-    private function deliver(array $envelopes): void
-    {
-        /** @var MessageBusInterface $bus */
-        $bus = static::getContainer()->get('event.bus');
-        foreach ($envelopes as $envelope) {
-            $bus->dispatch($envelope->with(new ReceivedStamp('async')));
-        }
+        self::consumeQueuedMessages('async');
     }
 
     #[Test]
@@ -85,7 +56,8 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
     {
         $this->assign($this->task(), $this->colleague);
 
-        $this->deliver($this->queued());
+        $this->outbox()->relayEverythingWaiting();
+        $this->handleAsTheWorker();
 
         self::assertEmailCount(1);
         $email = self::getMailerMessage();
@@ -101,7 +73,8 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
     {
         $this->assign($this->task(), $this->colleague);
 
-        $this->deliver($this->queued());
+        $this->outbox()->relayEverythingWaiting();
+        $this->handleAsTheWorker();
 
         $email = self::getMailerMessage();
         self::assertNotNull($email);
@@ -122,7 +95,8 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
     {
         $this->assign($this->task(), $this->owner);
 
-        $this->deliver($this->queued());
+        $this->outbox()->relayEverythingWaiting();
+        $this->handleAsTheWorker();
 
         self::assertEmailCount(0);
     }
@@ -132,10 +106,10 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
     {
         $task = $this->task();
         $this->assign($task, $this->colleague);
-        $toColleague = $this->queued();
+        $this->outbox()->relayEverythingWaiting();
 
         $this->assign($task, $this->owner);
-        $this->deliver($toColleague);
+        $this->handleAsTheWorker();
 
         self::assertEmailCount(0);
     }
@@ -144,11 +118,11 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
     public function memberRemovedBeforeDeliveryShouldNotLearnTheTitle(): void
     {
         $this->assign($this->task('Confidential: the reorganisation'), $this->colleague);
-        $queued = $this->queued();
+        $this->outbox()->relayEverythingWaiting();
 
         $this->delete($this->route('api_workspace_member_remove', ['id' => $this->workspace->getId()->toRfc4122(), 'userId' => $this->colleague->id()]));
         self::assertResponseStatusCodeSame(204);
-        $this->deliver($queued);
+        $this->handleAsTheWorker();
 
         self::assertEmailCount(0);
     }
@@ -158,11 +132,11 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
     {
         $task = $this->task();
         $this->assign($task, $this->colleague);
-        $queued = $this->queued();
+        $this->outbox()->relayEverythingWaiting();
 
         $this->delete($this->route('api_task_delete', ['id' => $task->getId()->toRfc4122()]));
         self::assertResponseStatusCodeSame(204);
-        $this->deliver($queued);
+        $this->handleAsTheWorker();
 
         self::assertEmailCount(0);
     }
@@ -176,7 +150,8 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
 
         $this->post($this->route('api_workspace_task_reassign', ['id' => $this->workspace->getId()->toRfc4122()]), ['from' => $this->owner->id(), 'to' => $this->colleague->id()]);
         self::assertResponseStatusCodeSame(200);
-        $this->deliver($this->queued());
+        $this->outbox()->relayEverythingWaiting();
+        $this->handleAsTheWorker();
 
         self::assertEmailCount(2);
     }

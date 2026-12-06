@@ -19,7 +19,6 @@ use App\Workspace\Entity\Workspace;
 use App\Workspace\Enum\WorkspaceRole;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
 final class TaskAssignedTest extends ApiTestCase
 {
@@ -68,11 +67,8 @@ final class TaskAssignedTest extends ApiTestCase
     /** @return list<TaskAssigned> */
     private function queued(): array
     {
-        /** @var InMemoryTransport $queue */
-        $queue = static::getContainer()->get('messenger.transport.async');
-
         return array_values(array_filter(
-            array_map(static fn (Envelope $envelope): object => $envelope->getMessage(), $queue->getSent()),
+            array_map(static fn (Envelope $envelope): object => $envelope->getMessage(), self::getQueuedMessages('async')),
             static fn (object $message): bool => $message instanceof TaskAssigned,
         ));
     }

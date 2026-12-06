@@ -8,7 +8,6 @@ use App\Auth\Entity\User;
 use App\Fixtures\Auth\UserFactory;
 use App\Fixtures\Workspace\WorkspaceFactory;
 use App\Tests\ApiTestCase;
-use App\Tests\Support\AccessSignalExchange;
 use App\Tests\Support\FlushFailureToggle;
 use App\Tests\Support\OutboxRelay;
 use App\Workspace\Contract\Signal\MemberPermissionsChanged;
@@ -16,6 +15,7 @@ use App\Workspace\Contract\Signal\MembershipEnded;
 use App\Workspace\Entity\Workspace;
 use App\Workspace\Enum\WorkspaceRole;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Messenger\Envelope;
 
 final class AccessSignalsTest extends ApiTestCase
 {
@@ -52,7 +52,7 @@ final class AccessSignalsTest extends ApiTestCase
     /** @return list<object> */
     private function queued(): array
     {
-        return static::getContainer()->get(AccessSignalExchange::class)->sentSignals();
+        return array_map(static fn (Envelope $envelope): object => $envelope->getMessage(), self::getQueuedMessages('access_signals'));
     }
 
     /**
