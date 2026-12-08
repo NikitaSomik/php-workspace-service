@@ -1,6 +1,6 @@
 ---
 name: dead-end
-description: Step out of a dead end in symfony-todo-app instead of trying another fix. Use when the same symptom is reported again after its fix, the same place is edited a third time or an own change is reverted, three attempts at one problem have failed, Nikita's replies grow shorter and sharper, or he says "stop, meta-position".
+description: Step out of a dead end in php-workspace-service instead of trying another fix. Use when the same symptom is reported again after its fix, the same place is edited a third time or an own change is reverted, three attempts at one problem have failed, Nikita's replies grow shorter and sharper, or he says "stop, meta-position".
 ---
 
 # Dead end

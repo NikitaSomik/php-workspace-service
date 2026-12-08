@@ -1,17 +1,18 @@
-# symfony-todo-app
+# php-workspace-service
 
-![CI](https://github.com/NikitaSomik/symfony-todo-app/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/NikitaSomik/php-workspace-service/actions/workflows/ci.yml/badge.svg)
 ![PHP](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)
 ![Symfony](https://img.shields.io/badge/Symfony-8.2-000000?logo=symfony&logoColor=white)
 ![PHPStan](https://img.shields.io/badge/PHPStan-level%2010-brightgreen)
 
-A task API built as a modular Symfony monolith. The domain is small on purpose: the
-project is about the decisions behind it. Each one is written down with the alternatives
-that lost and what the choice costs, and the ones that were later revised are kept.
+The core service of a team workspace platform, built as a modular Symfony monolith. The
+domain is small on purpose: the project is about the decisions behind it. Each one is
+written down with the alternatives that lost and what the choice costs, and the ones that
+were later revised are kept.
 
 ## What the application does
 
-A task tracker for a small team: people share tasks in workspaces, each with a role.
+A workspace platform for small teams: people share tasks in workspaces, each with a role.
 
 The rules it enforces now:
 
@@ -203,7 +204,7 @@ regenerates it.
 
 Video meetings run in [go-meet-service](https://github.com/NikitaSomik/go-meet-service),
 which describes how Meet, its database and LiveKit run. The two stacks meet on this one's
-network, `todo-app-network`: nginx sends `/api/v1/meetings` to the `meet` container there
+network, `workspace-network`: nginx sends `/api/v1/meetings` to the `meet` container there
 and everything else to PHP ([0034](docs/adr/0034-meetings-run-in-a-separate-go-service.md)).
 `/internal` answers `404` on the published port; Meet reaches it on port 8080 of nginx,
 which only the containers see ([0036](docs/adr/0036-meet-asks-the-monolith-for-permissions-and-limits.md)).

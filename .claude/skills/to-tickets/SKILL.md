@@ -1,6 +1,6 @@
 ---
 name: to-tickets
-description: Cut a settled design in symfony-todo-app into tickets - one per future pull request, each a complete slice with its cases, seams and blockers - for implement to build. Use when Nikita types /to-tickets, or says yes when another skill offers it; never on its own initiative.
+description: Cut a settled design in php-workspace-service into tickets - one per future pull request, each a complete slice with its cases, seams and blockers - for implement to build. Use when Nikita types /to-tickets, or says yes when another skill offers it; never on its own initiative.
 argument-hint: "[the spec's path, an ADR, a ticket to split, or nothing for the design just settled]"
 ---
 

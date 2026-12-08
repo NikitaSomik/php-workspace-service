@@ -2,8 +2,8 @@ when@dev:
     nelmio_api_doc:
         documentation:
             info:
-                title: Todo API
-                description: Todo application REST API
+                title: Workspace API
+                description: Core API of the team workspace platform
                 version: 1.0.0
             components:
                 securitySchemes:

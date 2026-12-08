@@ -1,6 +1,6 @@
 ---
 name: grill-with-docs
-description: Settle a design for symfony-todo-app with Nikita before any code - interview him in rounds until no decision is open, then write each decision worth keeping as an ADR in the project's template. Use when Nikita wants to discuss a design, an architecture, a new module or a rule before it is built, or says "grill me".
+description: Settle a design for php-workspace-service with Nikita before any code - interview him in rounds until no decision is open, then write each decision worth keeping as an ADR in the project's template. Use when Nikita wants to discuss a design, an architecture, a new module or a rule before it is built, or says "grill me".
 argument-hint: "[the plan, design or question to discuss]"
 ---
 

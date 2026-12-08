@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Build a change in symfony-todo-app that involves decisions - a new endpoint, a rule, a migration, a fix across modules - in agreed phases - an approved ticket or one plan for Nikita to approve, then tests first, code, verify, reviews and a report. Use when Nikita asks to build or change something. A typo, a rename or a comment is made directly, without it.
+description: Build a change in php-workspace-service that involves decisions - a new endpoint, a rule, a migration, a fix across modules - in agreed phases - an approved ticket or one plan for Nikita to approve, then tests first, code, verify, reviews and a report. Use when Nikita asks to build or change something. A typo, a rename or a comment is made directly, without it.
 argument-hint: "[the ticket to build, or what to build and its ADR]"
 ---
 
@@ -15,7 +15,7 @@ checks, tests first. Nikita is asked at the plan and at the report.
 ## 1. Understand
 
 - First `git fetch origin main`, then bring the tickets' folder up to date. A ticket of this
-  repository (`Repository: symfony-todo-app`) whose `pr:` is merged turns `done`. Merged
+  repository (`Repository: php-workspace-service`) whose `pr:` is merged turns `done`. Merged
   means its number is in the subject of a squash or a merge commit on `origin/main`, not
   only mentioned in a body:
   `git log origin/main --format=%s | grep -E "\(#N\)$|^Merge pull request #N "`.

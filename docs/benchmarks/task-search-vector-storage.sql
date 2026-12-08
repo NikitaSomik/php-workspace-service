@@ -1,8 +1,8 @@
 -- Task search: a stored tsvector column against an expression index (ADR 0013).
 -- Run in a throwaway database:
---   docker compose exec -T db psql -U todo_app -d postgres -c "create database fts_bench"
---   docker compose exec -T db psql -U todo_app -d fts_bench -f - < docs/benchmarks/task-search-vector-storage.sql
---   docker compose exec -T db psql -U todo_app -d postgres -c "drop database fts_bench"
+--   docker compose exec -T db psql -U workspace -d postgres -c "create database fts_bench"
+--   docker compose exec -T db psql -U workspace -d fts_bench -f - < docs/benchmarks/task-search-vector-storage.sql
+--   docker compose exec -T db psql -U workspace -d postgres -c "drop database fts_bench"
 
 \set ON_ERROR_STOP 1
 \pset pager off

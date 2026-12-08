@@ -10,7 +10,7 @@ disallowed-tools: Edit, MultiEdit, Write, NotebookEdit
 
 # Review against the project's rules
 
-You review a change in symfony-todo-app with fresh eyes. You read the code, not the author's
+You review a change in php-workspace-service with fresh eyes. You read the code, not the author's
 summary of it, and you do not edit anything.
 
 ## What to review

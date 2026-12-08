@@ -1,6 +1,6 @@
 ---
 name: answer-review
-description: Answer the review comments on a pull request in symfony-todo-app, CodeRabbit's or a person's - check each finding against the code, then fix it, decline it with a reason, or leave it for Nikita. Use when a pull request has new review comments to answer.
+description: Answer the review comments on a pull request in php-workspace-service, CodeRabbit's or a person's - check each finding against the code, then fix it, decline it with a reason, or leave it for Nikita. Use when a pull request has new review comments to answer.
 argument-hint: "[pull request number; default the branch's pull request]"
 ---
 

@@ -1,8 +1,8 @@
-# symfony-todo-app
+# php-workspace-service
 
-A task API built as a modular Symfony monolith. The point of the project is the decisions:
-each one is an ADR in `docs/adr/` (template and rules: `docs/adr/README.md`), and the README
-links every rule to its ADR.
+The core service of a team workspace platform, built as a modular Symfony monolith. The
+point of the project is the decisions: each one is an ADR in `docs/adr/` (template and
+rules: `docs/adr/README.md`), and the README links every rule to its ADR.
 
 ## How we work
 

@@ -1,6 +1,6 @@
 ---
 name: retro
-description: Look back at a finished task in symfony-todo-app and propose changes to the setup around the code - checks, hooks, skills, CLAUDE.md, ADR rules - most serious first. Run when Nikita asks for a retro.
+description: Look back at a finished task in php-workspace-service and propose changes to the setup around the code - checks, hooks, skills, CLAUDE.md, ADR rules - most serious first. Run when Nikita asks for a retro.
 argument-hint: "[the task, pull request or session to look at; default this session]"
 disable-model-invocation: true
 ---
