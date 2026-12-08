@@ -9,7 +9,7 @@ pr:                     # set when the pull request opens
 
 # NNN. What it builds, as a sentence
 
-Repository: `symfony-todo-app`
+Repository: `php-workspace-service`
 
 ADRs: `docs/adr/NNNN-....md`
 

@@ -65,7 +65,7 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
         self::assertEmailAddressContains($email, 'To', 'colleague@example.com');
         self::assertEmailHeaderSame($email, 'Subject', 'You were assigned "Prepare the release notes"');
         self::assertEmailTextBodyContains($email, 'Prepare the release notes');
-        self::assertEmailAddressContains($email, 'From', 'notifications@todo-app.test');
+        self::assertEmailAddressContains($email, 'From', 'notifications@workspace.test');
     }
 
     #[Test]

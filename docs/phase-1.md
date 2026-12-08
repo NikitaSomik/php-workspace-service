@@ -1,4 +1,4 @@
-# Phase 1 — Simple Todo CRUD
+# Phase 1 — Simple task CRUD
 
 > **Goal:** get familiar with Symfony by building a basic REST API from scratch.
 > No complex architecture, no business logic — just learn how the framework works.

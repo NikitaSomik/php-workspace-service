@@ -1,1 +1,1 @@
-CREATE DATABASE todo_app_test OWNER todo_app;
+CREATE DATABASE workspace_test OWNER workspace;

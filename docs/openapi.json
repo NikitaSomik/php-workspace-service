@@ -1,8 +1,8 @@
 {
     "openapi": "3.0.0",
     "info": {
-        "title": "Todo API",
-        "description": "Todo application REST API",
+        "title": "Workspace API",
+        "description": "Core API of the team workspace platform",
         "version": "1.0.0"
     },
     "paths": {

@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Write the title and description of a pull request in symfony-todo-app - why, what changes, evidence, merge danger, what is not here, docs. Use whenever a pull request is opened or its description is rewritten.
+description: Write the title and description of a pull request in php-workspace-service - why, what changes, evidence, merge danger, what is not here, docs. Use whenever a pull request is opened or its description is rewritten.
 ---
 
 # Pull request description

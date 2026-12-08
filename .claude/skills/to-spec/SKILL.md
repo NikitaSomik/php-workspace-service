@@ -1,6 +1,6 @@
 ---
 name: to-spec
-description: Write the spec of a settled design in symfony-todo-app - the decisions, the flow across modules, the seams to test at - for work that shows one of its signs, so that it outlives the grill session. Use when Nikita types /to-spec, or says yes when another skill offers it; never on its own initiative.
+description: Write the spec of a settled design in php-workspace-service - the decisions, the flow across modules, the seams to test at - for work that shows one of its signs, so that it outlives the grill session. Use when Nikita types /to-spec, or says yes when another skill offers it; never on its own initiative.
 argument-hint: "[what to spec, if not the design just settled]"
 ---
 

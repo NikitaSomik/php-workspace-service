@@ -10,7 +10,7 @@ matter. Each one links the decision record that explains why it looks this way.
 flowchart LR
     member([Workspace member])
     client[API client<br/><i>a web or mobile app,<br/>not in this repository</i>]
-    app[[Todo app API<br/><i>workspaces, members, tasks,<br/>plans and their limits</i>]]
+    app[[Workspace API<br/><i>workspaces, members, tasks,<br/>plans and their limits</i>]]
     mail[Mail server<br/><i>SMTP</i>]
     hibp[Have I Been Pwned<br/><i>Pwned Passwords range API</i>]
     stripe[Stripe<br/><i>customers, subscriptions,<br/>Checkout pages</i>]
@@ -39,7 +39,7 @@ reaches the API ([0031](adr/0031-billing-on-stripe-by-plan-tiers.md),
 flowchart LR
     client([API client])
 
-    subgraph system [Todo app API]
+    subgraph system [Workspace API]
         nginx[nginx]
         app[php-fpm<br/>Symfony 8.1]
         relay[worker-outbox<br/>messenger:consume async.outbox]

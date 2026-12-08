@@ -1,8 +1,8 @@
 # Glossary
 
-The words of the task tracker, as code, ADRs, the API and conversations use them. A name in
-the code takes its words from here; a word under _Avoid_ is not used for that thing. A new
-term is added here when it is settled, in the same pull request.
+The words of the team workspace platform, as code, ADRs, the API and conversations use
+them. A name in the code takes its words from here; a word under _Avoid_ is not used for
+that thing. A new term is added here when it is settled, in the same pull request.
 
 ## People and workspaces
 
@@ -124,7 +124,7 @@ _Avoid_: buyer (for the record), billing account
 
 ## Working on the project
 
-These name how the project is built, not the task tracker it is.
+These name how the project is built, not the team workspace platform it is.
 
 **Ticket**:
 One future pull request, cut by `to-tickets` and built by `implement`; never a Task.
