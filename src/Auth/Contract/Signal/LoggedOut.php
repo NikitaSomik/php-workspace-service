@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Auth\Contract\Signal;
 
+use App\Shared\Contract\Signal;
 use Symfony\Component\Messenger\Attribute\AsMessage;
 
 /**
@@ -11,7 +12,7 @@ use Symfony\Component\Messenger\Attribute\AsMessage;
  * body is the contract in docs/messages (ADR 0045, 0046).
  */
 #[AsMessage(serializedTypeName: 'auth.logged_out')]
-final readonly class LoggedOut
+final readonly class LoggedOut implements Signal
 {
     public function __construct(
         public string $jti,

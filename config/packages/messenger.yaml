@@ -5,16 +5,26 @@ framework:
         default_bus: messenger.bus.default
         buses:
             messenger.bus.default: ~
-            # Facts a module publishes for other modules, inside the transaction of their change.
-            # An event may have no handlers yet; Messenger must not treat that as an error.
+            # Facts a module publishes for other modules and signals for the services, inside the
+            # transaction of their change. A fact may have no handlers yet; Messenger must not treat
+            # that as an error. One without a transport is an error: it would be lost (ADR 0049).
             event.bus:
                 default_middleware:
                     enabled: true
                     allow_no_handlers: true
+                    allow_no_senders: false
+                messages:
+                    - App\Shared\Contract\Fact
+                    - App\Shared\Contract\Signal
                 middleware:
                     # The worker keeps its connection for hours; a database or proxy may have closed it.
                     - doctrine_ping_connection
             billing.bus:
+                default_middleware:
+                    enabled: true
+                    allow_no_senders: false
+                messages:
+                    - App\Billing\Message\SyncSubscription
                 middleware:
                     - doctrine_ping_connection
 
@@ -59,10 +69,9 @@ framework:
             failed: 'doctrine://default?queue_name=failed&auto_setup=0'
 
         routing:
-            App\Task\Contract\TaskAssigned: async
-            App\Workspace\Contract\Signal\MembershipEnded: access_signals
-            App\Workspace\Contract\Signal\MemberPermissionsChanged: access_signals
-            App\Auth\Contract\Signal\LoggedOut: access_signals
+            # By kind, never by class: a route of a class would add a transport to its kind's (ADR 0049).
+            App\Shared\Contract\Fact: async
+            App\Shared\Contract\Signal: access_signals
             App\Billing\Message\SyncSubscription: stripe_events
 
 when@test:

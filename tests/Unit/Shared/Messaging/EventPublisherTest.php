@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Shared\Messaging;
 
+use App\Shared\Contract\Fact;
 use App\Shared\Messaging\EventPublisher;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -27,6 +28,12 @@ final class EventPublisherTest extends TestCase
         };
     }
 
+    private function fact(): Fact
+    {
+        return new class implements Fact {
+        };
+    }
+
     #[Test]
     public function factThatCannotBeWrittenShouldFailTheCaller(): void
     {
@@ -34,7 +41,7 @@ final class EventPublisherTest extends TestCase
 
         $this->expectException(TransportException::class);
 
-        $publisher->publish(new \stdClass());
+        $publisher->publish($this->fact());
     }
 
     #[Test]
@@ -44,6 +51,6 @@ final class EventPublisherTest extends TestCase
 
         $this->expectException(\LogicException::class);
 
-        $publisher->publish(new \stdClass());
+        $publisher->publish($this->fact());
     }
 }
