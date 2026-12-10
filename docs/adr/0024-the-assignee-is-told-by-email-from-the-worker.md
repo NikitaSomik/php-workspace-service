@@ -65,7 +65,7 @@ longer be allowed to read it ([0011](0011-foreign-task-answers-404.md)).
 - A message can be handled twice — the worker dies after sending, before acknowledging —
   and the assignee then gets the email twice. Recording each notification once is the
   next step on the roadmap.
-  *Superseded on 2026-12-10, in #PR: the worker records each fact of `async` it handles in
+  *Superseded on 2026-12-10, in #170: the worker records each fact of `async` it handles in
   the inbox and skips a second delivery once the record of the first has committed; a
   worker that dies between the mail server's answer and the commit still sends twice
   ([0047](0047-a-fact-the-worker-handles-is-recorded-in-the-inbox-so-a-second-delivery-sends-nothing.md)).*

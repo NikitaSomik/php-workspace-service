@@ -149,7 +149,7 @@ carries no fact that could be lost. The outbox is weighed on its own.
   ([0024](0024-the-assignee-is-told-by-email-from-the-worker.md)). When RabbitMQ is down the
   relay retries and sends nothing twice. "A notification recorded once" is the next item,
   with Messenger 8.2's inbox, a decision of its own.
-  *Superseded on 2026-12-10, in #PR: the worker records each fact of `async` it handles in
+  *Superseded on 2026-12-10, in #170: the worker records each fact of `async` it handles in
   the inbox and skips a second delivery once the record of the first has committed; a
   worker that dies between the mail server's answer and the commit still sends twice
   ([0047](0047-a-fact-the-worker-handles-is-recorded-in-the-inbox-so-a-second-delivery-sends-nothing.md)).*
