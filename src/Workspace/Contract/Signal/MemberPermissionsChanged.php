@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Workspace\Contract\Signal;
 
+use App\Shared\Contract\Signal;
 use Symfony\Component\Messenger\Attribute\AsMessage;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Uid\Uuid;
@@ -14,7 +15,7 @@ use Symfony\Component\Uid\Uuid;
  * docs/messages (ADR 0046).
  */
 #[AsMessage(serializedTypeName: 'workspace.member_permissions_changed')]
-final readonly class MemberPermissionsChanged
+final readonly class MemberPermissionsChanged implements Signal
 {
     public function __construct(
         #[SerializedName('workspace_id')]

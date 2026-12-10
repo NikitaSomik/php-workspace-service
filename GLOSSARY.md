@@ -75,11 +75,11 @@ One row of the audit log.
 _Avoid_: activity, log line
 
 **Fact**:
-Something that happened in a module, announced to the others: written in the transaction of the change, delivered after the commit; its class is named in the past tense.
+Something that happened in a module, announced to the others: written in the transaction of the change, delivered after the commit; its class is named in the past tense. A fact that leaves the process, published through `EventPublisher`, implements `Shared\Contract\Fact` (0049); the events of the in-process event dispatcher, which the audit log and Task listen to, do not.
 _Avoid_: notification, message (for the fact itself)
 
 **Signal**:
-A message that says something changed and carries none of the new state, so its order and duplicates do not matter; whoever receives it fetches again or forgets. Stripe's webhook is one: the subscription is fetched again (0037). The monolith sends Meet and Transcript one when a member's access changes or a token is logged out, and they forget what they keep: a class of its own in a module's `Contract/Signal/`, JSON under a type name such as `workspace.membership_ended` (0044, 0046).
+A message that says something changed and carries none of the new state, so its order and duplicates do not matter; whoever receives it fetches again or forgets. Stripe's webhook is one: the subscription is fetched again (0037). The monolith sends Meet and Transcript one when a member's access changes or a token is logged out, and they forget what they keep: a class of its own in a module's `Contract/Signal/`, JSON under a type name such as `workspace.membership_ended` (0044, 0046). Those classes implement `Shared\Contract\Signal` (0049); Stripe's webhook is a signal too, but not one of those.
 _Avoid_: event, notification, sync message
 
 **Outbox**:
@@ -89,6 +89,14 @@ _Avoid_: event store, queue (for the table)
 **Relay**:
 The process that takes committed facts from the outbox to RabbitMQ and deletes them: `worker-outbox`. It runs no handler.
 _Avoid_: publisher, dispatcher, forwarder
+
+**Inbox**:
+The table in which the worker records each message it handles, by id, in the transaction of its handler, so that a message delivered twice is handled once: Messenger's `inbox` option of a transport, in `messenger_inbox` (0047, proposed: not built yet). Not the list of notifications a user reads in the application, which is *in-app notifications*.
+_Avoid_: deduplication table, processed messages
+
+**Correlation id**:
+The id that ties a fact to where it began: the id of the request it was published in, returned to the client in `X-Request-Id`; from a handler, the correlation id of the message being handled; from a console command, the fact's own id. The worker's log records are to carry it (0048, proposed: not built yet).
+_Avoid_: trace id, request id (in the worker)
 
 ## Meetings
 

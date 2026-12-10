@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shared\Messaging;
 
+use App\Shared\Contract\Fact;
+use App\Shared\Contract\Signal;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
@@ -17,8 +19,8 @@ final readonly class EventPublisher
     ) {
     }
 
-    public function publish(object $event): void
+    public function publish(Fact|Signal $message): void
     {
-        $this->eventBus->dispatch($event);
+        $this->eventBus->dispatch($message);
     }
 }

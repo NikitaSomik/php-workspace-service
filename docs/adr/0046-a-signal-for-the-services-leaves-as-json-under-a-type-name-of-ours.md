@@ -58,6 +58,11 @@ sequenceDiagram
   `{"workspace_id": "<uuid>", "user_id": 42}` for both of Workspace's, `{"jti": "..."}` for
   the logout. No actor and no permissions. The headers are those of `InteropSerializer`,
   `type` and `Content-Type`; no `message_id`: a signal to forget is idempotent.
+  *Extended by [0047](0047-a-fact-the-worker-handles-is-recorded-in-the-inbox-so-a-second-delivery-sends-nothing.md)
+  and [0048](0048-a-fact-carries-the-id-of-the-request-it-came-from-into-the-workers-logs.md):
+  with identity stamps on, a signal also carries `message_id` and `correlation_id` headers,
+  and `causation_id` when a handler published it. A consumer may log them and needs none of
+  them; a signal stays idempotent.*
 - **Fields are only added.** A consumer ignores a field and a type it does not know. A field
   renamed, retyped or removed makes a new type name, which the monolith publishes beside the
   old one until every service reads the new one; the old one goes last. The name carries no
