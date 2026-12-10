@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Support;
 
+use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\ReceivedStamp;
+use Symfony\Component\Messenger\Transport\Receiver\ListableReceiverInterface;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 use Symfony\Component\Messenger\Transport\Receiver\ReceiverInterface;
 
@@ -19,7 +21,7 @@ final readonly class OutboxRelay
     private const int MAX_MESSAGES = 100;
 
     public function __construct(
-        private ReceiverInterface&MessageCountAwareInterface $outbox,
+        private ReceiverInterface&MessageCountAwareInterface&ListableReceiverInterface $outbox,
         private MessageBusInterface $eventBus,
     ) {
     }
@@ -44,5 +46,15 @@ final readonly class OutboxRelay
     public function countWaiting(): int
     {
         return $this->outbox->getMessageCount();
+    }
+
+    /**
+     * The envelopes the outbox holds, as worker-outbox would read them, left where they are.
+     *
+     * @return list<Envelope>
+     */
+    public function waiting(): array
+    {
+        return array_values([...$this->outbox->all(self::MAX_MESSAGES)]);
     }
 }

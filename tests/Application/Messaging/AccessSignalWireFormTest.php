@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Application\Messaging;
 
 use App\Auth\Contract\Signal\LoggedOut;
+use App\Shared\Contract\Signal;
+use App\Shared\Messaging\EventPublisher;
+use App\Tests\Support\OutboxRelay;
 use App\Workspace\Contract\Signal\MemberPermissionsChanged;
 use App\Workspace\Contract\Signal\MembershipEnded;
 use JsonSchema\Validator;
@@ -15,11 +18,13 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Stamp\SerializedMessageStamp;
 use Symfony\Component\Messenger\Transport\Serialization\SerializerInterface;
 use Symfony\Component\Uid\Uuid;
+use Zenstruck\Foundry\Attribute\ResetDatabase;
 
 /**
  * Pins what Meet and Transcript read: the type name and the JSON body of each signal, against
  * the sample they copy, and the sample against its schema (ADR 0046).
  */
+#[ResetDatabase]
 final class AccessSignalWireFormTest extends KernelTestCase
 {
     private const string MESSAGES = __DIR__.'/../../../docs/messages/';
@@ -105,6 +110,27 @@ final class AccessSignalWireFormTest extends KernelTestCase
         $headers = $serializer->encode(new Envelope($signal))['headers'] ?? [];
 
         self::assertSame(['type' => $typeName, 'Content-Type' => 'application/json'], $headers);
+    }
+
+    #[Test]
+    #[DataProvider('signals')]
+    public function aPublishedSignalShouldLeaveWithItsIdentityHeadersAndNoPhpClass(string $typeName, object $signal): void
+    {
+        self::assertInstanceOf(Signal::class, $signal);
+        static::getContainer()->get(EventPublisher::class)->publish($signal);
+        static::getContainer()->get(OutboxRelay::class)->relayEverythingWaiting();
+        [$relayed] = self::getQueuedMessages('access_signals');
+
+        /** @var SerializerInterface $serializer */
+        $serializer = static::getContainer()->get('messenger.transport.interop_serializer');
+        $encoded = $serializer->encode($relayed);
+        $headers = $encoded['headers'] ?? [];
+        ksort($headers);
+
+        self::assertSame(['Content-Type', 'correlation_id', 'message_id', 'type'], array_keys($headers));
+        self::assertSame($typeName, $headers['type']);
+        self::assertMatchesRegularExpression('/^[0-9a-f-]{32,36}$/', $headers['message_id']);
+        self::assertSame(self::sample($typeName), json_decode($encoded['body'], true, flags: \JSON_THROW_ON_ERROR));
     }
 
     #[Test]

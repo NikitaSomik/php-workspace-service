@@ -91,7 +91,7 @@ The process that takes committed facts from the outbox to RabbitMQ and deletes t
 _Avoid_: publisher, dispatcher, forwarder
 
 **Inbox**:
-The table in which the worker records each message it handles, by id, in the transaction of its handler, so that a message delivered twice is handled once: Messenger's `inbox` option of a transport, in `messenger_inbox` (0047, proposed: not built yet). Not the list of notifications a user reads in the application, which is *in-app notifications*.
+The table in which the worker records each message it handles, by id, in the transaction of its handler, so that a message delivered twice is handled once: Messenger's `inbox` option of a transport, in `messenger_inbox` (0047). Not the list of notifications a user reads in the application, which is *in-app notifications*.
 _Avoid_: deduplication table, processed messages
 
 **Correlation id**:

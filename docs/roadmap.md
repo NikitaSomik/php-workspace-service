@@ -187,7 +187,7 @@ Each decision, with the alternatives that lost and what it costs, is an
 
 - [x] `Task\Contract\TaskAssigned`, published after the commit on an event bus ([ADR 0023](adr/0023-facts-announced-after-the-commit.md))
 - [x] Email to the assignee, through the queue and Mailer — not to the one who assigned, not to someone who has since lost access ([ADR 0024](adr/0024-the-assignee-is-told-by-email-from-the-worker.md))
-- [ ] A notification recorded once, so a message delivered twice does not send two emails — with Messenger's inbox ([ADR 0047](adr/0047-a-fact-the-worker-handles-is-recorded-in-the-inbox-so-a-second-delivery-sends-nothing.md))
+- [x] A notification recorded once, so a message delivered twice does not send two emails — with Messenger's inbox ([ADR 0047](adr/0047-a-fact-the-worker-handles-is-recorded-in-the-inbox-so-a-second-delivery-sends-nothing.md))
 - [ ] The worker's logs lead back to the request a fact came from ([ADR 0048](adr/0048-a-fact-carries-the-id-of-the-request-it-came-from-into-the-workers-logs.md))
 - [x] Facts and signals routed by their kind; the event bus refuses anything else ([ADR 0049](adr/0049-facts-and-signals-are-typed-and-routed-by-their-kind-and-the-event-bus-refuses-the-rest.md))
 - [ ] One email for a hand-over of many tasks, instead of one per task
