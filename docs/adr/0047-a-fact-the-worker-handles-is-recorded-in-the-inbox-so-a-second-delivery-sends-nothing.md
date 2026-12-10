@@ -96,7 +96,10 @@ sequenceDiagram
   days, on about one write in a thousand.
 - A fact written to the outbox before the deploy gets its id from the relay, so a second
   relay of that same row would carry another id and send a second email; the window closes
-  with the last row older than the deploy.
+  with the last row older than the deploy. A fact already in `async` at the deploy has no
+  id either: it gets one on each receipt, so a redelivery after a lost acknowledgement
+  sends a second email; that window closes when `async` holds nothing older than the
+  deploy.
 - A message retried from `failed` is recorded for `async`, the transport it failed on; its
   record was rolled back with the failure, so the retry handles it.
 - Revisit when a handler of `async` writes to a system outside PostgreSQL that has

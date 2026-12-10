@@ -64,8 +64,9 @@ nothing in the request's logs mentions.
 - `EventPublisher` reads the main request; a fact published from the console has no
   request and is correlated by its own id.
 - A record per email decided, at `info`, on stderr in production.
-- Signals leave with the same ids as headers (`message_id`, `correlation_id`,
-  `causation_id`), which `InteropSerializer` maps from the stamps; see the extension of
+- Signals leave with the same ids as headers (`message_id`, `correlation_id`, and
+  `causation_id` when a handler published the signal), which `InteropSerializer` maps from
+  the stamps; see the extension of
   [0046](0046-a-signal-for-the-services-leaves-as-json-under-a-type-name-of-ours.md). Meet
   and Transcript can log the correlation id once their consumers are built.
 - Revisit when the logs go to a tracing system with trace ids of its own (OpenTelemetry):

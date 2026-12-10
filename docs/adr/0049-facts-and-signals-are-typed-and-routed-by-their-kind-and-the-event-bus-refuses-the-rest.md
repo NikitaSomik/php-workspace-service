@@ -23,7 +23,8 @@ interface, and its documentation routes by marker interface
 (`AsyncMessageInterface: async`). `allow_no_senders` makes a message without a transport
 fail at dispatch.
 
-Deptrac lets a module's `Contract/` depend on nothing, not even `Shared`.
+Until this decision, Deptrac let a module's `Contract/` depend on nothing, not even
+`Shared`.
 
 ## Decision
 
