@@ -23,12 +23,12 @@
     "ask": [
       "Bash(git push:*)",
       "Bash(gh pr create:*)",
-      "Bash(gh pr merge:*)"
+      "Bash(gh pr merge:*)",
+      "Edit(/deptrac.php)"
     ],
     "deny": [
       "Edit(/phpstan.neon)",
       "Edit(/phpstan-baseline.neon)",
-      "Edit(/deptrac.php)",
       "Edit(/.php-cs-fixer.php)",
       "Edit(/phpunit.xml)",
       "Edit(/composer.json)",

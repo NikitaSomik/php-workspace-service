@@ -24,19 +24,21 @@ return static function (DeptracConfig $config): void {
             $auditLog = $module('AuditLog'),
             $notification = $module('Notification'),
             $billing = $module('Billing'),
-            $shared = $module('Shared'),
+            $sharedContract = $contract('Shared'),
+            $shared = $internals('Shared'),
         )
         ->rulesets(
-            Ruleset::forLayer($task)->accesses($taskContract, $authContract, $workspaceContract, $auditLog, $shared),
-            Ruleset::forLayer($taskContract),
-            Ruleset::forLayer($workspace)->accesses($workspaceContract, $authContract, $auditLog, $shared),
-            Ruleset::forLayer($workspaceContract),
-            Ruleset::forLayer($auth)->accesses($authContract, $shared),
-            Ruleset::forLayer($authContract),
-            Ruleset::forLayer($auditLog)->accesses($shared),
-            Ruleset::forLayer($notification)->accesses($taskContract, $authContract, $shared),
-            Ruleset::forLayer($billing)->accesses($workspaceContract, $authContract, $shared),
-            Ruleset::forLayer($shared),
+            Ruleset::forLayer($task)->accesses($taskContract, $authContract, $workspaceContract, $auditLog, $shared, $sharedContract),
+            Ruleset::forLayer($taskContract)->accesses($sharedContract),
+            Ruleset::forLayer($workspace)->accesses($workspaceContract, $authContract, $auditLog, $shared, $sharedContract),
+            Ruleset::forLayer($workspaceContract)->accesses($sharedContract),
+            Ruleset::forLayer($auth)->accesses($authContract, $shared, $sharedContract),
+            Ruleset::forLayer($authContract)->accesses($sharedContract),
+            Ruleset::forLayer($auditLog)->accesses($shared, $sharedContract),
+            Ruleset::forLayer($notification)->accesses($taskContract, $authContract, $shared, $sharedContract),
+            Ruleset::forLayer($billing)->accesses($workspaceContract, $authContract, $shared, $sharedContract),
+            Ruleset::forLayer($shared)->accesses($sharedContract),
+            Ruleset::forLayer($sharedContract),
         )
     ;
 };
