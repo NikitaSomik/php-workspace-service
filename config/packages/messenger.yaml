@@ -1,6 +1,8 @@
 framework:
     messenger:
         failure_transport: failed
+        # Every message gets an id when it is published, written to the outbox with it (ADR 0047).
+        identity_stamps: true
 
         default_bus: messenger.bus.default
         buses:
@@ -19,6 +21,9 @@ framework:
                 middleware:
                     # The worker keeps its connection for hours; a database or proxy may have closed it.
                     - doctrine_ping_connection
+                    # Not doctrine_transaction: it would flush a use case's entities when EventPublisher
+                    # dispatches in the middle of it. The inbox records a message in this transaction (ADR 0047).
+                    - doctrine_dbal_transaction
             billing.bus:
                 default_middleware:
                     enabled: true
@@ -33,6 +38,8 @@ framework:
             async:
                 dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
                 outbox: async.outbox
+                # A second delivery of a fact, by the relay or by RabbitMQ, is skipped (ADR 0047).
+                inbox: true
             # Retries of its own, so that a relay waits out RabbitMQ for about an hour before a fact goes
             # to failed, while a failed email keeps the three quick retries of async (ADR 0040).
             async.outbox:

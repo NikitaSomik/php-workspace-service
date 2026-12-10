@@ -13,12 +13,15 @@ use App\Task\Entity\Task;
 use App\Task\Enum\TaskStatus;
 use App\Tests\ApiTestCase;
 use App\Tests\Support\AuditLogFailureToggle;
+use App\Tests\Support\FlushCounter;
 use App\Tests\Support\FlushFailureToggle;
 use App\Tests\Support\OutboxRelay;
 use App\Workspace\Entity\Workspace;
 use App\Workspace\Enum\WorkspaceRole;
+use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Stamp\MessageIdStamp;
 
 final class TaskAssignedTest extends ApiTestCase
 {
@@ -234,5 +237,44 @@ final class TaskAssignedTest extends ApiTestCase
         self::assertSame(2, $failure->outboxRowsAtFailure());
         self::assertSame(0, $this->outbox()->countWaiting());
         self::assertSame([], $this->published());
+    }
+
+    #[Test]
+    public function aRequestThatPublishesAFactShouldRecordNothingInTheInbox(): void
+    {
+        $this->assign($this->task(), $this->colleague);
+        self::assertResponseStatusCodeSame(200);
+
+        self::assertSame(0, (int) static::getContainer()->get(Connection::class)->fetchOne('SELECT COUNT(*) FROM messenger_inbox'));
+    }
+
+    #[Test]
+    public function aFactShouldKeepTheIdItWasWrittenToTheOutboxWithWhenItIsRelayed(): void
+    {
+        $this->assign($this->task(), $this->colleague);
+        self::assertResponseStatusCodeSame(200);
+
+        $waiting = $this->outbox()->waiting();
+        self::assertCount(1, $waiting);
+        $writtenId = $waiting[0]->last(MessageIdStamp::class)?->getId();
+        self::assertIsString($writtenId);
+
+        $this->outbox()->relayEverythingWaiting();
+        $relayed = self::getQueuedMessages('async');
+        self::assertCount(1, $relayed);
+        self::assertSame($writtenId, $relayed[0]->last(MessageIdStamp::class)?->getId());
+    }
+
+    #[Test]
+    public function publishingAFactShouldNotFlushTheAssignmentBeforeItsTransactionEnds(): void
+    {
+        $task = $this->task();
+        $counter = static::getContainer()->get(FlushCounter::class);
+        $flushesBefore = $counter->flushes();
+
+        $this->assign($task, $this->colleague);
+        self::assertResponseStatusCodeSame(200);
+
+        self::assertSame(1, $counter->flushes() - $flushesBefore);
     }
 }

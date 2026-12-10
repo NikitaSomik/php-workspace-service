@@ -10,10 +10,16 @@ use App\Fixtures\Task\TaskFactory;
 use App\Fixtures\Workspace\WorkspaceFactory;
 use App\Task\Entity\Task;
 use App\Tests\ApiTestCase;
+use App\Tests\Support\MailFailureToggle;
 use App\Tests\Support\OutboxRelay;
 use App\Workspace\Entity\Workspace;
 use App\Workspace\Enum\WorkspaceRole;
+use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Stamp\CorrelationStamp;
+use Symfony\Component\Messenger\Stamp\MessageIdStamp;
+use Symfony\Component\Messenger\Stamp\RedeliveryStamp;
 
 final class SendTaskAssignedEmailTest extends ApiTestCase
 {
@@ -49,6 +55,37 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
     private function handleAsTheWorker(): void
     {
         self::consumeQueuedMessages('async');
+    }
+
+    private function relayTheOneFactWaiting(): Envelope
+    {
+        $this->outbox()->relayEverythingWaiting();
+        $queued = self::getQueuedMessages('async');
+        self::assertCount(1, $queued);
+
+        return $queued[0];
+    }
+
+    private function queueOnAsync(Envelope $envelope): void
+    {
+        self::getMessengerTransport('async')->send($envelope);
+    }
+
+    private static function messageId(Envelope $envelope): string
+    {
+        $id = $envelope->last(MessageIdStamp::class)?->getId();
+        self::assertIsString($id);
+
+        return $id;
+    }
+
+    /** @return list<array{consumer: string, message_id: string}> */
+    private function inbox(): array
+    {
+        /** @var list<array{consumer: string, message_id: string}> $records */
+        $records = static::getContainer()->get(Connection::class)->fetchAllAssociative('SELECT consumer, message_id FROM messenger_inbox ORDER BY handled_at');
+
+        return $records;
     }
 
     #[Test]
@@ -154,5 +191,85 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
         $this->handleAsTheWorker();
 
         self::assertEmailCount(2);
+    }
+
+    #[Test]
+    public function aFactHandledShouldBeRecordedInTheInboxOfAsyncUnderItsId(): void
+    {
+        $this->assign($this->task(), $this->colleague);
+
+        $relayed = $this->relayTheOneFactWaiting();
+        $this->handleAsTheWorker();
+
+        self::assertEmailCount(1);
+        self::assertSame([['consumer' => 'async', 'message_id' => self::messageId($relayed)]], $this->inbox());
+    }
+
+    #[Test]
+    public function aFactDeliveredTwiceShouldSendOneEmail(): void
+    {
+        $this->assign($this->task(), $this->colleague);
+        $relayed = $this->relayTheOneFactWaiting();
+        $this->handleAsTheWorker();
+
+        $this->queueOnAsync($relayed);
+        $this->handleAsTheWorker();
+
+        self::assertEmailCount(1);
+        self::assertCount(1, $this->inbox());
+    }
+
+    #[Test]
+    public function assigningTheSamePersonAgainAfterTakingThemOffShouldSendASecondEmail(): void
+    {
+        $task = $this->task();
+        $this->assign($task, $this->colleague);
+        $this->delete($this->route('api_task_unassign', ['id' => $task->getId()->toRfc4122()]));
+        self::assertResponseStatusCodeSame(200);
+        $this->assign($task, $this->colleague);
+
+        $this->outbox()->relayEverythingWaiting();
+        $this->handleAsTheWorker();
+
+        self::assertEmailCount(2);
+        self::assertCount(2, $this->inbox());
+    }
+
+    #[Test]
+    public function aFailedSendShouldRecordNothingSoThatTheRetrySendsTheEmail(): void
+    {
+        $this->assign($this->task(), $this->colleague);
+        $this->outbox()->relayEverythingWaiting();
+        static::getContainer()->get(MailFailureToggle::class)->failNextSends(1);
+
+        self::consumeQueuedMessages('async', limit: 1);
+
+        self::assertEmailCount(0);
+        self::assertSame([], $this->inbox());
+        $queued = self::getQueuedMessages('async');
+        self::assertCount(1, $queued);
+        self::assertNotNull($queued[0]->last(RedeliveryStamp::class));
+
+        $this->handleAsTheWorker();
+
+        self::assertEmailCount(1);
+        self::assertSame([['consumer' => 'async', 'message_id' => self::messageId($queued[0])]], $this->inbox());
+    }
+
+    #[Test]
+    public function aFactReceivedWithoutAnIdShouldBeHandledAndRecordedUnderTheIdItGetsAtReceipt(): void
+    {
+        $this->assign($this->task(), $this->colleague);
+        $relayed = $this->relayTheOneFactWaiting();
+        $queue = self::getMessengerTransport('async');
+        $queue->reset();
+
+        $this->queueOnAsync($relayed->withoutAll(MessageIdStamp::class)->withoutAll(CorrelationStamp::class));
+        $this->handleAsTheWorker();
+
+        self::assertEmailCount(1);
+        $acknowledged = $queue->getAcknowledged();
+        self::assertCount(1, $acknowledged);
+        self::assertSame([['consumer' => 'async', 'message_id' => self::messageId($acknowledged[0])]], $this->inbox());
     }
 }
