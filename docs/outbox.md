@@ -130,7 +130,7 @@ When something fails:
 | RabbitMQ is down | Requests are not affected. Facts wait in the outbox; the relay retries each 20 times, from 1 s, doubling, at most 5 min apart, about an hour; then it goes to `failed`, and `messenger:failed:retry` sends it on |
 | `worker-outbox` is not running | Facts wait in the outbox, nothing is lost; `make queue-stats` shows `async.outbox` growing |
 | The relay dies after taking a row, before sending it | The row is offered again after 5 minutes (`redeliver_timeout`) |
-| The relay dies after sending, before deleting | The fact is sent twice; the inbox of `async` skips the second copy |
+| The relay dies after sending, before deleting | The fact is sent twice; the inbox of `async` skips the second copy. A row written before the inbox was deployed has no id: each relay gives it a new one, so the second copy sends a second email (0047) |
 | `worker` dies after the email, before the commit | The message is delivered again and the email goes twice; the window is one commit (0047) |
 | The mail server | `worker` retries 3 times, after 1, 2 and 4 s; then the message goes to `failed` |
 
