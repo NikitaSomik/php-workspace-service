@@ -50,11 +50,11 @@ db-fresh:       ## Reset + seed (clean DB with test data)
 db-fresh: db-reset db-seed
 
 db-dump:        ## Save DB dump (name=mybackup)
-	docker compose exec db pg_dump -U todo_app -Fc todo_app > $(or $(name),dump).dump
+	docker compose exec db pg_dump -U workspace -Fc workspace > $(or $(name),dump).dump
 	@echo "Dump saved: $(or $(name),dump).dump"
 
 db-restore:     ## Restore from dump (name=mybackup)
-	docker compose exec -T db pg_restore -U todo_app -d todo_app --clean --if-exists < $(or $(name),dump).dump
+	docker compose exec -T db pg_restore -U workspace -d workspace --clean --if-exists < $(or $(name),dump).dump
 	@echo "Database restored from $(or $(name),dump).dump"
 
 ## —— Queue ———————————————————————————————————————
