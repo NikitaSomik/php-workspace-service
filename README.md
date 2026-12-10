@@ -53,6 +53,10 @@ The rules it enforces now:
   broker that is down a moment later loses nothing: the relay keeps trying for about an
   hour, after which the announcement waits in `failed` to be sent on by hand
   ([0040](docs/adr/0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md)).
+  A fact delivered twice sends one email, unless the worker dies between sending it and
+  committing: the worker records each fact of `async` it handles in the inbox, in the
+  transaction of its handler
+  ([0047](docs/adr/0047-a-fact-the-worker-handles-is-recorded-in-the-inbox-so-a-second-delivery-sends-nothing.md)).
 - **A message goes where its kind says, or nowhere.** A fact published for the worker
   implements `Fact` and goes to `async`, a signal implements `Signal` and goes to
   `access_signals`; the event bus refuses anything else, and a message without a transport

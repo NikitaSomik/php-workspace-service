@@ -149,6 +149,10 @@ carries no fact that could be lost. The outbox is weighed on its own.
   ([0024](0024-the-assignee-is-told-by-email-from-the-worker.md)). When RabbitMQ is down the
   relay retries and sends nothing twice. "A notification recorded once" is the next item,
   with Messenger 8.2's inbox, a decision of its own.
+  *Superseded on 2026-12-10, in #PR: the worker records each fact of `async` it handles in
+  the inbox and skips a second delivery once the record of the first has committed; a
+  worker that dies between the mail server's answer and the commit still sends twice
+  ([0047](0047-a-fact-the-worker-handles-is-recorded-in-the-inbox-so-a-second-delivery-sends-nothing.md)).*
 - The order in which the relay forwards messages is not guaranteed. The email reads the
   task as it is when it leaves (0024), so order does not change what it says.
 - Publishing inside a nested transaction is now safe: the outer rollback deletes the row.

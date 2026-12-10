@@ -116,10 +116,11 @@ Who does what:
    takes committed rows with `SELECT … FOR UPDATE SKIP LOCKED`, so that a second relay would
    never take the same row, publishes each to RabbitMQ's `async` queue, then deletes it.
    Uncommitted rows are invisible to it. It calls no handler: it only moves messages.
-5. **`worker`** runs `messenger:consume async` and hands the message to
+5. **`worker`** runs `messenger:consume async`. In one database transaction it records the
+   message's id in `messenger_inbox`, skipping a message recorded already, and hands it to
    `SendTaskAssignedEmail`, which reads the task as it is now: nothing to oneself, nothing for
-   a task deleted, handed on or out of the assignee's reach. Otherwise it sends the email and
-   acknowledges the message.
+   a task deleted, handed on or out of the assignee's reach. Otherwise it sends the email; the
+   transaction commits and the message is acknowledged ([0047](adr/0047-a-fact-the-worker-handles-is-recorded-in-the-inbox-so-a-second-delivery-sends-nothing.md)).
 
 When something fails:
 
@@ -129,7 +130,8 @@ When something fails:
 | RabbitMQ is down | Requests are not affected. Facts wait in the outbox; the relay retries each 20 times, from 1 s, doubling, at most 5 min apart, about an hour; then it goes to `failed`, and `messenger:failed:retry` sends it on |
 | `worker-outbox` is not running | Facts wait in the outbox, nothing is lost; `make queue-stats` shows `async.outbox` growing |
 | The relay dies after taking a row, before sending it | The row is offered again after 5 minutes (`redeliver_timeout`) |
-| The relay dies after sending, before deleting | The fact is sent twice and the email may go twice |
+| The relay dies after sending, before deleting | The fact is sent twice; the inbox of `async` skips the second copy |
+| `worker` dies after the email, before the commit | The message is delivered again and the email goes twice; the window is one commit (0047) |
 | The mail server | `worker` retries 3 times, after 1, 2 and 4 s; then the message goes to `failed` |
 
 ## What it gives
@@ -158,7 +160,8 @@ When something fails:
   delete. The outbox has its own table so that this churn does not bloat the table of failed
   messages, and so it can get its own autovacuum settings if needed.
 - **At-least-once delivery.** A fact is never lost, but it can arrive twice (see the failure
-  table). Whatever reacts to a fact must cope with a duplicate, or deduplicate it.
+  table). Whatever reacts to a fact must cope with a duplicate, or deduplicate it: the
+  inbox of `async` does that for the worker ([0047](adr/0047-a-fact-the-worker-handles-is-recorded-in-the-inbox-so-a-second-delivery-sends-nothing.md)).
 - **No ordering guarantee.** Two facts may reach the worker in a different order than they
   were committed. A handler should read the current state rather than trust the order.
 - **A failed write fails the request.** If the row cannot be written, the change is rolled

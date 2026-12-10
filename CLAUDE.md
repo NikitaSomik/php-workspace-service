@@ -79,6 +79,8 @@ wraps it (`make help`). `make up` first.
   `Shared\Contract\Signal`; both are routed by that interface, never by class, and
   `event.bus` refuses anything else
   ([0049](docs/adr/0049-facts-and-signals-are-typed-and-routed-by-their-kind-and-the-event-bus-refuses-the-rest.md)).
+  A handler of `async` runs in a transaction that also records the message in the inbox
+  ([0047](docs/adr/0047-a-fact-the-worker-handles-is-recorded-in-the-inbox-so-a-second-delivery-sends-nothing.md)).
 - Meet and Transcript keep a member's access for minutes; a change of it, or a logout, is
   published to them as a signal to forget, never as the new permissions
   ([0043](docs/adr/0043-the-services-keep-a-members-access-for-minutes-instead-of-asking-on-every-request.md),

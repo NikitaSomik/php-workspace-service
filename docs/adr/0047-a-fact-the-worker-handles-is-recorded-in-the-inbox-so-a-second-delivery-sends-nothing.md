@@ -1,6 +1,6 @@
 # 0047. A fact the worker handles is recorded in the inbox of its transport, so a second delivery sends nothing
 
-- Status: proposed
+- Status: accepted
 - Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
 - Implemented in: #PR
 
@@ -92,6 +92,8 @@ sequenceDiagram
   transaction.
 - The worker holds a database transaction while it talks to the mail server, seconds at
   most, on one connection and one row of `messenger_inbox`.
+- `worker-outbox` relays on `event.bus` too, so each relay opens an empty transaction around
+  its publish to RabbitMQ: two round trips more, held open while RabbitMQ answers or fails.
 - `messenger_inbox` gets a row per fact handled; the inbox deletes rows older than seven
   days, on about one write in a thousand.
 - A fact written to the outbox before the deploy gets its id from the relay, so a second
