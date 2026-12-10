@@ -146,7 +146,8 @@ In `.claude/settings.json`:
 
 - Deny rules keep the check configs, CI, the Makefile and `bin/verify-fast` unedited, and
   refuse commands that throw away work or data, such as `docker compose down -v`.
-  `git push` and opening a pull request ask first.
+  `git push`, opening a pull request and an edit of `deptrac.php` ask first; Claude says
+  in the thread why the module boundaries change before it edits `deptrac.php`.
 - After each edit a hook runs php-cs-fixer in the app container.
 - Before Claude finishes, a hook runs `bin/verify-fast` in the container; while it fails,
   Claude keeps working.
