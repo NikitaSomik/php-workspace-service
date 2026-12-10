@@ -75,6 +75,10 @@ wraps it (`make help`). `make up` first.
   Deptrac enforces it.
 - A fact is published inside the transaction of its change, through `EventPublisher`; the
   outbox keeps it until the commit and a relay takes it to the queue ([0040](docs/adr/0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md)).
+  A fact published through it implements `Shared\Contract\Fact`, a signal
+  `Shared\Contract\Signal`; both are routed by that interface, never by class, and
+  `event.bus` refuses anything else
+  ([0049](docs/adr/0049-facts-and-signals-are-typed-and-routed-by-their-kind-and-the-event-bus-refuses-the-rest.md)).
 - Meet and Transcript keep a member's access for minutes; a change of it, or a logout, is
   published to them as a signal to forget, never as the new permissions
   ([0043](docs/adr/0043-the-services-keep-a-members-access-for-minutes-instead-of-asking-on-every-request.md),

@@ -53,6 +53,11 @@ The rules it enforces now:
   broker that is down a moment later loses nothing: the relay keeps trying for about an
   hour, after which the announcement waits in `failed` to be sent on by hand
   ([0040](docs/adr/0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md)).
+- **A message goes where its kind says, or nowhere.** A fact published for the worker
+  implements `Fact` and goes to `async`, a signal implements `Signal` and goes to
+  `access_signals`; the event bus refuses anything else, and a message without a transport
+  fails instead of vanishing
+  ([0049](docs/adr/0049-facts-and-signals-are-typed-and-routed-by-their-kind-and-the-event-bus-refuses-the-rest.md)).
 - **A change of a member's access is announced to Meet and Transcript.** Removing a member,
   a member leaving, a change of role and a logout with a live access token each publish a
   signal, written with the change and relayed like any fact, to the fanout exchange
