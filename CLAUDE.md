@@ -87,6 +87,8 @@ wraps it (`make help`). `make up` first.
   [0044](docs/adr/0044-a-change-of-access-is-announced-to-the-services-as-a-signal-to-forget.md)). A signal is a class of its own in
   `Contract/Signal/`, JSON under a type name of ours, with its schema and sample in
   `docs/messages/`; its fields are only added ([0046](docs/adr/0046-a-signal-for-the-services-leaves-as-json-under-a-type-name-of-ours.md)).
+  An answer of an internal endpoint has its sample and schema there too, pinned by a test;
+  it changes with them in the same pull request ([0050](docs/adr/0050-an-internal-endpoints-answers-have-samples-the-services-fakes-answer-with.md)).
 - A resource outside the user's reach answers 404, not 403 ([0011](docs/adr/0011-foreign-task-answers-404.md));
   an empty query parameter is a 422 ([0029](docs/adr/0029-an-empty-query-parameter-is-refused.md)).
 - Responses are JSON:API 1.1; request bodies are plain JSON, with
