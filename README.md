@@ -57,6 +57,9 @@ The rules it enforces now:
   committing: the worker records each fact of `async` it handles in the inbox, in the
   transaction of its handler
   ([0047](docs/adr/0047-a-fact-the-worker-handles-is-recorded-in-the-inbox-so-a-second-delivery-sends-nothing.md)).
+  The worker's log records of a fact carry the id of the request it came from, the one
+  returned in `X-Request-Id`, and the worker logs whether it sent the email or why not
+  ([0048](docs/adr/0048-a-fact-carries-the-id-of-the-request-it-came-from-into-the-workers-logs.md)).
 - **A message goes where its kind says, or nowhere.** A fact published for the worker
   implements `Fact` and goes to `async`, a signal implements `Signal` and goes to
   `access_signals`; the event bus refuses anything else, and a message without a transport

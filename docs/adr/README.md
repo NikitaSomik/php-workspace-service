@@ -81,5 +81,5 @@ Statuses:
 | [0045](0045-the-meeting-access-endpoint-is-asked-with-the-members-access-token.md) | The meeting-access endpoint is asked with the member's access token, so that a token logged out is refused | proposed | |
 | [0046](0046-a-signal-for-the-services-leaves-as-json-under-a-type-name-of-ours.md) | A signal for the services leaves the monolith as JSON under a type name of ours, on a fanout exchange, and its fields are only added | accepted | |
 | [0047](0047-a-fact-the-worker-handles-is-recorded-in-the-inbox-so-a-second-delivery-sends-nothing.md) | A fact the worker handles is recorded in the inbox of its transport, so a second delivery sends nothing | accepted | |
-| [0048](0048-a-fact-carries-the-id-of-the-request-it-came-from-into-the-workers-logs.md) | A fact carries the id of the request it came from, so the worker's logs lead back to the request | proposed | |
+| [0048](0048-a-fact-carries-the-id-of-the-request-it-came-from-into-the-workers-logs.md) | A fact carries the id of the request it came from, so the worker's logs lead back to the request | accepted | #171 |
 | [0049](0049-facts-and-signals-are-typed-and-routed-by-their-kind-and-the-event-bus-refuses-the-rest.md) | Facts and signals are typed and routed by their kind, and the event bus refuses anything else or anything without a transport | accepted | |

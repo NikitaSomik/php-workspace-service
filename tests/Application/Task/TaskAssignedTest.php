@@ -20,7 +20,9 @@ use App\Workspace\Entity\Workspace;
 use App\Workspace\Enum\WorkspaceRole;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Stamp\CorrelationStamp;
 use Symfony\Component\Messenger\Stamp\MessageIdStamp;
 
 final class TaskAssignedTest extends ApiTestCase
@@ -52,9 +54,9 @@ final class TaskAssignedTest extends ApiTestCase
         ]);
     }
 
-    private function assign(Task $task, User $assignee): void
+    private function assign(Task $task, User $assignee): Response
     {
-        $this->put($this->route('api_task_assign', ['id' => $task->getId()->toRfc4122()]), ['user_id' => $assignee->id()]);
+        return $this->put($this->route('api_task_assign', ['id' => $task->getId()->toRfc4122()]), ['user_id' => $assignee->id()]);
     }
 
     private function reassign(User $from, User $to): void
@@ -276,5 +278,31 @@ final class TaskAssignedTest extends ApiTestCase
         self::assertResponseStatusCodeSame(200);
 
         self::assertSame(1, $counter->flushes() - $flushesBefore);
+    }
+
+    #[Test]
+    public function aFactShouldBeCorrelatedWithTheRequestItWasPublishedIn(): void
+    {
+        $response = $this->assign($this->task(), $this->colleague);
+        self::assertResponseStatusCodeSame(200);
+
+        $this->outbox()->relayEverythingWaiting();
+        $relayed = self::getQueuedMessages('async');
+        self::assertCount(1, $relayed);
+        self::assertSame($response->headers->get('X-Request-Id'), $relayed[0]->last(CorrelationStamp::class)?->getId());
+    }
+
+    #[Test]
+    public function aRequestIdSentByAClientShouldNotBecomeTheCorrelationIdOfAFact(): void
+    {
+        $response = $this->withHeader('X-Request-Id', 'chosen-by-client')->assign($this->task(), $this->colleague);
+        self::assertResponseStatusCodeSame(200);
+
+        $this->outbox()->relayEverythingWaiting();
+        $relayed = self::getQueuedMessages('async');
+        self::assertCount(1, $relayed);
+        $correlationId = $relayed[0]->last(CorrelationStamp::class)?->getId();
+        self::assertNotSame('chosen-by-client', $correlationId);
+        self::assertSame($response->headers->get('X-Request-Id'), $correlationId);
     }
 }

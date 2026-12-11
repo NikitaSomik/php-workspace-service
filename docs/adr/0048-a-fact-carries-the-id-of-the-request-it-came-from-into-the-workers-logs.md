@@ -1,8 +1,8 @@
 # 0048. A fact carries the id of the request it came from, so the worker's logs lead back to the request
 
-- Status: proposed
+- Status: accepted
 - Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
-- Implemented in: #PR
+- Implemented in: #171
 
 ## Context
 
@@ -37,8 +37,8 @@ nothing in the request's logs mentions.
   `info` in production, as `billing` is: "Assignment email sent" or "Assignment email not
   sent" with `task_id`, `assignee_id` and, when not sent, a `reason`. `self_assigned`,
   `handed_on` and `task_gone` are the work going as designed and are `info`, like "sent";
-  `no_address`, an assignee without an address, should not happen and is a `warning`, which
-  production keeps on `main` too. A failed send is Messenger's `error`, not ours. Ids only,
+  `no_address`, an assignee without an address, should not happen and is a `warning`. `main`
+  leaves the channel to its own handler, as it leaves `billing`. A failed send is Messenger's `error`, not ours. Ids only,
   never an email address or a title. Without it, `fingers_crossed` drops the worker's `info` records
   and a quiet "no email" would leave nothing to find.
 - **The request id stays ours to choose.** It comes from a trusted proxy or is generated
