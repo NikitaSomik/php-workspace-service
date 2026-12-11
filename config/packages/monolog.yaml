@@ -2,6 +2,7 @@ monolog:
     channels: # To see all channels, run bin/console debug:autowiring logger
         - deprecation # Deprecations are logged in the dedicated "deprecation" channel when it exists
         - billing # Who the plan limits reach in shadow mode, and every call to Stripe; kept at info in production
+        - notification # What the worker decided about each email, sent or not and why; kept at info in production (ADR 0048)
 
 when@dev:
     monolog:
@@ -34,7 +35,7 @@ when@prod:
                 # Without this a lone warning is buffered and dropped, so warnings would be invisible.
                 passthru_level: warning
                 handler: nested
-                channels: ["!deprecation", "!billing"]
+                channels: ["!deprecation", "!billing", "!notification"]
                 buffer_size: 50 # How many messages should be saved? Prevent memory leaks
             nested:
                 type: stream
@@ -48,6 +49,12 @@ when@prod:
             billing:
                 type: stream
                 channels: [billing]
+                level: info
+                path: php://stderr
+                formatter: monolog.formatter.json
+            notification:
+                type: stream
+                channels: [notification]
                 level: info
                 path: php://stderr
                 formatter: monolog.formatter.json

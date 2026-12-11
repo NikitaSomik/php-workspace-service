@@ -16,6 +16,7 @@ use App\Workspace\Entity\Workspace;
 use App\Workspace\Enum\WorkspaceRole;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Transport\Serialization\SerializerInterface;
 
 final class AccessSignalsTest extends ApiTestCase
 {
@@ -74,6 +75,20 @@ final class AccessSignalsTest extends ApiTestCase
         self::assertResponseStatusCodeSame(204);
 
         self::assertEquals([new MembershipEnded($this->workspace->getId(), userId: $this->colleague->id())], $this->signalled());
+    }
+
+    #[Test]
+    public function aSignalShouldLeaveWithTheRequestIdAsItsCorrelationId(): void
+    {
+        $response = $this->delete($this->member($this->colleague));
+        self::assertResponseStatusCodeSame(204);
+
+        $this->outbox()->relayEverythingWaiting();
+        $relayed = self::getQueuedMessages('access_signals');
+        self::assertCount(1, $relayed);
+        /** @var SerializerInterface $serializer */
+        $serializer = static::getContainer()->get('messenger.transport.interop_serializer');
+        self::assertSame($response->headers->get('X-Request-Id'), $serializer->encode($relayed[0])['headers']['correlation_id'] ?? null);
     }
 
     #[Test]

@@ -15,6 +15,10 @@ use App\Tests\Support\OutboxRelay;
 use App\Workspace\Entity\Workspace;
 use App\Workspace\Enum\WorkspaceRole;
 use Doctrine\DBAL\Connection;
+use Doctrine\ORM\EntityManagerInterface;
+use Monolog\Handler\TestHandler;
+use Monolog\Level;
+use Monolog\LogRecord;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Stamp\CorrelationStamp;
@@ -86,6 +90,25 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
         $records = static::getContainer()->get(Connection::class)->fetchAllAssociative('SELECT consumer, message_id FROM messenger_inbox ORDER BY handled_at');
 
         return $records;
+    }
+
+    private function deleteTheAccountOf(User $user): void
+    {
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $em->remove($em->getReference(User::class, $user->id()));
+        $em->flush();
+    }
+
+    /** @return list<array{Level, string, array<string, mixed>}> */
+    private function notificationRecords(): array
+    {
+        /** @var TestHandler $logs */
+        $logs = static::getContainer()->get('monolog.handler.test_records');
+
+        return array_values(array_map(
+            static fn (LogRecord $record): array => [$record->level, $record->message, $record->context],
+            array_filter($logs->getRecords(), static fn (LogRecord $record): bool => 'notification' === $record->channel),
+        ));
     }
 
     #[Test]
@@ -271,5 +294,91 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
         $acknowledged = $queue->getAcknowledged();
         self::assertCount(1, $acknowledged);
         self::assertSame([['consumer' => 'async', 'message_id' => self::messageId($acknowledged[0])]], $this->inbox());
+    }
+
+    #[Test]
+    public function anEmailSentShouldBeLoggedWithTheTaskAndTheAssigneeOnly(): void
+    {
+        $task = $this->task('Confidential: the reorganisation');
+        $this->assign($task, $this->colleague);
+
+        $this->outbox()->relayEverythingWaiting();
+        $this->handleAsTheWorker();
+
+        self::assertEmailCount(1);
+        self::assertEquals(
+            [[Level::Info, 'Assignment email sent', ['task_id' => $task->getId()->toRfc4122(), 'assignee_id' => $this->colleague->id()]]],
+            $this->notificationRecords(),
+        );
+        $logged = json_encode($this->notificationRecords(), \JSON_THROW_ON_ERROR);
+        self::assertStringNotContainsString('colleague@example.com', $logged);
+        self::assertStringNotContainsString('reorganisation', $logged);
+    }
+
+    #[Test]
+    public function noEmailForWhatTheAssigneeDidThemselvesShouldBeLoggedAsSelfAssigned(): void
+    {
+        $task = $this->task();
+        $this->assign($task, $this->owner);
+
+        $this->outbox()->relayEverythingWaiting();
+        $this->handleAsTheWorker();
+
+        self::assertEquals(
+            [[Level::Info, 'Assignment email not sent', ['task_id' => $task->getId()->toRfc4122(), 'assignee_id' => $this->owner->id(), 'reason' => 'self_assigned']]],
+            $this->notificationRecords(),
+        );
+    }
+
+    #[Test]
+    public function noEmailForATaskHandedOnBeforeDeliveryShouldBeLoggedAsHandedOn(): void
+    {
+        $task = $this->task();
+        $this->assign($task, $this->colleague);
+        $this->outbox()->relayEverythingWaiting();
+        $this->assign($task, $this->owner);
+
+        self::consumeQueuedMessages('async', limit: 1);
+
+        self::assertEquals(
+            [[Level::Info, 'Assignment email not sent', ['task_id' => $task->getId()->toRfc4122(), 'assignee_id' => $this->colleague->id(), 'reason' => 'handed_on']]],
+            $this->notificationRecords(),
+        );
+    }
+
+    #[Test]
+    public function noEmailForATaskDeletedBeforeDeliveryShouldBeLoggedAsTaskGone(): void
+    {
+        $task = $this->task();
+        $taskId = $task->getId()->toRfc4122();
+        $this->assign($task, $this->colleague);
+        $this->outbox()->relayEverythingWaiting();
+        $this->delete($this->route('api_task_delete', ['id' => $taskId]));
+        self::assertResponseStatusCodeSame(204);
+
+        $this->handleAsTheWorker();
+
+        self::assertEquals(
+            [[Level::Info, 'Assignment email not sent', ['task_id' => $taskId, 'assignee_id' => $this->colleague->id(), 'reason' => 'task_gone']]],
+            $this->notificationRecords(),
+        );
+    }
+
+    #[Test]
+    public function noEmailForAnAssigneeWithoutAnAddressShouldBeLoggedAsAWarning(): void
+    {
+        $task = $this->task();
+        $assigneeId = $this->colleague->id();
+        $this->assign($task, $this->colleague);
+        $this->outbox()->relayEverythingWaiting();
+        $this->deleteTheAccountOf($this->colleague);
+
+        $this->handleAsTheWorker();
+
+        self::assertEmailCount(0);
+        self::assertEquals(
+            [[Level::Warning, 'Assignment email not sent', ['task_id' => $task->getId()->toRfc4122(), 'assignee_id' => $assigneeId, 'reason' => 'no_address']]],
+            $this->notificationRecords(),
+        );
     }
 }
