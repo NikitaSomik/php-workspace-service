@@ -16,8 +16,10 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Event\WorkerMessageFailedEvent;
 use Symfony\Component\Messenger\Stamp\RedeliveryStamp;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Zenstruck\Foundry\Attribute\ResetDatabase;
 
 /** A sync that fails is left to Messenger (0038): these pin that its log and its retries are what we rely on. */
+#[ResetDatabase]
 final class SyncFailureTest extends KernelTestCase
 {
     /** As the worker does: Messenger's own listener decides from the retries already made whether the message is retried. */

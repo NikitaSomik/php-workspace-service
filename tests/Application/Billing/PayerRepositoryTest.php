@@ -8,7 +8,9 @@ use App\Billing\Repository\PayerRepository;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Uid\Uuid;
+use Zenstruck\Foundry\Attribute\ResetDatabase;
 
+#[ResetDatabase]
 final class PayerRepositoryTest extends KernelTestCase
 {
     private function payers(): PayerRepository
