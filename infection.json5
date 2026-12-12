@@ -4,6 +4,7 @@
         "directories": ["src"]
     },
     "tmpDir": "var/infection",
+    "timeout": 60,
     "logs": {
         "text": "var/infection/infection.log",
         "summary": "var/infection/summary.log"
