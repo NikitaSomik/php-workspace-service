@@ -83,3 +83,4 @@ Statuses:
 | [0047](0047-a-fact-the-worker-handles-is-recorded-in-the-inbox-so-a-second-delivery-sends-nothing.md) | A fact the worker handles is recorded in the inbox of its transport, so a second delivery sends nothing | accepted | |
 | [0048](0048-a-fact-carries-the-id-of-the-request-it-came-from-into-the-workers-logs.md) | A fact carries the id of the request it came from, so the worker's logs lead back to the request | accepted | #171 |
 | [0049](0049-facts-and-signals-are-typed-and-routed-by-their-kind-and-the-event-bus-refuses-the-rest.md) | Facts and signals are typed and routed by their kind, and the event bus refuses anything else or anything without a transport | accepted | |
+| [0050](0050-an-internal-endpoints-answers-have-samples-the-services-fakes-answer-with.md) | An internal endpoint's answers have a schema and samples in `docs/messages`, and the services' fakes answer only with them | accepted | |

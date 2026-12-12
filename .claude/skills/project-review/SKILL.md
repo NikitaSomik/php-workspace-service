@@ -103,6 +103,12 @@ silently.
   (`404`), a viewer (`403`), an empty or invalid parameter (`422`), a finished task, a race.
 - Every changed or deleted assertion in an existing test is listed under questions: it is
   fine only if the change of behaviour was agreed.
+- A fake at a boundary answers only what the real dependency can answer, taken from a
+  source of its own: Stripe's API reference or SDK types for `FakeStripeHttp`, and for an
+  internal endpoint its sample in `docs/messages/`
+  ([0050](../../../docs/adr/0050-an-internal-endpoints-answers-have-samples-the-services-fakes-answer-with.md)).
+  A fake answer written from the code under test is a Must fix: the test passes against a
+  behaviour that does not exist.
 
 **Logs** ([0009](../../../docs/adr/0009-production-logging.md), [0032](../../../docs/adr/0032-a-workspace-buys-a-plan-through-stripe-checkout.md), [0033](../../../docs/adr/0033-a-workspace-has-one-open-checkout-page.md))
 - A call to Stripe logs in the `billing` channel: `info` for what it changed at Stripe, with
