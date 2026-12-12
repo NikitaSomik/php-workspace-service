@@ -1,7 +1,7 @@
 # 0049. Facts and signals are typed and routed by their kind, and the event bus refuses anything else or anything without a transport
 
 - Status: accepted
-- Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
+- Date: 2026-12-11
 - Implemented in: #169
 
 ## Context
