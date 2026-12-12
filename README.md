@@ -188,8 +188,9 @@ Every pull request that changes code runs, against a real PostgreSQL:
 - `lint:container` for the development and production containers
 - migrations, then `doctrine:schema:validate`
 - PHPUnit — application tests through HTTP, unit tests for the domain rules
-- Infection on the lines the pull request changed: each mutant that survives is shown on the
-  pull request, and is killed by a test or answered in its report, not a gate
+- Infection on the lines the pull request changed: each mutant that survives is annotated on
+  the pull request, and with those no test covers is killed by a test or answered in its
+  report, not a gate
   ([0051](docs/adr/0051-a-mutant-that-survives-on-a-changed-line-is-killed-by-a-test-or-answered.md))
 
 CodeRabbit then reviews it against `CLAUDE.md`, the ADRs and the glossary, without the

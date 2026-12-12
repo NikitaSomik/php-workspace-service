@@ -29,14 +29,17 @@ alone cannot say whether the rule holds.
 - **Each mutant that survives on a changed line is a finding of the review**: the
   `implement` skill kills it with a test of the behaviour it breaks, or answers it in the
   report, as for any finding: equivalent, and why, or left for Nikita. CI shows the
-  survivors as annotations on the pull request (`--logger-github`).
+  survivors as annotations on the pull request (`--logger-github`), and every mutant that
+  was not killed, uncovered ones included, in the job's log.
 - **A mutant is killed only by a test that fails because of it.** Infection runs the
   covering tests of each mutant in parallel processes, in an order of its own, and sets
   `TEST_TOKEN` for each: the test database and the rate limiter's counters are one per
   token, and a kernel test that uses the database resets it itself (`#[ResetDatabase]`)
-  instead of relying on an API test to run first. A run with `--noop`, whose mutants
-  change nothing, kills none; when it kills one, the kills of that run prove nothing. A
-  changed line no test covers is reported too (`--with-uncovered`).
+  instead of relying on an API test to run first. A mutant's tests get 60 s before it
+  counts as timed out, so that a slow set of tests is not skipped. A run with `--noop`,
+  whose mutants change nothing, kills, times out and skips none; when it does, the kills
+  of that run prove nothing. A changed line no test covers is reported too
+  (`--with-uncovered`).
 - **The monolith is the pilot.** After five pull requests that run it, the run time and the
   share of equivalent mutants decide whether Meet (gremlins) and Transcript (mutmut) follow,
   each with a record of its own, and whether a threshold becomes a gate.
@@ -61,7 +64,11 @@ alone cannot say whether the rule holds.
 - Before the pilot, 36 of the 37 mutants of that diff counted as killed with `--noop`: the
   processes dropped one shared test database under each other, cleared each other's rate
   limiter counters, and a kernel test that ran before any API test found no database.
-  Each process now has its own, so the suite also passes in any order.
+  Each process now has its own. With the default timeout of 10 s, 4 more were skipped. Now
+  `--noop` on that diff kills, times out and skips none.
+- Nothing but a `--noop` run catches a new kernel test that uses the database without
+  `#[ResetDatabase]`; a mutant killed with "database does not exist" or "Premature end of
+  PHP process" is the signal to look.
 - CI's PHP setup turns coverage on, for Infection's run.
 - A pull request's report grows by a list of surviving mutants, each killed or answered.
 - The `implement` and `project-review` skills name the step.
