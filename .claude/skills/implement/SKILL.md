@@ -97,7 +97,12 @@ asking first, and a change of behaviour beyond the plan goes back to Nikita.
 
 ## 5. Finish
 
-- `make verify` green.
+- `make verify` green. Its `make mutation` runs Infection on the lines the branch changed
+  ([0051](../../../docs/adr/0051-a-mutant-that-survives-on-a-changed-line-is-killed-by-a-test-or-answered.md)).
+  Each mutant that survives, or that no test covers, in `var/infection/infection.log` is
+  killed by a test of the behaviour it breaks, written as in phase 3, or answered in the
+  report: equivalent, and why, or left for Nikita. A mutant is never killed by a test of
+  the mutation itself, such as one that asserts a log line no behaviour needs.
 - The docs from the plan: ADR, README, `make generate-openapi`, the roadmap if it moved.
   The ADR this change implements turns `accepted`, in the record and in the table, with the
   last ticket that implements it, as the tickets' Docs say; a fact of an older ADR that this
@@ -116,8 +121,9 @@ The report, which becomes the pull request description:
 - What changed, as behaviour.
 - The commands run and their result: the end of `make verify`, not "tests pass".
 - How the work went: how often `verify-fast` failed, what each review found and what
-  became of it, and the session's tokens, summed from the `usage` of its messages in its
-  log in `~/.claude/projects/`.
+  became of it, the mutants on the changed lines (how many, how many survived, and each
+  survivor killed or answered) with the time `make mutation` took, and the session's
+  tokens, summed from the `usage` of its messages in its log in `~/.claude/projects/`.
 - Open questions and what is not done. A question that outlives the change becomes a ticket
   of its own, written as `to-tickets` writes one, with `status: waiting` and its `signal:`,
   and the report names it.
