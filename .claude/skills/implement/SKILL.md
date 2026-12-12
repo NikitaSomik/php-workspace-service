@@ -80,6 +80,10 @@ asking first, and a change of behaviour beyond the plan goes back to Nikita.
   The expected value comes from the ticket or the approved plan, the ADR or the provider's
   documentation, never from running the code under test. Run them and show the output: each fails for the right
   reason, not on a typo. No code for a case before its test fails.
+- A fake at a boundary (`FakeStripeHttp`, a fake HTTP server) answers only what the real
+  dependency can answer: its answer comes from the provider's API reference or SDK types,
+  or, for an internal endpoint, from its sample in `docs/messages/` (0050), never from the
+  code under test.
 - A migration, service wiring, a rename, a refactor under existing tests and docs need no
   new test first; `make verify` covers them.
 
