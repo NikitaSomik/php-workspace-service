@@ -99,8 +99,8 @@ asking first, and a change of behaviour beyond the plan goes back to Nikita.
 
 - `make verify` green. Its `make mutation` runs Infection on the lines the branch changed
   ([0051](../../../docs/adr/0051-a-mutant-that-survives-on-a-changed-line-is-killed-by-a-test-or-answered.md)).
-  Each mutant that survives, or that no test covers, in `var/infection/infection.log` is
-  killed by a test of the behaviour it breaks, written as in phase 3, or answered in the
+  Each mutant that survives, that no test covers, or that timed out or was skipped, in
+  `var/infection/infection.log` is killed by a test of the behaviour it breaks, written as in phase 3, or answered in the
   report: equivalent, and why, or left for Nikita. A mutant is never killed by a test of
   the mutation itself, such as one that asserts a log line no behaviour needs.
 - The docs from the plan: ADR, README, `make generate-openapi`, the roadmap if it moved.
