@@ -1,6 +1,6 @@
 # 0051. A mutant that survives on a changed line is killed by a test or answered, as a finding of the review
 
-- Status: proposed
+- Status: accepted
 - Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
 - Implemented in: #PR
 
@@ -30,6 +30,13 @@ alone cannot say whether the rule holds.
   `implement` skill kills it with a test of the behaviour it breaks, or answers it in the
   report, as for any finding: equivalent, and why, or left for Nikita. CI shows the
   survivors as annotations on the pull request (`--logger-github`).
+- **A mutant is killed only by a test that fails because of it.** Infection runs the
+  covering tests of each mutant in parallel processes, in an order of its own, and sets
+  `TEST_TOKEN` for each: the test database and the rate limiter's counters are one per
+  token, and a kernel test that uses the database resets it itself (`#[ResetDatabase]`)
+  instead of relying on an API test to run first. A run with `--noop`, whose mutants
+  change nothing, kills none; when it kills one, the kills of that run prove nothing. A
+  changed line no test covers is reported too (`--with-uncovered`).
 - **The monolith is the pilot.** After five pull requests that run it, the run time and the
   share of equivalent mutants decide whether Meet (gremlins) and Transcript (mutmut) follow,
   each with a record of its own, and whether a threshold becomes a gate.
@@ -48,8 +55,13 @@ alone cannot say whether the rule holds.
 
 ## Consequences
 
-- `make verify` and CI take longer, by the time the changed lines' mutants take; the pilot
-  measures it.
+- `make verify` and CI take longer, by the time the changed lines' mutants take. On the
+  diff of #171 (six files, 39 mutants, 2 of them on a line no test covers) a run took
+  58 s with four threads, beside 26 s for the whole suite without coverage.
+- Before the pilot, 36 of the 37 mutants of that diff counted as killed with `--noop`: the
+  processes dropped one shared test database under each other, cleared each other's rate
+  limiter counters, and a kernel test that ran before any API test found no database.
+  Each process now has its own, so the suite also passes in any order.
 - CI's PHP setup turns coverage on, for Infection's run.
 - A pull request's report grows by a list of surviving mutants, each killed or answered.
 - The `implement` and `project-review` skills name the step.
