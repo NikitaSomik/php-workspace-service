@@ -41,7 +41,8 @@
             "php-http/discovery": true,
             "phpstan/extension-installer": true,
             "symfony/flex": true,
-            "symfony/runtime": true
+            "symfony/runtime": true,
+            "infection/extension-installer": true
         },
         "bump-after-update": true,
         "platform": {
@@ -99,6 +100,7 @@
         "deptrac/deptrac": "^4.7",
         "doctrine/doctrine-fixtures-bundle": "^4.3.1",
         "friendsofphp/php-cs-fixer": "^3.95.26",
+        "infection/infection": "^0.35.15",
         "justinrainbow/json-schema": "^6.16",
         "nelmio/api-doc-bundle": "^5.12.2",
         "phpstan/extension-installer": "^1.4.3",
