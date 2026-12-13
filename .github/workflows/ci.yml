@@ -38,13 +38,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
           extensions: mbstring, xml, ctype, json, pdo, pdo_pgsql, amqp
-          coverage: none
+          coverage: pcov
 
       - name: Cache Composer packages
         uses: actions/cache@v6
@@ -91,3 +93,12 @@ jobs:
 
       - name: Run tests
         run: vendor/bin/phpunit
+
+      # Not a gate: a mutant that survives on a changed line is annotated on the pull request,
+      # every mutant not killed is in this step's log, and each is killed by a test or
+      # answered in the report (ADR 0051).
+      - name: Mutation testing of the changed lines
+        if: github.event_name == 'pull_request'
+        run: >-
+          vendor/bin/infection --git-diff-lines --git-diff-base="origin/$GITHUB_BASE_REF"
+          --with-uncovered --threads=max --logger-github --logger-text=php://stdout --no-progress

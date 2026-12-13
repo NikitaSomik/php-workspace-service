@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 .PHONY: help bash build up down logs cache-clear migrate \
         db-create db-drop db-wipe db-reset db-seed db-fresh db-dump db-restore \
-        run-phpstan run-deptrac run-cs fix-cs run-tests coverage audit lint-container validate-schema \
+        run-phpstan run-deptrac run-cs fix-cs run-tests mutation coverage audit lint-container validate-schema \
         verify-fast verify fix-and-verify \
         generate-openapi queue-stats queue-failed restart-worker
 
@@ -83,6 +83,9 @@ fix-cs:         ## Fix code style
 run-tests:      ## Run tests
 	$(EXEC) vendor/bin/phpunit
 
+mutation:       ## Mutation testing of the lines changed against origin/main (ADR 0051)
+	$(EXEC) vendor/bin/infection --git-diff-lines --git-diff-base=origin/main --with-uncovered --threads=max --show-mutations=max --no-progress
+
 coverage:       ## Generate coverage report
 	$(EXEC) env XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-html var/coverage
 	@echo "Coverage report: var/coverage/index.html"
@@ -104,10 +107,10 @@ verify-fast:    ## Quick checks of what the branch changed
 	$(EXEC) bin/verify-fast
 
 verify:         ## Run everything CI runs
-verify: audit run-cs lint-container run-phpstan run-deptrac validate-schema run-tests
+verify: audit run-cs lint-container run-phpstan run-deptrac validate-schema run-tests mutation
 
 fix-and-verify: ## Fix cs, then everything else CI runs
-fix-and-verify: audit fix-cs lint-container run-phpstan run-deptrac validate-schema run-tests
+fix-and-verify: audit fix-cs lint-container run-phpstan run-deptrac validate-schema run-tests mutation
 
 ## —— Docs —————————————————————————————————————————
 generate-openapi: ## Generate OpenAPI spec
