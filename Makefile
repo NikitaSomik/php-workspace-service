@@ -84,7 +84,7 @@ run-tests:      ## Run tests
 	$(EXEC) vendor/bin/phpunit
 
 mutation:       ## Mutation testing of the lines changed against origin/main (ADR 0051)
-	$(EXEC) vendor/bin/infection --git-diff-lines --git-diff-base=origin/main --with-uncovered --threads=max --show-mutations=max --no-progress
+	$(EXEC) vendor/bin/infection --git-diff-lines --git-diff-base=origin/main --with-uncovered --threads=max --show-mutations=max --log-verbosity=all --no-progress
 
 coverage:       ## Generate coverage report
 	$(EXEC) env XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-html var/coverage

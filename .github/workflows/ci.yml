@@ -101,4 +101,5 @@ jobs:
         if: github.event_name == 'pull_request'
         run: >-
           vendor/bin/infection --git-diff-lines --git-diff-base="origin/$GITHUB_BASE_REF"
-          --with-uncovered --threads=max --logger-github --logger-text=php://stdout --no-progress
+          --with-uncovered --threads=max --logger-github --logger-text=php://stdout
+          --log-verbosity=all --no-progress
