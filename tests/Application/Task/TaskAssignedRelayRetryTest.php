@@ -16,8 +16,10 @@ use Symfony\Component\Messenger\Retry\RetryStrategyInterface;
 use Symfony\Component\Messenger\Stamp\RedeliveryStamp;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Zenstruck\Foundry\Attribute\ResetDatabase;
 
 /** The relay waits out RabbitMQ for about an hour before a fact goes to `failed`; the email keeps its own retries (0040). */
+#[ResetDatabase]
 final class TaskAssignedRelayRetryTest extends KernelTestCase
 {
     /** As the worker does: Messenger's own listener decides from the retries already made whether the message is retried. */

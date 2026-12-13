@@ -188,6 +188,10 @@ Every pull request that changes code runs, against a real PostgreSQL:
 - `lint:container` for the development and production containers
 - migrations, then `doctrine:schema:validate`
 - PHPUnit — application tests through HTTP, unit tests for the domain rules
+- Infection on the lines the pull request changed: each mutant that survives is annotated on
+  the pull request, and with those no test covers is killed by a test or answered in its
+  report, not a gate
+  ([0051](docs/adr/0051-a-mutant-that-survives-on-a-changed-line-is-killed-by-a-test-or-answered.md))
 
 CodeRabbit then reviews it against `CLAUDE.md`, the ADRs and the glossary, without the
 session that wrote it, and each finding is fixed, declined with a reason or left for the
@@ -254,6 +258,7 @@ started with, so `make restart-worker` after changing a handler or a fact's clas
 make verify          # everything CI runs
 make verify-fast     # quick checks of the changed PHP files
 make run-tests
+make mutation        # Infection on the lines changed against origin/main
 make run-phpstan
 make run-cs
 make db-reset        # drop all tables and run the migrations

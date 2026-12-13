@@ -13,7 +13,11 @@ services:
     # Same for the rate limiter counters. Since Symfony 8.2 RateLimiterBundle defines this pool
     # itself and overwrites a `framework.cache.pools` entry of the same name, so it is a service here.
     # ApiTestCase clears it before every test, which also covers counters left by an interrupted run.
+    # A directory per TEST_TOKEN, which Infection sets for each of its parallel processes, so
+    # that one process clearing the counters does not clear another's.
     cache.rate_limiter:
         parent: cache.adapter.filesystem
+        arguments:
+            index_2: '%kernel.cache_dir%/pools/rate_limiter%env(default::TEST_TOKEN)%'
         tags:
             - { name: cache.pool }

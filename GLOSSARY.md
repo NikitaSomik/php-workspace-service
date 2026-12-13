@@ -142,3 +142,14 @@ _Avoid_: task, issue, story (for this)
 The design of work that shows a sign in `to-spec`, such as more than one ticket, written after
 a grill: the decisions, the flow, the seams to test at. Its tickets name it.
 _Avoid_: epic, PRD
+
+**Mutant**:
+A copy of the code with one small change (a `>` into `>=`, a condition negated, a call
+removed) that Infection runs the tests against. It is killed when a test fails, and
+survives when none does: a decision no test pins.
+_Avoid_: mutation (for the changed copy)
+
+**Equivalent mutant**:
+A mutant that changes nothing a caller can see, so no test can kill it; answered in the
+report with why.
+_Avoid_: false positive
