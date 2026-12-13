@@ -28,24 +28,27 @@ made `true`): the tables come from the migrations, so no test sees the mapping c
 CI's `doctrine:schema:validate` is what pins it. 12 are in `AuthController::login` and
 `::logout`, whose bodies never run: the firewall answers those routes, and the methods
 exist for the route and its documentation. Without those, a run on the same code: 1779
-mutants in 8 min 42 s, 225 not generated, 1360 killed, 160 escaped, 34 not covered, an MSI
-of 87%.
+mutants in 8 min 42 s (the two methods are not mutated), 225 ignored and left out of the
+score, 1360 killed, 160 escaped, 34 not covered, an MSI of 87%.
 
 ## Decision
 
-- **After each push to `main` that changes code, Infection runs over the whole code and
+- **After each push to `main` that changes code, Infection runs over all of `src` and
   sends its full report to the Stryker Dashboard.** It runs in a workflow of its own, one
-  run at a time; a newer push cancels the run in progress. The README shows the badge,
+  run at a time; a newer push cancels the run in progress, and a run that takes an hour is
+  stopped. The README shows the badge,
   linked to the report.
 - **The score is not a gate and is not answered.** A mutant that survives in code no pull
   request touches is not a finding; [0051](0051-a-mutant-that-survives-on-a-changed-line-is-killed-by-a-test-or-answered.md)
   stays the rule for the lines a pull request changes. The run fails only when Infection
   cannot run. Without the key it ends and says that it sent nothing.
-- **A mutant no test can kill is not generated**, in this run and in the run of a pull
-  request: a line that starts with `#[OA\` or `#[ORM\`, and the two methods the firewall
-  answers instead, `AuthController::login` and `::logout`. An OpenAPI attribute spread over
-  several lines goes on one, so that its first line names it. Everything else stays,
-  validation constraints included: a `422` is behaviour.
+- **A mutant no test can kill is left out**, in this run and in the run of a pull request.
+  The two methods the firewall answers instead, `AuthController::login` and `::logout`, are
+  not mutated. A mutant on a line that starts with `#[OA\`, `#[ORM\Column(` or
+  `#[ORM\JoinColumn(` is ignored: the report lists it, the score leaves it out. Infection
+  matches the pattern against the mutated line alone, so an OpenAPI attribute of a method
+  it mutates is written on one line. Everything else stays, validation constraints and
+  other Doctrine attributes included: a `422` is behaviour, and so is a cascade.
 
 ## Alternatives considered
 

@@ -194,13 +194,14 @@ Every pull request that changes code runs, against a real PostgreSQL:
   report, not a gate
   ([0051](docs/adr/0051-a-mutant-that-survives-on-a-changed-line-is-killed-by-a-test-or-answered.md))
 
-After each merge, Infection runs over the whole code of `main`, and the badge above shows its
-mutation score, linked to the report; the score is not a gate
-([0052](docs/adr/0052-the-mutation-score-of-main-is-published-from-a-full-run-after-each-merge.md)).
-
 CodeRabbit then reviews it against `CLAUDE.md`, the ADRs and the glossary, without the
 session that wrote it, and each finding is fixed, declined with a reason or left for the
 maintainer ([0039](docs/adr/0039-a-review-bot-reviews-against-the-rules-and-claude-triages-its-findings.md)).
+
+After each merge that changes code, Infection runs over all of `src` on `main`, leaving out
+the mutants no test can kill, and the badge above shows its mutation score, linked to the
+report; the score is not a gate
+([0052](docs/adr/0052-the-mutation-score-of-main-is-published-from-a-full-run-after-each-merge.md)).
 
 ## Stack
 

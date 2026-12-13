@@ -20,7 +20,7 @@
         ],
         "global-ignoreSourceCodeByRegex": [
             "#\\[OA\\\\.*",
-            "#\\[ORM\\\\.*"
+            "#\\[ORM\\\\(Column|JoinColumn)\\(.*"
         ]
     }
 }
