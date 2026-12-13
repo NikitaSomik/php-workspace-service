@@ -1,7 +1,7 @@
 # 0048. A fact carries the id of the request it came from, so the worker's logs lead back to the request
 
 - Status: accepted
-- Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
+- Date: 2026-12-11
 - Implemented in: #171
 
 ## Context

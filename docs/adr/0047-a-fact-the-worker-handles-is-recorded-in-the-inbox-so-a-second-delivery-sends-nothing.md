@@ -1,7 +1,7 @@
 # 0047. A fact the worker handles is recorded in the inbox of its transport, so a second delivery sends nothing
 
 - Status: accepted
-- Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
+- Date: 2026-12-11
 - Implemented in: #170
 
 ## Context

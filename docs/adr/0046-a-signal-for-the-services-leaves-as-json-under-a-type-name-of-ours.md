@@ -1,7 +1,7 @@
 # 0046. A signal for the services leaves the monolith as JSON under a type name of ours, on a fanout exchange, and its fields are only added
 
 - Status: accepted
-- Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
+- Date: 2026-12-06
 - Implemented in: #163
 
 ## Context

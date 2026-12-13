@@ -1,7 +1,7 @@
 # 0050. An internal endpoint's answers have a schema and samples in `docs/messages`, and the services' fakes answer only with them
 
 - Status: accepted
-- Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
+- Date: 2026-12-12
 - Implemented in: #174
 
 ## Context
