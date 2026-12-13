@@ -52,20 +52,8 @@ final class AuthController extends AbstractController
 
     #[Route('/refresh', name: 'refresh', methods: ['POST'])]
     #[OA\Post(summary: 'Refresh JWT token using refresh token cookie', security: [])]
-    #[OA\Parameter(
-        name: 'refresh_token',
-        description: 'Refresh token cookie (set automatically by login/refresh)',
-        in: 'cookie',
-        required: true,
-        schema: new OA\Schema(type: 'string'),
-    )]
-    #[OA\Response(
-        response: 204,
-        description: 'Tokens refreshed — new access_token and refresh_token cookies set',
-        headers: [
-            new OA\Header(header: 'Set-Cookie', description: 'Updated access_token and refresh_token HttpOnly cookies', schema: new OA\Schema(type: 'string')),
-        ],
-    )]
+    #[OA\Parameter(name: 'refresh_token', description: 'Refresh token cookie (set automatically by login/refresh)', in: 'cookie', required: true, schema: new OA\Schema(type: 'string'))]
+    #[OA\Response(response: 204, description: 'Tokens refreshed — new access_token and refresh_token cookies set', headers: [new OA\Header(header: 'Set-Cookie', description: 'Updated access_token and refresh_token HttpOnly cookies', schema: new OA\Schema(type: 'string'))])]
     #[OA\Response(response: 401, description: 'Invalid or expired refresh token')]
     public function refresh(Request $request): Response
     {

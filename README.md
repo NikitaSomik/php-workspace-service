@@ -4,6 +4,7 @@
 ![PHP](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white)
 ![Symfony](https://img.shields.io/badge/Symfony-8.2-000000?logo=symfony&logoColor=white)
 ![PHPStan](https://img.shields.io/badge/PHPStan-level%2010-brightgreen)
+[![Mutation score](https://img.shields.io/endpoint?style=flat&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2FNikitaSomik%2Fphp-workspace-service%2Fmain)](https://dashboard.stryker-mutator.io/reports/github.com/NikitaSomik/php-workspace-service/main)
 
 The core service of a team workspace platform, built as a modular Symfony monolith. The
 domain is small on purpose: the project is about the decisions behind it. Each one is
@@ -196,6 +197,11 @@ Every pull request that changes code runs, against a real PostgreSQL:
 CodeRabbit then reviews it against `CLAUDE.md`, the ADRs and the glossary, without the
 session that wrote it, and each finding is fixed, declined with a reason or left for the
 maintainer ([0039](docs/adr/0039-a-review-bot-reviews-against-the-rules-and-claude-triages-its-findings.md)).
+
+After each merge that changes code, Infection runs over all of `src` on `main`, leaving out
+the mutants no test can kill, and the badge above shows its mutation score, linked to the
+report; the score is not a gate
+([0052](docs/adr/0052-the-mutation-score-of-main-is-published-from-a-full-run-after-each-merge.md)).
 
 ## Stack
 

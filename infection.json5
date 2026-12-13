@@ -7,9 +7,20 @@
     "timeout": 60,
     "logs": {
         "text": "var/infection/infection.log",
-        "summary": "var/infection/summary.log"
+        "summary": "var/infection/summary.log",
+        "stryker": {
+            "report": "main"
+        }
     },
     "mutators": {
-        "@default": true
+        "@default": true,
+        "global-ignore": [
+            "App\\Auth\\Controller\\AuthController::login",
+            "App\\Auth\\Controller\\AuthController::logout"
+        ],
+        "global-ignoreSourceCodeByRegex": [
+            "#\\[OA\\\\.*",
+            "#\\[ORM\\\\(Column|JoinColumn)\\(.*"
+        ]
     }
 }

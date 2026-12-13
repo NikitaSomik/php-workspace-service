@@ -1,8 +1,8 @@
 # 0051. A mutant that survives on a changed line is killed by a test or answered, as a finding of the review
 
 - Status: accepted
-- Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
-- Implemented in: #PR
+- Date: 2026-12-13
+- Implemented in: #177
 
 ## Context
 
@@ -40,6 +40,10 @@ alone cannot say whether the rule holds.
   whose mutants change nothing, kills, times out and skips none; when it does, the kills
   of that run prove nothing. A changed line no test covers is reported too
   (`--with-uncovered`).
+
+  *Extended on 2026-12-13, in #178: OpenAPI and Doctrine mapping attributes and the methods
+  the firewall answers are not mutated, since no test can kill their mutants
+  ([0052](0052-the-mutation-score-of-main-is-published-from-a-full-run-after-each-merge.md)).*
 - **The monolith is the pilot.** After five pull requests that run it, the run time and the
   share of equivalent mutants decide whether Meet (gremlins) and Transcript (mutmut) follow,
   each with a record of its own, and whether a threshold becomes a gate.
