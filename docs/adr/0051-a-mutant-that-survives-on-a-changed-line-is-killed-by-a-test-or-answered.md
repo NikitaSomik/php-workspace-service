@@ -41,7 +41,7 @@ alone cannot say whether the rule holds.
   of that run prove nothing. A changed line no test covers is reported too
   (`--with-uncovered`).
 
-  *Extended on 2026-12-13, in #PR: OpenAPI and Doctrine mapping attributes and the methods
+  *Extended on 2026-12-13, in #178: OpenAPI and Doctrine mapping attributes and the methods
   the firewall answers are not mutated, since no test can kill their mutants
   ([0052](0052-the-mutation-score-of-main-is-published-from-a-full-run-after-each-merge.md)).*
 - **The monolith is the pilot.** After five pull requests that run it, the run time and the
