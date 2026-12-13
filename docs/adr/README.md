@@ -84,4 +84,5 @@ Statuses:
 | [0048](0048-a-fact-carries-the-id-of-the-request-it-came-from-into-the-workers-logs.md) | A fact carries the id of the request it came from, so the worker's logs lead back to the request | accepted | 2026-12-11 |
 | [0049](0049-facts-and-signals-are-typed-and-routed-by-their-kind-and-the-event-bus-refuses-the-rest.md) | Facts and signals are typed and routed by their kind, and the event bus refuses anything else or anything without a transport | accepted | 2026-12-11 |
 | [0050](0050-an-internal-endpoints-answers-have-samples-the-services-fakes-answer-with.md) | An internal endpoint's answers have a schema and samples in `docs/messages`, and the services' fakes answer only with them | accepted | 2026-12-12 |
-| [0051](0051-a-mutant-that-survives-on-a-changed-line-is-killed-by-a-test-or-answered.md) | A mutant that survives on a changed line is killed by a test or answered, as a finding of the review | accepted | |
+| [0051](0051-a-mutant-that-survives-on-a-changed-line-is-killed-by-a-test-or-answered.md) | A mutant that survives on a changed line is killed by a test or answered, as a finding of the review | accepted | 2026-12-13 |
+| [0052](0052-the-mutation-score-of-main-is-published-from-a-full-run-after-each-merge.md) | The mutation score of `main` is published as a badge, from a run over the whole code after each merge | accepted | |
