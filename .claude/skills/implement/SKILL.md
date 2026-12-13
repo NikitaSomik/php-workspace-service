@@ -102,7 +102,9 @@ asking first, and a change of behaviour beyond the plan goes back to Nikita.
   Each mutant that survives, that no test covers, or that timed out or was skipped, in
   `var/infection/infection.log` is killed by a test of the behaviour it breaks, written as in phase 3, or answered in the
   report: equivalent, and why, or left for Nikita. A mutant is never killed by a test of
-  the mutation itself, such as one that asserts a log line no behaviour needs.
+  the mutation itself, such as one that asserts a log line no behaviour needs. An errored
+  mutant counts as killed, but its process crashed: read its output, and when the crash
+  is not the mutation's, the run proves nothing about it.
 - The docs from the plan: ADR, README, `make generate-openapi`, the roadmap if it moved.
   The ADR this change implements turns `accepted`, in the record and in the table, with the
   last ticket that implements it, as the tickets' Docs say; a fact of an older ADR that this

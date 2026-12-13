@@ -103,12 +103,14 @@ silently.
   (`404`), a viewer (`403`), an empty or invalid parameter (`422`), a finished task, a race.
 - Every changed or deleted assertion in an existing test is listed under questions: it is
   fine only if the change of behaviour was agreed.
-- Read the mutants that survived, that no test covers, or that timed out or were skipped,
-  in `var/infection/infection.log`
+- Read the mutants that survived, that no test covers, that timed out, were skipped or
+  errored, in `var/infection/infection.log`
   ([0051](../../../docs/adr/0051-a-mutant-that-survives-on-a-changed-line-is-killed-by-a-test-or-answered.md)).
   One that changes what a caller sees is a decision no test pins: a Must fix, with the
   case its test would pin. One that changes nothing a caller can see is equivalent: say
-  why, for the report to answer. When the log is missing, or names a file outside
+  why, for the report to answer. An errored mutant whose process crashed for a reason
+  of its own (a missing database, "Premature end of PHP process") was killed by no test:
+  say so. When the log is missing, or names a file outside
   `git diff --name-only <base>...HEAD -- src`, it is not this branch's run: say so.
 - A fake at a boundary answers only what the real dependency can answer, taken from a
   source of its own: Stripe's API reference or SDK types for `FakeStripeHttp`, and for an
