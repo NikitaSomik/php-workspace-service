@@ -1,7 +1,7 @@
 # 0052. The mutation score of `main` is published as a badge, from a run over the whole code after each merge
 
 - Status: accepted
-- Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
+- Date: 2026-12-13
 - Implemented in: #178
 
 ## Context
