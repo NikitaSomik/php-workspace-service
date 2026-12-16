@@ -64,8 +64,8 @@ wraps it (`make help`). `make up` first.
 - A failing check is fixed in the code. Checks are never loosened: no edits to their
   configs, no `@phpstan-ignore`, no skipped tests, no test expectation changed to fit
   the code unless the change of behaviour was agreed.
-- Before a change is shown for a pull request, the `project-review` and `security-review`
-  skills have gone through it, and each finding is fixed or answered.
+- Before a change is shown for a pull request, the `project-review`, `code-review` and
+  `security-review` skills have gone through it, and each finding is fixed or answered.
 
 ## Rules the code does not show at a glance
 
