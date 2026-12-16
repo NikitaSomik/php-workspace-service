@@ -152,12 +152,15 @@ editing and follow the `dead-end` skill.
 
 In `.claude/settings.json`:
 
-- Deny rules keep the check configs, CI, the Makefile and `bin/verify-fast` unedited, and
-  refuse commands that throw away work or data, such as `docker compose down -v`.
+- Deny rules keep the check configs, CI, the Makefile, `bin/verify-fast` and
+  `.claude/hooks/` unedited, and refuse commands that throw away work or data, such as
+  `docker compose down -v`.
   `git push`, opening a pull request and an edit of `deptrac.php` ask first; Claude says
   in the thread why the module boundaries change before it edits `deptrac.php`.
-- After each edit a hook runs php-cs-fixer in the app container.
-- Before Claude finishes, a hook runs `bin/verify-fast` in the container; while it fails,
-  Claude keeps working.
+- After each edit a hook runs php-cs-fixer in the app container, when it is running.
+- Before Claude finishes, `.claude/hooks/verify-before-stop` runs `bin/verify-fast` in the
+  container; while it fails, Claude keeps working. In a cloud session without the app
+  container it asks once for `make up`; if the stack cannot start, the report says the
+  checks did not run.
 
 The rails are changed by Nikita.
