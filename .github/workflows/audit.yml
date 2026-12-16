@@ -1,7 +1,8 @@
 name: Audit
 
 # An advisory published between pushes leaves main vulnerable with nobody told: this runs the
-# audit of CI on main every morning, and a failed scheduled run is mailed to the owner.
+# audit of CI on main every morning. GitHub emails a failed scheduled run to whoever last
+# changed or re-enabled the schedule, if that account has Actions email notifications on.
 on:
   schedule:
     - cron: '17 5 * * *'
