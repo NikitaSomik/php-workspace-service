@@ -19,7 +19,7 @@ reviews:
   path_instructions:
     - path: "**/*"
       instructions: |
-        The project's rules are CLAUDE.md, the ADRs in docs/adr/ and GLOSSARY.md. A change that follows them is not a finding.
+        The project's rules are CLAUDE.md, the ADRs in docs/adr/ and GLOSSARY.md, and REVIEW.md is the checklist a review goes through. A change that follows them is not a finding.
         If you believe a rule or an ADR is wrong, say so once, in a comment titled "Question about ADR NNNN", instead of asking the code to break it.
         Do not report what CI checks: code style, PHPStan, Deptrac, the container lint, the schema validation, the tests, composer audit.
         Do not suggest new dependencies, renames for taste, or comments that restate the code.
@@ -46,6 +46,7 @@ knowledge_base:
     enabled: true
     filePatterns:
       - "GLOSSARY.md"
+      - "REVIEW.md"
       - files: "docs/adr/0*.md"
         applyTo: "**/*"
   learnings:
