@@ -30,6 +30,9 @@ glossary.
   produced the code.
 - The rules live in one place. `.coderabbit.yaml` holds only what concerns the bot: what
   it skips, which of its tools run, its tone. It does not repeat what CI checks.
+  *Extended on 2026-12-17, in #184: the checklist a review goes through moved from the
+  `project-review` skill to `REVIEW.md` at the root, which `project-review`, `/code-review`
+  and the bot read.*
 - The bot advises; Claude writes the code. Claude answers each finding with the
   `answer-review` skill: fixed, declined with a reason, or left for Nikita when it touches a
   rail, an ADR or an agreed behaviour. The bot's autofix is not used, and it does not write
