@@ -37,6 +37,7 @@
       "Edit(/bin/verify-fast)",
       "Edit(/.github/**)",
       "Edit(/.claude/settings.json)",
+      "Edit(/.claude/hooks/**)",
       "Bash(composer require:*)",
       "Bash(composer remove:*)",
       "Bash(composer update:*)",
@@ -60,7 +61,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$CLAUDE_CODE_REMOTE\" = true ] || docker compose --project-directory \"$CLAUDE_PROJECT_DIR\" exec -T -e XDEBUG_MODE=off app vendor/bin/php-cs-fixer fix --quiet || true",
+            "command": "docker compose --project-directory \"$CLAUDE_PROJECT_DIR\" ps --status running --services 2>/dev/null | grep -qx app || exit 0; docker compose --project-directory \"$CLAUDE_PROJECT_DIR\" exec -T -e XDEBUG_MODE=off app vendor/bin/php-cs-fixer fix --quiet || true",
             "timeout": 60
           }
         ]
@@ -71,7 +72,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ \"$CLAUDE_CODE_REMOTE\" = true ] || docker compose --project-directory \"$CLAUDE_PROJECT_DIR\" exec -T app bin/verify-fast >&2 || exit 2",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/verify-before-stop",
             "timeout": 600
           }
         ]
