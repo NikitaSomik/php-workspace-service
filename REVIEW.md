@@ -14,8 +14,8 @@ the `project-review` skill and CodeRabbit read it too: it is the one copy of the
   line, a design smell, something beyond the plan.
 - A changed or deleted assertion in an existing test, and a design choice, are questions
   for Nikita: report them as a Nit that says so, with the options and what each costs.
-- The plan is the approved plan of the branch when the reviewer has it, and the pull
-  request's description otherwise.
+- The plan is the approved plan of the branch. A reviewer without it reviews against the
+  rules only and reports nothing as beyond the plan.
 
 ## Do not report
 
@@ -23,8 +23,9 @@ the `project-review` skill and CodeRabbit read it too: it is the one copy of the
   schema against the mapping, the tests, `composer audit`.
 - What `docs/openapi.json` says, since `make generate-openapi` writes it; only whether a
   changed endpoint regenerated it.
-- A change that follows an ADR. When the ADR itself looks wrong, say so once, as a question
-  about that ADR, instead of asking the code to break it.
+- A finding that would ask the code to break an ADR. When the ADR itself looks wrong, say
+  so once, as a question about that ADR. A defect elsewhere in a change that follows an
+  ADR is still reported.
 
 ## Checklist
 
