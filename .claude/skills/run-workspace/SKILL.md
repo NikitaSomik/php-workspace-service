@@ -39,7 +39,8 @@ Run instead, from the repository root:
 It starts Docker with `mirror.gcr.io` as its registry mirror, builds an Ubuntu image with
 PHP 8.5 in place of `docker/php`, installs `vendor/`, writes the tokens and the key pair,
 starts the stack and runs the migrations. It takes about five minutes the first time and
-seconds after; run it again at any time.
+seconds after; run it again at any time. It refuses to run outside a cloud session, where
+it would replace the local app image and Docker's settings.
 
 Ready means `docker compose ps` shows every service `Up` and a request to
 `http://localhost/api/v1/profile` answers `401`.

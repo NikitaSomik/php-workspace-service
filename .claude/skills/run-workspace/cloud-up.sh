@@ -6,6 +6,10 @@
 # Idempotent: run it again at any time.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
+if [ "${CLAUDE_CODE_REMOTE:-}" != true ]; then
+  echo "Only for a Claude Code cloud session: it rewrites .env.local and Docker's settings. Locally, start it as SKILL.md says." >&2
+  exit 1
+fi
 WORK=$(mktemp -d)
 CA=/root/.ccr/ca-bundle.crt
 PROXY=${HTTPS_PROXY:-${https_proxy:-}}
