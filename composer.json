@@ -13,7 +13,7 @@
         "lexik/jwt-authentication-bundle": "^3.2",
         "martin-georgiev/postgresql-for-doctrine": "^4.8",
         "nelmio/cors-bundle": "^2.6.1",
-        "stripe/stripe-php": "^23.0",
+        "stripe/stripe-php": "^24.0",
         "symfony/amqp-messenger": "8.2.*",
         "symfony/asset": "8.2.*",
         "symfony/console": "8.2.*",
