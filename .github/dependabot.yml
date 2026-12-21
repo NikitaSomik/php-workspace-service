@@ -3,7 +3,9 @@ updates:
   - package-ecosystem: 'composer'
     directory: '/'
     schedule:
-      interval: 'weekly'
+      interval: 'daily'
+      time: '07:00'
+      timezone: 'Europe/Berlin'
     groups:
       dependencies:
         applies-to: version-updates
