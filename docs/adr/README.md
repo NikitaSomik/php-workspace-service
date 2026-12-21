@@ -86,4 +86,4 @@ Statuses:
 | [0050](0050-an-internal-endpoints-answers-have-samples-the-services-fakes-answer-with.md) | An internal endpoint's answers have a schema and samples in `docs/messages`, and the services' fakes answer only with them | accepted | 2026-12-12 |
 | [0051](0051-a-mutant-that-survives-on-a-changed-line-is-killed-by-a-test-or-answered.md) | A mutant that survives on a changed line is killed by a test or answered, as a finding of the review | accepted | 2026-12-13 |
 | [0052](0052-the-mutation-score-of-main-is-published-from-a-full-run-after-each-merge.md) | The mutation score of `main` is published as a badge, from a run over the whole code after each merge | accepted | 2026-12-13 |
-| [0053](0053-a-pull-request-is-audited-only-when-it-changes-the-dependencies.md) | A pull request is audited only when it changes the dependencies, and Dependabot brings the fix every day | proposed | |
+| [0053](0053-a-pull-request-is-audited-only-when-it-changes-the-dependencies.md) | A pull request is audited only when it changes the dependencies, and Dependabot brings the fix every day | accepted | 2026-12-21 |
