@@ -1,8 +1,8 @@
 # 0053. A pull request is audited only when it changes the dependencies, and Dependabot brings the fix every day
 
-- Status: proposed
-- Date:
-- Implemented in:
+- Status: accepted
+- Date: 2026-12-21
+- Implemented in: #190
 
 ## Context
 
