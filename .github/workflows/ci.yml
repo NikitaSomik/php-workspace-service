@@ -59,7 +59,20 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
+      # A pull request that leaves the dependencies alone adds no advisory: main already has
+      # it, and the morning audit of main tells it (ADR 0053).
+      - name: Check whether the dependencies changed
+        id: dependencies
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --quiet "origin/$GITHUB_BASE_REF...HEAD" -- composer.json composer.lock; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Check dependencies for security advisories
+        if: github.event_name != 'pull_request' || steps.dependencies.outputs.changed == 'true'
         run: composer audit --locked --no-interaction
 
       - name: Check code style
