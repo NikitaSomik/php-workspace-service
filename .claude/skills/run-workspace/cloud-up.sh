@@ -63,7 +63,9 @@ for token in MEET_SERVICE_TOKEN TRANSCRIPT_SERVICE_TOKEN; do
 done
 
 git remote set-head origin main >/dev/null 2>&1 || true
-docker compose up -d --no-build --wait
+# --wait counts a container that has finished as failed, so s3-buckets runs after it.
+docker compose up -d --no-build --wait $(docker compose config --services | grep -vx s3-buckets)
+docker compose run --rm s3-buckets
 docker compose exec -T app git config --global --add safe.directory /var/www/app
 [ -f config/jwt/public.pem ] || docker compose exec -T app php bin/console lexik:jwt:generate-keypair -q
 docker compose exec -T app php bin/console doctrine:migrations:migrate --no-interaction -q

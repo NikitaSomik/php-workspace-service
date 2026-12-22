@@ -8,7 +8,7 @@
 
 Meetings run in Meet ([0034](0034-meetings-run-in-a-separate-go-service.md)), which now
 records them when their creator chooses
-([go-meet-service 0004](https://github.com/NikitaSomik/go-meet-service/blob/main/docs/adr/0004-the-creator-may-record-a-meeting-and-meet-hands-the-recording-to-transcript.md)).
+([go-meet-service 0005](https://github.com/NikitaSomik/go-meet-service/blob/main/docs/adr/0005-the-creator-may-record-a-meeting-and-meet-hands-the-recording-to-transcript.md)).
 Turning the recordings into text needs a speech model; the open ones and the libraries
 around them live in Python. The project means to show a Python service beside the PHP
 monolith and the Go service.
