@@ -103,6 +103,7 @@ and a limit on work in progress; then deadlines with consequences.
 | Who can check an access token? | Anyone with the public key can verify its signature, not whether it was logged out; only the monolith holds the private key that signs it (RS256) | [0035](docs/adr/0035-access-tokens-signed-with-rs256.md) |
 | Where do video meetings run? | In Meet, a Go service of its own behind the same nginx: `/api/v1/meetings` goes to it with the browser's cookie; it verifies the token itself and asks the monolith, on an endpoint nginx keeps inside, what the member may do and what the plan allows, and keeps the answer for minutes; forgetting it when the monolith signals a change is planned | [0034](docs/adr/0034-meetings-run-in-a-separate-go-service.md), [0036](docs/adr/0036-meet-asks-the-monolith-for-permissions-and-limits.md), [0043](docs/adr/0043-the-services-keep-a-members-access-for-minutes-instead-of-asking-on-every-request.md), [0044](docs/adr/0044-a-change-of-access-is-announced-to-the-services-as-a-signal-to-forget.md) |
 | Where are meetings transcribed? | In Transcript, a Python service of its own, planned behind the same nginx for `/api/v1/meetings/{id}/transcript` (not routed yet); it asks the same internal endpoint as Meet, with a token of its own | [0041](docs/adr/0041-transcripts-run-in-a-separate-python-service.md), [0042](docs/adr/0042-transcript-asks-the-meeting-access-endpoint-with-its-own-token.md) |
+| Where are files kept? | In one S3 storage for the whole platform, which this repository's compose runs, with a bucket for each kind of file; the first is for the recordings of meetings, on their way from Meet to Transcript (nothing writes there yet) | [0054](docs/adr/0054-one-s3-storage-serves-the-platform-from-the-monoliths-compose.md) |
 | What leaves the monolith for Meet and Transcript? | Three signals to forget a member's access or a logged-out token, as JSON under our own type names, on the fanout exchange `access_signals`; their schemas and samples are in [docs/messages](docs/messages), and their fields are only added; the answers of the meeting-access endpoint have samples there too, which the services' fakes are to answer with | [0044](docs/adr/0044-a-change-of-access-is-announced-to-the-services-as-a-signal-to-forget.md), [0045](docs/adr/0045-the-meeting-access-endpoint-is-asked-with-the-members-access-token.md), [0046](docs/adr/0046-a-signal-for-the-services-leaves-as-json-under-a-type-name-of-ours.md), [0050](docs/adr/0050-an-internal-endpoints-answers-have-samples-the-services-fakes-answer-with.md) |
 | How does a failure reach the client? | Exceptions mapped to statuses in configuration, rendered by a serializer normalizer — after a first design that did not hold | [0006](docs/adr/0006-errors-rendered-by-exception-subscriber.md) → [0007](docs/adr/0007-exception-mapping-and-error-normalizer.md) |
 | How far does the API follow JSON:API? | Responses and query parameters do, request bodies stay plain JSON — full compliance was built on a branch and measured | [0008](docs/adr/0008-json-api-responses-plain-json-requests.md) |
@@ -205,7 +206,7 @@ report; the score is not a gate
 
 ## Stack
 
-PHP 8.5 · Symfony 8.2 · Doctrine ORM · PostgreSQL 18 · Redis · RabbitMQ · Mailpit · Docker Compose
+PHP 8.5 · Symfony 8.2 · Doctrine ORM · PostgreSQL 18 · Redis · RabbitMQ · RustFS (S3) · Mailpit · Docker Compose
 
 ## Quick start
 
@@ -257,6 +258,13 @@ until `worker-outbox` relays it to RabbitMQ ([how it works](docs/outbox.md)). A 
 still fails after its retries is kept in PostgreSQL: `make queue-failed` lists them,
 `make queue-stats` counts what is waiting. The worker and the relay run the code they
 started with, so `make restart-worker` after changing a handler or a fact's class.
+
+The S3 storage meant for the whole platform's files, RustFS, runs here too; nothing writes
+there yet. The containers on `workspace-network` reach it as `http://s3:9000`
+([0054](docs/adr/0054-one-s3-storage-serves-the-platform-from-the-monoliths-compose.md)). Its
+console is on <http://127.0.0.1:9001/rustfs/console/> (`workspace` / `workspace-secret`). The
+`s3-buckets` container creates the buckets and exits; when a bucket is missing,
+`docker compose logs s3-buckets` says why.
 
 ## Commands
 

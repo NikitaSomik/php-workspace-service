@@ -7,7 +7,9 @@ description: Start the monolith (php-workspace-service) and drive it over HTTP -
 
 The monolith answers on `http://localhost` (nginx, port 80). Its internal endpoints answer
 only inside Docker, on `nginx:8080`. Mailpit is on `http://127.0.0.1:8025`, RabbitMQ's
-console on `http://127.0.0.1:15672` (`guest` / `guest`).
+console on `http://127.0.0.1:15672` (`guest` / `guest`), the S3 storage on
+`http://127.0.0.1:9000`, its console on `http://127.0.0.1:9001/rustfs/console/` (`workspace` /
+`workspace-secret`).
 
 ## Start
 
@@ -69,7 +71,7 @@ Email addresses must be ASCII: the validator refuses `MÜLLER@example.com`.
 make down
 ```
 
-Never `docker compose down -v`: it deletes the database.
+Never `docker compose down -v`: it deletes the database and the stored files.
 
 ## When it fails
 

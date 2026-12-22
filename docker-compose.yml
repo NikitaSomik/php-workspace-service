@@ -95,6 +95,39 @@ services:
     networks:
       - workspace-network
 
+  s3:
+    image: rustfs/rustfs:1.0.7
+    restart: unless-stopped
+    environment:
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_ACCESS_KEY: workspace
+      RUSTFS_SECRET_KEY: workspace-secret
+    ports:
+      - "127.0.0.1:${S3_HOST_PORT:-9000}:9000"
+      - "127.0.0.1:${S3_CONSOLE_HOST_PORT:-9001}:9001"
+    volumes:
+      - s3_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - workspace-network
+
+  s3-buckets:
+    image: rustfs/rustfs:1.0.7
+    entrypoint: ["curl", "-fsS", "--retry", "5", "--retry-connrefused", "--aws-sigv4", "aws:amz:us-east-1:s3", "--user", "workspace:workspace-secret", "-X", "PUT"]
+    command: ["http://s3:9000/recordings"]
+    depends_on:
+      s3:
+        condition: service_healthy
+    networks:
+      - workspace-network
+
   db:
     image: postgres:18-alpine
     restart: unless-stopped
@@ -119,6 +152,7 @@ services:
 volumes:
   db_data:
   rabbitmq_data:
+  s3_data:
 
 networks:
   workspace-network:
