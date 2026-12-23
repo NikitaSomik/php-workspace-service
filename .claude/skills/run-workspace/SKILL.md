@@ -9,7 +9,7 @@ The monolith answers on `http://localhost` (nginx, port 80). Its internal endpoi
 only inside Docker, on `nginx:8080`. Mailpit is on `http://127.0.0.1:8025`, RabbitMQ's
 console on `http://127.0.0.1:15672` (`guest` / `guest`), the S3 storage on
 `http://127.0.0.1:9000`, its console on `http://127.0.0.1:9001/rustfs/console/` (`workspace` /
-`workspace-secret`).
+`workspace-secret`); `S3_HOST_PORT` and `S3_CONSOLE_HOST_PORT` move these two ports.
 
 ## Start
 
@@ -44,8 +44,10 @@ starts the stack and runs the migrations. It takes about five minutes the first 
 seconds after; run it again at any time. It refuses to run outside a cloud session, where
 it would replace the local app image and Docker's settings.
 
-Ready means `docker compose ps` shows every service `Up` and a request to
-`http://localhost/api/v1/profile` answers `401`.
+Ready means `docker compose ps` shows every service `Up`, a request to
+`http://localhost/api/v1/profile` answers `401`, and the buckets were created: locally
+`docker compose ps -a s3-buckets` shows `Exited (0)`; in a cloud session `cloud-up.sh` stops
+with an error when they were not.
 
 ## Drive it
 

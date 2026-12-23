@@ -1,8 +1,8 @@
 # 0054. One S3 storage serves the whole platform, run by the monolith's compose, with a bucket for each kind of file
 
-- Status: proposed
-- Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
-- Implemented in: #PR
+- Status: accepted
+- Date: 2026-12-23
+- Implemented in: #193, #194
 
 ## Context
 
@@ -27,6 +27,9 @@ two networks set up like the platform's, a container on the shared one that look
 - **The server is shared, the buckets are not.** A bucket holds one kind of file. The
   first is `recordings`: Egress writes it, Transcript reads it and empties it. Files of
   another kind get a bucket of their own.
+- **A bucket is not versioned.** Transcript deletes a recording by its key, and a versioned
+  bucket would keep the audio as an older version
+  ([py-transcript-service 0011](https://github.com/NikitaSomik/py-transcript-service/blob/main/docs/adr/0011-recordings-are-kept-in-s3-storage-run-by-rustfs-in-development.md)).
 - **A one-shot container creates the buckets** when the stack starts, and changes nothing
   when they exist. No service creates a bucket.
 - **Development uses one key for everyone.** Production gives each user of a bucket its own

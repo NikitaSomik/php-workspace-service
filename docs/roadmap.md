@@ -227,9 +227,10 @@ Each decision, with the alternatives that lost and what it costs, is an
 - [x] Meet: a member starts a meeting, reads it, joins it with a LiveKit token and ends it; it also ends at its limit of minutes and when its room finishes
 - [x] nginx routes `/api/v1/meetings` to Meet and keeps `/internal` inside; Meet's compose joins this one's network
 - [x] Transcript asks the same internal endpoint with a service token of its own ([ADR 0042](adr/0042-transcript-asks-the-meeting-access-endpoint-with-its-own-token.md))
+- [x] A meeting is recorded when its creator chooses so, and Transcript, a service in Python, turns the recording into text that members read at `/api/v1/meetings/{id}/transcript` ([ADR 0041](adr/0041-transcripts-run-in-a-separate-python-service.md), [ADR 0054](adr/0054-one-s3-storage-serves-the-platform-from-the-monoliths-compose.md))
 - [ ] Meet and Transcript keep a member's access for minutes instead of asking on every request ([ADR 0043](adr/0043-the-services-keep-a-members-access-for-minutes-instead-of-asking-on-every-request.md))
 - [ ] Changes of access and logouts reach the services as signals to forget, through the outbox ([ADR 0044](adr/0044-a-change-of-access-is-announced-to-the-services-as-a-signal-to-forget.md), [ADR 0045](adr/0045-the-meeting-access-endpoint-is-asked-with-the-members-access-token.md))
-- [ ] Guests by link, meetings on a schedule, recording, a meeting linked to a task
+- [ ] Guests by link, meetings on a schedule, a meeting linked to a task
 - [ ] A member who leaves the workspace or logs out is removed from a meeting in progress — deferred: a signal does not cut anyone off ([ADR 0044](adr/0044-a-change-of-access-is-announced-to-the-services-as-a-signal-to-forget.md))
 - [ ] Where LiveKit and TURN run beyond docker compose
 

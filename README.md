@@ -102,8 +102,8 @@ and a limit on work in progress; then deadlines with consequences.
 | How does a browser stay logged in? | Short access token and rotating refresh token, both in HttpOnly cookies; logout revokes the session | [0004](docs/adr/0004-access-token-in-httponly-cookie.md), [0005](docs/adr/0005-revocable-sessions.md) |
 | Who can check an access token? | Anyone with the public key can verify its signature, not whether it was logged out; only the monolith holds the private key that signs it (RS256) | [0035](docs/adr/0035-access-tokens-signed-with-rs256.md) |
 | Where do video meetings run? | In Meet, a Go service of its own behind the same nginx: `/api/v1/meetings` goes to it with the browser's cookie; it verifies the token itself and asks the monolith, on an endpoint nginx keeps inside, what the member may do and what the plan allows, and keeps the answer for minutes; forgetting it when the monolith signals a change is planned | [0034](docs/adr/0034-meetings-run-in-a-separate-go-service.md), [0036](docs/adr/0036-meet-asks-the-monolith-for-permissions-and-limits.md), [0043](docs/adr/0043-the-services-keep-a-members-access-for-minutes-instead-of-asking-on-every-request.md), [0044](docs/adr/0044-a-change-of-access-is-announced-to-the-services-as-a-signal-to-forget.md) |
-| Where are meetings transcribed? | In Transcript, a Python service of its own, planned behind the same nginx for `/api/v1/meetings/{id}/transcript` (not routed yet); it asks the same internal endpoint as Meet, with a token of its own | [0041](docs/adr/0041-transcripts-run-in-a-separate-python-service.md), [0042](docs/adr/0042-transcript-asks-the-meeting-access-endpoint-with-its-own-token.md) |
-| Where are files kept? | In one S3 storage for the whole platform, which this repository's compose runs, with a bucket for each kind of file; the first is for the recordings of meetings, on their way from Meet to Transcript (nothing writes there yet) | [0054](docs/adr/0054-one-s3-storage-serves-the-platform-from-the-monoliths-compose.md) |
+| Where are meetings transcribed? | In Transcript, a Python service of its own behind the same nginx, which sends it `/api/v1/meetings/{id}/transcript`; Meet hands it the recording of a meeting whose creator chose one; it asks the same internal endpoint as Meet, with a token of its own | [0041](docs/adr/0041-transcripts-run-in-a-separate-python-service.md), [0042](docs/adr/0042-transcript-asks-the-meeting-access-endpoint-with-its-own-token.md) |
+| Where are files kept? | In one S3 storage for the whole platform, which this repository's compose runs, with a bucket for each kind of file; the first is for the recordings of meetings, on their way from Meet to Transcript, which deletes them once their transcription is done or has failed; a bucket is not versioned | [0054](docs/adr/0054-one-s3-storage-serves-the-platform-from-the-monoliths-compose.md) |
 | What leaves the monolith for Meet and Transcript? | Three signals to forget a member's access or a logged-out token, as JSON under our own type names, on the fanout exchange `access_signals`; their schemas and samples are in [docs/messages](docs/messages), and their fields are only added; the answers of the meeting-access endpoint have samples there too, which the services' fakes are to answer with | [0044](docs/adr/0044-a-change-of-access-is-announced-to-the-services-as-a-signal-to-forget.md), [0045](docs/adr/0045-the-meeting-access-endpoint-is-asked-with-the-members-access-token.md), [0046](docs/adr/0046-a-signal-for-the-services-leaves-as-json-under-a-type-name-of-ours.md), [0050](docs/adr/0050-an-internal-endpoints-answers-have-samples-the-services-fakes-answer-with.md) |
 | How does a failure reach the client? | Exceptions mapped to statuses in configuration, rendered by a serializer normalizer — after a first design that did not hold | [0006](docs/adr/0006-errors-rendered-by-exception-subscriber.md) → [0007](docs/adr/0007-exception-mapping-and-error-normalizer.md) |
 | How far does the API follow JSON:API? | Responses and query parameters do, request bodies stay plain JSON — full compliance was built on a branch and measured | [0008](docs/adr/0008-json-api-responses-plain-json-requests.md) |
@@ -223,17 +223,21 @@ which git ignores ([0035](docs/adr/0035-access-tokens-signed-with-rs256.md)).
 The OpenAPI description is in [docs/openapi.json](docs/openapi.json); `make generate-openapi`
 regenerates it.
 
-### With meetings
+### With meetings and transcripts
 
 Video meetings run in [go-meet-service](https://github.com/NikitaSomik/go-meet-service),
 which describes how Meet, its database and LiveKit run. The two stacks meet on this one's
 network, `workspace-network`: nginx sends `/api/v1/meetings` to the `meet` container there
 and everything else to PHP ([0034](docs/adr/0034-meetings-run-in-a-separate-go-service.md)).
-`/internal` answers `404` on the published port; Meet reaches it on port 8080 of nginx,
-which only the containers see ([0036](docs/adr/0036-meet-asks-the-monolith-for-permissions-and-limits.md)).
+Transcripts run in [py-transcript-service](https://github.com/NikitaSomik/py-transcript-service),
+which joins the same network: nginx sends `/api/v1/meetings/{id}/transcript` to its
+`transcript` container ([0041](docs/adr/0041-transcripts-run-in-a-separate-python-service.md)).
+`/internal` answers `404` on the published port; Meet and Transcript reach it on port 8080 of
+nginx, which only the containers see ([0036](docs/adr/0036-meet-asks-the-monolith-for-permissions-and-limits.md)).
 
-Start this stack first, then Meet's from its repository, checked out beside this one, as
-its README says. The service token goes to `.env.local` here, and the same value to Meet's:
+Start this stack first, then Transcript's and Meet's from their repositories, checked out
+beside this one, each with `make up-with-monolith` as its README says. Meet's service token
+goes to `.env.local` here, and the same value to Meet's:
 
 ```sh
 echo "MEET_SERVICE_TOKEN=$(openssl rand -hex 32)" >> .env.local
@@ -246,8 +250,8 @@ Transcript has a token of its own, never Meet's, and the same value goes to Tran
 echo "TRANSCRIPT_SERVICE_TOKEN=$(openssl rand -hex 32)" >> .env.local
 ```
 
-Without Meet, `/api/v1/meetings` answers `502`. Stop Meet first: this stack's network cannot
-be removed while `meet` is on it.
+Without Meet, `/api/v1/meetings` answers `502`, and so do transcripts without Transcript. Stop
+both first: this stack's network cannot be removed while they are on it.
 
 Mail sent in development goes to Mailpit and never leaves the machine: read it at
 <http://127.0.0.1:8025>.
@@ -259,12 +263,14 @@ still fails after its retries is kept in PostgreSQL: `make queue-failed` lists t
 `make queue-stats` counts what is waiting. The worker and the relay run the code they
 started with, so `make restart-worker` after changing a handler or a fact's class.
 
-The S3 storage meant for the whole platform's files, RustFS, runs here too; nothing writes
-there yet. The containers on `workspace-network` reach it as `http://s3:9000`
+The S3 storage for the whole platform's files, RustFS, runs here too: the recordings of
+meetings wait there until their transcription is done or has failed. The containers on
+`workspace-network` reach it as `http://s3:9000`
 ([0054](docs/adr/0054-one-s3-storage-serves-the-platform-from-the-monoliths-compose.md)). Its
-console is on <http://127.0.0.1:9001/rustfs/console/> (`workspace` / `workspace-secret`). The
-`s3-buckets` container creates the buckets and exits; when a bucket is missing,
-`docker compose logs s3-buckets` says why.
+console is on <http://127.0.0.1:9001/rustfs/console/> (`workspace` / `workspace-secret`);
+`S3_HOST_PORT` and `S3_CONSOLE_HOST_PORT` move the published ports, 9000 and 9001. The
+`s3-buckets` container creates the buckets and exits; when a bucket is missing after
+`make up`, `docker compose logs s3-buckets` says why.
 
 ## Commands
 
