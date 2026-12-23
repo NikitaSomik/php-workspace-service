@@ -1,8 +1,8 @@
 # 0054. One S3 storage serves the whole platform, run by the monolith's compose, with a bucket for each kind of file
 
 - Status: accepted
-- Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
-- Implemented in: #193, #PR
+- Date: 2026-12-23
+- Implemented in: #193, #194
 
 ## Context
 

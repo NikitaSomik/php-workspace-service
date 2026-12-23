@@ -1,8 +1,8 @@
 # 0041. Transcripts of meetings run in a separate Python service, Transcript, behind the same origin
 
 - Status: accepted
-- Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
-- Implemented in: #PR
+- Date: 2026-12-23
+- Implemented in: #194
 
 ## Context
 

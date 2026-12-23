@@ -74,7 +74,7 @@ Statuses:
 | [0038](0038-a-payer-keeps-its-subscriptions-and-the-rule-of-one.md) | A payer is the aggregate of its subscriptions: it syncs them from Stripe and keeps the rule of one | accepted | 2026-11-18 |
 | [0039](0039-a-review-bot-reviews-against-the-rules-and-claude-triages-its-findings.md) | A review bot reviews against the project's rules, without the session, and Claude triages its findings | accepted | 2026-11-26 |
 | [0040](0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md) | A fact is written to the outbox in the transaction of its change, and a relay takes it to the queue | accepted | 2026-11-29 |
-| [0041](0041-transcripts-run-in-a-separate-python-service.md) | Transcripts of meetings run in a separate Python service, Transcript, behind the same origin | accepted | YYYY-MM-DD |
+| [0041](0041-transcripts-run-in-a-separate-python-service.md) | Transcripts of meetings run in a separate Python service, Transcript, behind the same origin | accepted | 2026-12-23 |
 | [0042](0042-transcript-asks-the-meeting-access-endpoint-with-its-own-token.md) | Transcript asks the internal meeting-access endpoint, with a service token of its own | accepted | 2026-12-01 |
 | [0043](0043-the-services-keep-a-members-access-for-minutes-instead-of-asking-on-every-request.md) | Meet and Transcript keep a member's access for minutes, instead of asking the monolith on every request | proposed | |
 | [0044](0044-a-change-of-access-is-announced-to-the-services-as-a-signal-to-forget.md) | A change of a member's access is announced to the services as a signal to forget what they keep | proposed | |
@@ -87,4 +87,4 @@ Statuses:
 | [0051](0051-a-mutant-that-survives-on-a-changed-line-is-killed-by-a-test-or-answered.md) | A mutant that survives on a changed line is killed by a test or answered, as a finding of the review | accepted | 2026-12-13 |
 | [0052](0052-the-mutation-score-of-main-is-published-from-a-full-run-after-each-merge.md) | The mutation score of `main` is published as a badge, from a run over the whole code after each merge | accepted | 2026-12-13 |
 | [0053](0053-a-pull-request-is-audited-only-when-it-changes-the-dependencies.md) | A pull request is audited only when it changes the dependencies, and Dependabot brings the fix every day | accepted | 2026-12-21 |
-| [0054](0054-one-s3-storage-serves-the-platform-from-the-monoliths-compose.md) | One S3 storage serves the whole platform, run by the monolith's compose, with a bucket for each kind of file | accepted | YYYY-MM-DD |
+| [0054](0054-one-s3-storage-serves-the-platform-from-the-monoliths-compose.md) | One S3 storage serves the whole platform, run by the monolith's compose, with a bucket for each kind of file | accepted | 2026-12-23 |
