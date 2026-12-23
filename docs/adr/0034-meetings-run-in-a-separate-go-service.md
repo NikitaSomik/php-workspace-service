@@ -26,6 +26,9 @@ how many and for how long, and keeps track of the meetings that ran.
   decided in Meet's own records.
 - **The first version is a call inside a workspace.** Only members of the workspace join;
   there are no guests, no schedule, no recording, and a meeting is not linked to a task.
+  *Extended on YYYY-MM-DD, in #PR: a meeting may be recorded and transcribed when its creator
+  chooses so ([go-meet-service 0005](https://github.com/NikitaSomik/go-meet-service/blob/main/docs/adr/0005-the-creator-may-record-a-meeting-and-meet-hands-the-recording-to-transcript.md),
+  [0041](0041-transcripts-run-in-a-separate-python-service.md)).*
 - **Meet is public, behind the same nginx and origin**, under `/api/v1/meetings`. The
   `access_token` cookie (`SameSite=Strict`, path `/`) reaches it as it reaches the
   monolith, so the browser needs no second login and no CORS.
@@ -71,7 +74,9 @@ how many and for how long, and keeps track of the meetings that ran.
   internal API — is two pull requests, released monolith first.
 - Meet depends on the monolith at runtime: without it nobody signs in, and Meet cannot ask
   for permissions, so it refuses to start, read or join a meeting rather than guess.
-- nginx routes by prefix; a path under `/api/v1/meetings` never reaches PHP.
+- nginx routes by prefix; a path under `/api/v1/meetings` never reaches PHP. *Extended on
+  YYYY-MM-DD, in #PR: a meeting's transcript goes to Transcript, not to Meet
+  ([0041](0041-transcripts-run-in-a-separate-python-service.md)).*
 - LiveKit is a new container, with ports for media and, outside a local network, a TURN
   server.
 - Revisit when Meet needs guests, a separate domain or its own deploy cadence.

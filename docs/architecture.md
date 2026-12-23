@@ -48,12 +48,20 @@ flowchart LR
         db[(PostgreSQL 18)]
         redis[(Redis 7)]
         mq[[RabbitMQ 4]]
+        s3[(S3 storage<br/>RustFS)]
     end
 
     subgraph meetsystem [Meet, go-meet-service]
         meet[Meet<br/>Go]
         meetdb[(PostgreSQL 18<br/>database meet)]
         livekit[LiveKit<br/>media server]
+        egress[Egress<br/>records tracks]
+    end
+
+    subgraph transcriptsystem [Transcript, py-transcript-service]
+        transcript[Transcript<br/>Python]
+        transcriptworker[worker<br/>speech to text]
+        transcriptdb[(PostgreSQL 18<br/>database transcript)]
     end
 
     mail[Mail server]
@@ -62,10 +70,18 @@ flowchart LR
     client -->|HTTP, cookies| nginx
     nginx -->|FastCGI| app
     nginx -->|/api/v1/meetings| meet
+    nginx -->|/api/v1/meetings/id/transcript| transcript
     meet -->|/internal, port 8080 of nginx,<br/>with its service token: what a member<br/>may do, what the plan allows| nginx
     meet -->|meetings| meetdb
     meet -->|opens and closes rooms| livekit
     livekit -->|signed webhook:<br/>a room has finished| meet
+    livekit -->|audio of a recorded meeting| egress
+    egress -->|a file of each audio track| s3
+    meet -->|hands over a recording| transcript
+    transcript -->|/internal, port 8080 of nginx,<br/>with its own service token| nginx
+    transcript -->|recordings to transcribe,<br/>transcripts| transcriptdb
+    transcriptworker -->|claims a recording,<br/>writes its phrases| transcriptdb
+    transcriptworker -->|reads the audio,<br/>then deletes it| s3
     client -->|WebRTC, with the LiveKit<br/>token Meet issued| livekit
     app -->|tasks, users, refresh tokens,<br/>audit log, full-text search,<br/>workspaces' Stripe customers| db
     app -->|JWT blocklist, rate-limit counters,<br/>Stripe price ids, query results<br/>in production| redis
@@ -107,7 +123,8 @@ consumer (0037's alternatives).
 Video meetings run in a second service, Meet, behind the same nginx and origin, so the
 browser's `access_token` cookie reaches it without a second login
 ([0034](adr/0034-meetings-run-in-a-separate-go-service.md)). nginx sends every path under
-`/api/v1/meetings` to Meet and never to PHP. Meet verifies the token with the public key
+`/api/v1/meetings` to Meet, except a meeting's transcript, and never to PHP. Meet verifies
+the token with the public key
 ([0035](adr/0035-access-tokens-signed-with-rs256.md)) and asks the monolith what the member
 may do and what the plan allows, on `/internal`
 ([0036](adr/0036-meet-asks-the-monolith-for-permissions-and-limits.md)). It keeps the answer for
@@ -118,7 +135,18 @@ a logout, through the outbox, which the monolith already does ([0043](adr/0043-t
 `/internal` only on port 8080, which docker compose does not publish; on the public port it
 is a `404`. Audio and video go between the browsers and LiveKit and never pass through
 nginx, Meet or PHP. Meet, its PostgreSQL and LiveKit are started from Meet's repository;
-only `meet` joins this stack's network, so that nginx finds it.
+`meet` joins this stack's network, so that nginx finds it, and Egress, which writes to the
+S3 storage.
+
+A meeting whose creator chose so is recorded and transcribed by a third service, Transcript
+([0041](adr/0041-transcripts-run-in-a-separate-python-service.md)). Egress writes each
+participant's audio to the platform's S3 storage, which runs in this stack
+([0054](adr/0054-one-s3-storage-serves-the-platform-from-the-monoliths-compose.md)); once the
+meeting has ended, Meet hands the recording to Transcript, whose worker turns it into text
+and deletes the audio once the transcription is done or has failed. nginx sends
+`/api/v1/meetings/{id}/transcript` to Transcript, which verifies the token and asks
+`/internal` as Meet does, with a service token of its own
+([0042](adr/0042-transcript-asks-the-meeting-access-endpoint-with-its-own-token.md)).
 
 One database. PostgreSQL also serves the search
 ([0013](adr/0013-task-search-postgresql-full-text.md)). Redis holds short-lived data: the

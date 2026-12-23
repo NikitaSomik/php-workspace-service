@@ -1,6 +1,6 @@
 # 0041. Transcripts of meetings run in a separate Python service, Transcript, behind the same origin
 
-- Status: proposed
+- Status: accepted
 - Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
 - Implemented in: #PR
 
@@ -40,5 +40,5 @@ monolith and the Go service.
 ## Consequences
 
 - A third service to build, deploy and watch, with its own database and worker.
-- nginx's order of locations now matters for `/api/v1/meetings`; a test of the routing
-  checks both paths.
+- nginx's order of locations now matters for `/api/v1/meetings`. No automated test covers the
+  three services together, so a change of it is checked by hand on both paths.
