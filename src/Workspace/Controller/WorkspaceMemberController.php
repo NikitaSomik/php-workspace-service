@@ -47,12 +47,12 @@ final class WorkspaceMemberController extends AbstractController
     }
 
     #[Route('', name: 'get_all', methods: ['GET'])]
-    #[OA\Get(summary: 'Get the members of a workspace')]
+    #[OA\Get(summary: 'Get the members of a workspace', description: 'Every member sees the names. The emails are shown to owners; everyone sees their own.')]
     #[OA\Response(response: 200, description: 'Members, in the order they joined', content: new JsonApiContent(ref: new Model(type: MemberCollectionResponseSchema::class)))]
-    public function getAll(#[ValueResolver(MemberWorkspaceValueResolver::class)] Workspace $workspace): JsonResponse
+    public function getAll(#[ValueResolver(MemberWorkspaceValueResolver::class)] Workspace $workspace, #[CurrentUser] AuthenticatedUser $user): JsonResponse
     {
         return JsonApiResponse::collection(new ResourceCollection(
-            items: $this->memberResource->toItems($workspace->getMembers()),
+            items: $this->memberResource->toItems($workspace->getMembers(), $user->id()),
             links: ['self' => $this->generateUrl('api_workspace_member_get_all', ['id' => $workspace->getId()->toRfc4122()])],
         ));
     }
@@ -70,16 +70,16 @@ final class WorkspaceMemberController extends AbstractController
     {
         $membership = $this->addMember->handle($workspace, $dto->email, $dto->role(), $user->id());
 
-        return JsonApiResponse::created($this->memberResource->toItem($membership), $this->memberResource->selfUrl($membership));
+        return JsonApiResponse::created($this->memberResource->toItem($membership, $user->id()), $this->memberResource->selfUrl($membership));
     }
 
     #[Route('/{userId}', name: 'get', methods: ['GET'])]
-    #[OA\Get(summary: 'Get a member of a workspace')]
+    #[OA\Get(summary: 'Get a member of a workspace', description: 'Every member sees the name. The email is shown to owners and to the member themselves.')]
     #[OA\Parameter(name: 'userId', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: 200, description: 'The member', content: new JsonApiContent(ref: new Model(type: MemberResponseSchema::class)))]
-    public function get(int $userId, #[ValueResolver(MemberWorkspaceValueResolver::class)] Workspace $workspace): JsonResponse
+    public function get(int $userId, #[ValueResolver(MemberWorkspaceValueResolver::class)] Workspace $workspace, #[CurrentUser] AuthenticatedUser $user): JsonResponse
     {
-        return JsonApiResponse::one($this->memberResource->toItem($workspace->getMember($userId)));
+        return JsonApiResponse::one($this->memberResource->toItem($workspace->getMember($userId), $user->id()));
     }
 
     #[Route('/{userId}', name: 'change_role', methods: ['PUT'])]
@@ -96,7 +96,7 @@ final class WorkspaceMemberController extends AbstractController
     {
         $membership = $this->changeMemberRole->handle($workspace, userId: $userId, role: $dto->role(), actorId: $user->id());
 
-        return JsonApiResponse::one($this->memberResource->toItem($membership));
+        return JsonApiResponse::one($this->memberResource->toItem($membership, $user->id()));
     }
 
     #[Route('/{userId}', name: 'remove', methods: ['DELETE'])]
