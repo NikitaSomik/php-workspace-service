@@ -15,6 +15,7 @@ use App\Tests\Support\MailFailureToggle;
 use App\Tests\Support\OutboxRelay;
 use App\Tests\Support\PaymentProviderStub;
 use App\Tests\Support\PwnedPasswordsStub;
+use App\Tests\Support\RivalRequest;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\Mailer\Event\MessageEvent;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
@@ -40,6 +41,10 @@ return static function (ContainerConfigurator $di): void {
         ->set(ConcurrentTokenExchange::class)
         ->args([service('doctrine.dbal.default_connection')])
         ->tag('doctrine.event_listener', ['event' => 'postLoad'])
+        ->set(RivalRequest::class)
+        ->args([service('doctrine.dbal.default_connection')])
+        ->tag('doctrine.event_listener', ['event' => 'postLoad'])
+        ->tag('doctrine.event_listener', ['event' => 'prePersist'])
         ->set(FailOnUserRegistered::class)
         ->tag('kernel.event_listener', ['event' => UserRegistered::class])
         ->set(PwnedPasswordsStub::class)

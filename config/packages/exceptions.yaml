@@ -29,6 +29,12 @@ framework:
         App\Workspace\Exception\CannotRemoveYourselfException:
             status_code: 409
             log_level: info
+        App\Workspace\Exception\InvitationAlreadyWaitingException:
+            status_code: 409
+            log_level: info
+        App\Workspace\Exception\InvitationNotFoundException:
+            status_code: 404
+            log_level: info
         App\Workspace\Exception\LastOwnerException:
             status_code: 409
             log_level: info

@@ -30,6 +30,11 @@ final class WorkspaceRepository extends ServiceEntityRepository implements Works
         return $this->getEntityManager()->getRepository(Membership::class)->count(['workspace' => $workspaceId]);
     }
 
+    public function hasMember(Uuid $workspaceId, int $userId): bool
+    {
+        return 0 < $this->getEntityManager()->getRepository(Membership::class)->count(['workspace' => $workspaceId, 'userId' => $userId]);
+    }
+
     /**
      * @return list<Uuid>
      */

@@ -23,6 +23,10 @@ entry, or an entry for a change that was rolled back, makes the history untrustw
   owns the transaction boundary; `wrapInTransaction()` flushes before it commits, so the
   service does not call `flush()` itself. A building block used inside another operation
   (`IssueRefreshToken`, `AuditLogLogger`) never flushes.
+  *Extended on 2026-12-26, in #199: a service may flush early when a later statement depends on
+  the order of the writes, with the reason in a comment. Doctrine inserts before it updates, so
+  `InviteToWorkspace` ends an expired invitation before it adds the new one, or the unique index
+  would refuse it.*
 - Audit entries live in one shared `audit_logs` table, addressed by `entity_type` and
   `entity_id` without a foreign key, so the entry of a deleted task outlives the task.
 
