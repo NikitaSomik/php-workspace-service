@@ -24,5 +24,8 @@ final class RefusedUserNames
         yield 'no letter or digit' => ['...'];
         yield 'an override of the text direction' => ["Anna\u{202E}Müller"];
         yield 'an isolate of the text direction' => ["Anna\u{2066}Müller"];
+        yield 'a left-to-right mark' => ["Anna\u{200E}Müller"];
+        yield 'a right-to-left mark' => ["Anna\u{200F}Müller"];
+        yield 'an Arabic letter mark' => ["Anna\u{061C}Müller"];
     }
 }
