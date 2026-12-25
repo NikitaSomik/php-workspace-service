@@ -74,6 +74,18 @@ final class WorkspaceMemberControllerTest extends ApiTestCase
         return $roles;
     }
 
+    /** @return array<int, array{name?: string, email?: string}> what the response tells of each user, by user id */
+    private function people(Response $response): array
+    {
+        $people = [];
+
+        foreach ($this->jsonData($response) as $member) {
+            $people[(int) $member['relationships']['user']['data']['id']] = array_intersect_key($member['attributes'], ['name' => true, 'email' => true]);
+        }
+
+        return $people;
+    }
+
     /** @return list<string> */
     private function auditMessages(Workspace $workspace): array
     {
@@ -97,6 +109,70 @@ final class WorkspaceMemberControllerTest extends ApiTestCase
     }
 
     #[Test]
+    public function getAllShouldShowAnOwnerTheNamesAndEmailsOfTheMembers(): void
+    {
+        $workspace = $this->ownedWorkspace(WorkspaceRole::VIEWER);
+
+        $response = $this->get($this->members($workspace));
+
+        self::assertResponseIsSuccessful();
+        self::assertSame(
+            [
+                $this->user->id() => ['name' => $this->user->getName(), 'email' => $this->user->getEmail()],
+                $this->colleague->id() => ['name' => $this->colleague->getName(), 'email' => 'colleague@example.com'],
+            ],
+            $this->people($response),
+        );
+    }
+
+    #[Test]
+    #[TestWith([WorkspaceRole::MEMBER])]
+    #[TestWith([WorkspaceRole::VIEWER])]
+    public function getAllShouldShowOthersTheNamesAndOnlyTheirOwnEmail(WorkspaceRole $role): void
+    {
+        $workspace = $this->workspaceOfTheColleague($role);
+
+        $response = $this->get($this->members($workspace));
+
+        self::assertResponseIsSuccessful();
+        self::assertSame(
+            [
+                $this->colleague->id() => ['name' => $this->colleague->getName()],
+                $this->user->id() => ['name' => $this->user->getName(), 'email' => $this->user->getEmail()],
+            ],
+            $this->people($response),
+        );
+    }
+
+    #[Test]
+    public function getAllShouldListAMemberWhoseAccountIsGoneWithoutAName(): void
+    {
+        $workspace = $this->ownedWorkspace(WorkspaceRole::MEMBER);
+        $colleagueId = $this->colleague->id();
+        static::getContainer()->get(EntityManagerInterface::class)->getConnection()->delete('users', ['id' => $colleagueId]);
+
+        $response = $this->get($this->members($workspace));
+
+        self::assertResponseIsSuccessful();
+        self::assertSame([], $this->people($response)[$colleagueId]);
+        self::assertSame('member', $this->roles($response)[$colleagueId]);
+    }
+
+    #[Test]
+    public function getAllShouldReadThePeopleInOneQueryWhateverTheirNumber(): void
+    {
+        $workspace = WorkspaceFactory::new()
+            ->withMembers(array_map(static fn (User $user): array => [$user, WorkspaceRole::MEMBER], UserFactory::createMany(5)))
+            ->create(['owner' => $this->user]);
+
+        $response = $this->withProfiler()->get($this->members($workspace));
+
+        self::assertCount(6, $this->people($response));
+        $queriesOnUsers = array_filter($this->executedSql(), static fn (string $sql): bool => str_contains($sql, 'FROM users '));
+        self::assertCount(2, $queriesOnUsers, 'One reads the signed-in user, one reads all the members.');
+    }
+
+    #[Test]
     public function getAllOfAWorkspaceOfStrangersShouldReturn404(): void
     {
         $this->get($this->members(WorkspaceFactory::createOne()));
@@ -117,6 +193,8 @@ final class WorkspaceMemberControllerTest extends ApiTestCase
         self::assertSame($this->member($workspace, $this->colleague), $data['links']['self']);
         self::assertSame('workspace_members', $data['type']);
         self::assertSame('member', $data['attributes']['role']);
+        self::assertSame($this->colleague->getName(), $data['attributes']['name']);
+        self::assertSame('colleague@example.com', $data['attributes']['email']);
         self::assertSame(['type' => 'users', 'id' => (string) $this->colleague->id()], $data['relationships']['user']['data']);
         self::assertSame(
             [sprintf('Added user %d to workspace "Mobile team" as member', $this->colleague->id())],
@@ -173,6 +251,8 @@ final class WorkspaceMemberControllerTest extends ApiTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame('owner', $this->jsonAttributes($response)['role']);
+        self::assertSame($this->colleague->getName(), $this->jsonAttributes($response)['name']);
+        self::assertSame('colleague@example.com', $this->jsonAttributes($response)['email']);
         self::assertSame(
             [sprintf('Changed the role of user %d in workspace "Mobile team" from member to owner', $this->colleague->id())],
             $this->auditMessages($workspace),
@@ -232,7 +312,29 @@ final class WorkspaceMemberControllerTest extends ApiTestCase
 
         self::assertResponseStatusCodeSame(200);
         self::assertSame('viewer', $data['attributes']['role']);
+        self::assertSame($workspace->getMember($this->colleague->id())->getJoinedAt()->format(\DATE_ATOM), $data['attributes']['joined_at']);
         self::assertSame(['type' => 'users', 'id' => (string) $this->colleague->id()], $data['relationships']['user']['data']);
+        self::assertSame(['type' => 'workspaces', 'id' => $workspace->getId()->toRfc4122()], $data['relationships']['workspace']['data']);
+    }
+
+    #[Test]
+    public function getShouldShowAnOwnerTheNameAndEmailOfTheMember(): void
+    {
+        $attributes = $this->jsonAttributes($this->get($this->member($this->ownedWorkspace(WorkspaceRole::VIEWER), $this->colleague)));
+
+        self::assertSame($this->colleague->getName(), $attributes['name']);
+        self::assertSame('colleague@example.com', $attributes['email']);
+    }
+
+    #[Test]
+    #[TestWith([WorkspaceRole::MEMBER])]
+    #[TestWith([WorkspaceRole::VIEWER])]
+    public function getShouldShowOthersTheNameWithoutTheEmail(WorkspaceRole $role): void
+    {
+        $attributes = $this->jsonAttributes($this->get($this->member($this->workspaceOfTheColleague($role), $this->colleague)));
+
+        self::assertSame($this->colleague->getName(), $attributes['name']);
+        self::assertArrayNotHasKey('email', $attributes);
     }
 
     #[Test]

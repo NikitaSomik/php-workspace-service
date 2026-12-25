@@ -33,6 +33,9 @@ longer be allowed to read it ([0011](0011-foreign-task-answers-404.md)).
 - **The email does not say who assigned the task.** The API never shows one user
   another's email address, and a user has no other name yet; an email must not reveal more
   than the API does.
+  *The reason no longer holds since 2026-12-25, in #198: a user has a name that teammates see
+  — [0058](0058-a-user-has-a-name-teammates-see-it-and-only-owners-see-the-email.md). The email
+  may now say who assigned the task; it does not yet.*
 - **Plain text, built in code**, with the sender set once for all mail (`MAILER_FROM`).
 - **The worker pings the database before each message** (`doctrine_ping_connection` on
   `event.bus`): it holds its connection for hours, and a database, a pooler or a load

@@ -1442,6 +1442,7 @@
                     "Workspace members"
                 ],
                 "summary": "Get the members of a workspace",
+                "description": "Every member sees the names. The emails are shown to owners; everyone sees their own.",
                 "operationId": "get_api_workspace_member_get_all",
                 "parameters": [
                     {
@@ -1549,6 +1550,7 @@
                     "Workspace members"
                 ],
                 "summary": "Get a member of a workspace",
+                "description": "Every member sees the name. The email is shown to owners and to the member themselves.",
                 "operationId": "get_api_workspace_member_get",
                 "parameters": [
                     {
@@ -2708,7 +2710,21 @@
                         "example": "12"
                     },
                     "attributes": {
+                        "required": [
+                            "role",
+                            "joined_at"
+                        ],
                         "properties": {
+                            "name": {
+                                "description": "Absent when the account is gone",
+                                "type": "string",
+                                "example": "Anna M\u00fcller"
+                            },
+                            "email": {
+                                "description": "Present for owners, and for everyone in their own row",
+                                "type": "string",
+                                "example": "user@example.com"
+                            },
                             "role": {
                                 "$ref": "#/components/schemas/WorkspaceRole"
                             },

@@ -239,8 +239,8 @@ An arrow reads "depends on". A module owns its slice end to end and registers it
 module, and the audit log on none of the modules that write to it: a record names its
 actor by id ([0017](adr/0017-audit-log-as-its-own-module.md)). The allowed
 dependencies are declared in `deptrac.php` and checked in CI. `Task` and `Workspace` use
-only `Auth`'s contract — an interface for the current user, a lookup by email and the
-registration event — and `Task` only `Workspace`'s: a member's role and a reference to
+only `Auth`'s contract — an interface for the current user, a lookup by email, the names and
+emails of users by id and the registration event — and `Task` only `Workspace`'s: a member's role and a reference to
 the workspace ([0018](adr/0018-modules-meet-through-contracts.md)). `Notification` reads tasks
 and email addresses through contracts and reacts to `Task`'s events in the worker
 ([0024](adr/0024-the-assignee-is-told-by-email-from-the-worker.md)). `Workspace` asks what a

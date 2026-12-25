@@ -91,6 +91,6 @@ Statuses:
 | [0055](0055-a-person-joins-a-workspace-by-accepting-an-invitation-sent-to-their-email.md) | A person joins a workspace by accepting an invitation sent to their email | proposed | |
 | [0056](0056-an-invitation-holds-a-place-in-the-plan-until-it-ends.md) | An invitation holds a place in the plan until it ends | proposed | |
 | [0057](0057-the-worker-creates-an-invitations-link-as-it-sends-the-email.md) | The worker creates an invitation's link as it sends the email, and only its hash is kept | proposed | |
-| [0058](0058-a-user-has-a-name-teammates-see-it-and-only-owners-see-the-email.md) | A user has a name: teammates see it, and only owners see the email | proposed | |
+| [0058](0058-a-user-has-a-name-teammates-see-it-and-only-owners-see-the-email.md) | A user has a name: teammates see it, and only owners see the email | accepted | 2026-12-25 |
 | [0059](0059-emails-are-limited-for-people-who-do-not-answer-not-invitations.md) | Emails are limited for people who do not answer, not invitations | proposed | |
 | [0060](0060-a-waiting-invitation-is-reminded-of-once-and-its-sender-hears-once-a-day.md) | A waiting invitation is reminded of once, and its sender hears once a day of those that failed | proposed | |

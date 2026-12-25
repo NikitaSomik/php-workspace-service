@@ -77,7 +77,8 @@ The rules it enforces now:
   [0046](docs/adr/0046-a-signal-for-the-services-leaves-as-json-under-a-type-name-of-ours.md)).
 - **People work together in workspaces.** A workspace has owners, members and viewers,
   always at least one owner, and every user starts with a personal one
-  ([0019](docs/adr/0019-workspaces-members-and-roles.md)).
+  ([0019](docs/adr/0019-workspaces-members-and-roles.md)). Members see each other's names,
+  and only owners see the others' emails ([0058](docs/adr/0058-a-user-has-a-name-teammates-see-it-and-only-owners-see-the-email.md)).
 - **An owner buys a plan on Stripe's page.** The API answers `201` with the address of a
   Stripe Checkout page; a workspace that already has a subscription gets `409`
   `already_subscribed`, and when Stripe does not answer the client gets `503`
