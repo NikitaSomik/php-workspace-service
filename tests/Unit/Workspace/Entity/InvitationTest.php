@@ -80,6 +80,24 @@ final class InvitationTest extends TestCase
     }
 
     #[Test]
+    public function acceptedInvitationShouldStayAcceptedAfterItsExpiry(): void
+    {
+        $invitation = $this->invitation();
+
+        $invitation->accept(new \DateTimeImmutable(self::LAST_SECOND));
+
+        self::assertSame(InvitationStatus::ACCEPTED, $invitation->statusAt(new \DateTimeImmutable(self::EXPIRY)));
+    }
+
+    #[Test]
+    public function expiredInvitationShouldNotBeAccepted(): void
+    {
+        $this->expectException(InvitationNotFoundException::class);
+
+        $this->invitation()->accept(new \DateTimeImmutable(self::EXPIRY));
+    }
+
+    #[Test]
     public function invitationShouldNotBeEndedAsExpiredWhileItWaits(): void
     {
         $this->expectException(\LogicException::class);

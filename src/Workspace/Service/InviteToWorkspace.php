@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Workspace\Service;
 
 use App\Auth\Contract\UserDirectory;
+use App\Workspace\Contract\PlanLimits;
 use App\Workspace\Entity\Invitation;
 use App\Workspace\Entity\Workspace;
 use App\Workspace\Enum\InvitationStatus;
@@ -29,18 +30,24 @@ final readonly class InviteToWorkspace
         private UserDirectory $users,
         private WorkspaceRepository $workspaces,
         private InvitationRepository $invitations,
+        private PlanLimits $planLimits,
     ) {
     }
 
     public function handle(Workspace $workspace, string $email, WorkspaceRole $role, int $inviterId): Invitation
     {
         return $this->em->wrapInTransaction(function () use ($workspace, $email, $role, $inviterId): Invitation {
-            // Two invitations of one email take turns here, and the second sees the first.
+            // Two invitations take turns here: the second sees the first, for its email and for the last place.
             $this->em->lock($workspace, LockMode::PESSIMISTIC_WRITE);
             $now = $this->clock->now();
 
             $this->ensureNotAMember($workspace, $email);
             $this->endExpiredOrRefuseWaiting($workspace, $email, $now);
+            $this->planLimits->ensureHasFreePlace(
+                $workspace->getId(),
+                members: $this->workspaces->countMembers($workspace->getId()),
+                invitations: $this->invitations->countWaiting($workspace->getId(), $now),
+            );
 
             $invitation = new Invitation(
                 id: Uuid::v7(),

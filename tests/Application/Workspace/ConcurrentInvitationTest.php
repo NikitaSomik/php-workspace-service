@@ -76,6 +76,22 @@ final class ConcurrentInvitationTest extends ApiTestCase
     }
 
     #[Test]
+    public function lastPlaceTakenByAnotherRequestMeanwhileShouldReturn403(): void
+    {
+        $this->insertInvitation($this->committed(), 'waiting@example.com');
+        $rival = static::getContainer()->get(RivalRequest::class);
+        $rival->runAfterLoading(Workspace::class, function (Connection $rival): void {
+            $this->lockWorkspace($rival);
+            $this->insertInvitation($rival, 'rival@example.com');
+        });
+
+        $this->invite();
+
+        self::assertTrue($rival->succeeded());
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    #[Test]
     public function anotherRequestShouldWaitForTheInvitationBeingCreated(): void
     {
         $rival = static::getContainer()->get(RivalRequest::class);
@@ -140,13 +156,13 @@ final class ConcurrentInvitationTest extends ApiTestCase
         $rival->executeQuery('SELECT id FROM workspaces WHERE id = ? FOR UPDATE', [$this->workspaceId]);
     }
 
-    private function insertInvitation(Connection $connection): string
+    private function insertInvitation(Connection $connection, string $email = 'new@example.com'): string
     {
         $id = Uuid::v7()->toRfc4122();
         $connection->insert('workspace_invitations', [
             'id' => $id,
             'workspace_id' => $this->workspaceId,
-            'email' => 'new@example.com',
+            'email' => $email,
             'role' => 'member',
             'inviter_id' => $this->ownerId,
             'status' => 'waiting',

@@ -26,19 +26,24 @@ final class WorkspacePlanLimitsTest extends TestCase
     }
 
     #[Test]
-    public function aMemberBelowTheLimitShouldPass(): void
+    #[TestWith([2, 0])]
+    #[TestWith([1, 1])]
+    public function aFreePlaceShouldPass(int $members, int $invitations): void
     {
         $this->expectNotToPerformAssertions();
 
-        $this->limits()->ensureCanAddMember(Uuid::v7(), 2);
+        $this->limits()->ensureHasFreePlace(Uuid::v7(), members: $members, invitations: $invitations);
     }
 
     #[Test]
-    public function aMemberOverTheLimitShouldBeRefused(): void
+    #[TestWith([3, 0])]
+    #[TestWith([2, 1])]
+    #[TestWith([1, 4])]
+    public function placesAllTakenByMembersAndInvitationsShouldBeRefused(int $members, int $invitations): void
     {
         $this->expectException(PlanLimitExceededException::class);
 
-        $this->limits()->ensureCanAddMember(Uuid::v7(), 3);
+        $this->limits()->ensureHasFreePlace(Uuid::v7(), members: $members, invitations: $invitations);
     }
 
     #[Test]

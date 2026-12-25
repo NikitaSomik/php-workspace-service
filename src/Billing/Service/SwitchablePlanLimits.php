@@ -32,9 +32,9 @@ final readonly class SwitchablePlanLimits implements PlanLimits
     ) {
     }
 
-    public function ensureCanAddMember(Uuid $workspaceId, int $currentMembers): void
+    public function ensureHasFreePlace(Uuid $workspaceId, int $members, int $invitations): void
     {
-        $this->apply(fn () => $this->limits->ensureCanAddMember($workspaceId, $currentMembers), ['workspace_id' => $workspaceId->toRfc4122()]);
+        $this->apply(fn () => $this->limits->ensureHasFreePlace($workspaceId, members: $members, invitations: $invitations), ['workspace_id' => $workspaceId->toRfc4122()]);
     }
 
     public function ensureCanCreateTeamWorkspace(array $ownedTeamWorkspaceIds): void

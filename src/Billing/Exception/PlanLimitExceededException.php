@@ -18,24 +18,30 @@ final class PlanLimitExceededException extends \DomainException implements Actio
         parent::__construct($message);
     }
 
-    public static function forMembers(Plan $plan, int $used): self
+    public static function forPlaces(Plan $plan, int $members, int $invitations): self
     {
-        $meta = ['plan' => $plan->value, 'limit' => $plan->memberLimit(), 'used' => $used];
+        $meta = [
+            'plan' => $plan->value,
+            'limit' => $plan->memberLimit(),
+            'used' => $members + $invitations,
+            'members' => $members,
+            'invitations' => $invitations,
+        ];
         $next = $plan->next();
 
-        if (null === $next) {
-            return new self(
-                sprintf('The %s plan includes %d members. Contact us to add more.', $plan->label(), $plan->memberLimit()),
-                'Member limit reached',
-                $meta,
-            );
+        if (null !== $next) {
+            $meta['next_plan'] = $next->value;
         }
 
-        return new self(
-            sprintf('The %s plan includes %d members. Move to %s to add up to %d.', $plan->label(), $plan->memberLimit(), $next->label(), $next->memberLimit()),
-            'Member limit reached',
-            $meta + ['next_plan' => $next->value],
-        );
+        // Cancelling invitations helps only while members alone leave a place.
+        $message = match (true) {
+            $members < $plan->memberLimit() && null !== $next => sprintf('The %s plan includes %d members, and waiting invitations count toward them. Cancel invitations, or move to %s to add up to %d.', $plan->label(), $plan->memberLimit(), $next->label(), $next->memberLimit()),
+            $members < $plan->memberLimit() => sprintf('The %s plan includes %d members, and waiting invitations count toward them. Cancel invitations, or contact us to add more.', $plan->label(), $plan->memberLimit()),
+            null !== $next => sprintf('The %s plan includes %d members. Move to %s to add up to %d.', $plan->label(), $plan->memberLimit(), $next->label(), $next->memberLimit()),
+            default => sprintf('The %s plan includes %d members. Contact us to add more.', $plan->label(), $plan->memberLimit()),
+        };
+
+        return new self($message, 'Member limit reached', $meta);
     }
 
     public static function forTeamWorkspaces(int $used): self
