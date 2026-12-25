@@ -55,7 +55,7 @@ final class ErrorRequestIdTest extends ApiTestCase
     public function validationErrorShouldCarryTheRequestId(): void
     {
         $this->assertRequestIdHeader(
-            $this->post($this->route('api_auth_register'), ['email' => 'not-an-email', 'password' => '1']),
+            $this->post($this->route('api_auth_register'), ['name' => 'Anna Müller', 'email' => 'not-an-email', 'password' => '1']),
             422,
         );
     }

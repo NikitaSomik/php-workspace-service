@@ -15,6 +15,7 @@ use OpenApi\Attributes as OA;
         new OA\Property(
             property: 'attributes',
             properties: [
+                new OA\Property(property: 'name', type: 'string', example: 'Anna Müller'),
                 new OA\Property(property: 'email', type: 'string', example: 'user@example.com'),
                 new OA\Property(property: 'created_at', type: 'string', format: 'date-time'),
             ],
@@ -38,6 +39,7 @@ final class UserResource
             type: self::TYPE,
             id: $id,
             attributes: [
+                'name' => $user->getName(),
                 'email' => $user->getEmail(),
                 'created_at' => $user->getCreatedAt()->format(\DateTimeInterface::ATOM),
             ],

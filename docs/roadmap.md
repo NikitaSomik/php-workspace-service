@@ -177,6 +177,9 @@ Each decision, with the alternatives that lost and what it costs, is an
 - [x] Assign a task to an owner or a member; losing the role takes unfinished tasks off them ([ADR 0021](adr/0021-a-task-has-an-assignee-who-can-work.md))
 - [x] Permissions instead of role comparisons; only an owner deletes a task ([ADR 0022](adr/0022-code-asks-for-a-permission.md))
 - [x] Filter tasks by assignee — a user id, `me` or `none` ([ADR 0028](adr/0028-tasks-filtered-by-assignee-an-id-me-or-none.md))
+- [ ] A user's name, shown to teammates; emails only to owners ([ADR 0058](adr/0058-a-user-has-a-name-teammates-see-it-and-only-owners-see-the-email.md))
+- [ ] Invitations by email instead of adding a registered user ([ADR 0055](adr/0055-a-person-joins-a-workspace-by-accepting-an-invitation-sent-to-their-email.md), [0056](adr/0056-an-invitation-holds-a-place-in-the-plan-until-it-ends.md), [0057](adr/0057-the-worker-creates-an-invitations-link-as-it-sends-the-email.md))
+- [ ] A reminder two days before an invitation expires, and a daily summary to who invited, from Symfony Scheduler ([ADR 0060](adr/0060-a-waiting-invitation-is-reminded-of-once-and-its-sender-hears-once-a-day.md))
 - [ ] Projects inside a workspace
 
 ---

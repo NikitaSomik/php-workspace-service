@@ -150,6 +150,12 @@ abstract class ApiTestCase extends WebTestCase
         return $this->jsonData($response)['attributes'] ?? [];
     }
 
+    /** @return list<string> */
+    protected function errorPointers(Response $response): array
+    {
+        return array_column(array_column($this->json($response)['errors'] ?? [], 'source'), 'pointer');
+    }
+
     protected function assertJsonContains(array $expected, Response $response): void
     {
         $data = $this->json($response);

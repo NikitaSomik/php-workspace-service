@@ -7,6 +7,7 @@ namespace App\Auth\Entity;
 use App\Auth\Contract\AuthenticatedUser;
 use App\Auth\Repository\UserRepository;
 use App\Auth\ValueObject\Email;
+use App\Auth\ValueObject\UserName;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -22,6 +23,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Authent
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
+
+    #[ORM\Column(length: UserName::MAX_LENGTH)]
+    private string $name;
 
     #[ORM\Column(length: Email::MAX_LENGTH)]
     private string $email;
@@ -60,6 +64,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Authent
     public function email(): string
     {
         return $this->email;
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function setName(UserName $name): static
+    {
+        $this->name = $name->value;
+
+        return $this;
     }
 
     public function getEmail(): string

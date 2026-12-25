@@ -39,7 +39,7 @@ final class WorkspaceControllerTest extends ApiTestCase
     #[Test]
     public function registrationShouldGiveTheUserAPersonalWorkspace(): void
     {
-        $this->post($this->route('api_auth_register'), ['email' => 'new@example.com', 'password' => 'secret123']);
+        $this->post($this->route('api_auth_register'), ['name' => 'Anna Müller', 'email' => 'new@example.com', 'password' => 'secret123']);
         self::assertResponseStatusCodeSame(201);
 
         $registered = static::getContainer()->get(UserRepository::class)->findOneBy(['email' => 'new@example.com']);
@@ -72,7 +72,7 @@ final class WorkspaceControllerTest extends ApiTestCase
     {
         static::getContainer()->get(FailOnUserRegistered::class)->enable();
 
-        $this->post($this->route('api_auth_register'), ['email' => 'new@example.com', 'password' => 'secret123']);
+        $this->post($this->route('api_auth_register'), ['name' => 'Anna Müller', 'email' => 'new@example.com', 'password' => 'secret123']);
 
         self::assertResponseStatusCodeSame(500);
         self::assertNull(static::getContainer()->get(UserRepository::class)->findOneBy(['email' => 'new@example.com']));

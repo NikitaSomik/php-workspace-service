@@ -22,6 +22,18 @@ _Avoid_: private workspace, default workspace
 A user in a workspace, with one role there.
 _Avoid_: participant, collaborator
 
+**Invitation**:
+An owner's offer to join a workspace with a given role, sent to an email; it waits until it is accepted, declined, cancelled or expires.
+_Avoid_: invite (as a noun), pending member
+
+**Place**:
+One of the members a plan allows, taken by a member or held by an invitation.
+_Avoid_: seat, slot
+
+**Name (of a user)**:
+What a person is called on the screen; not unique, and not a way to sign in.
+_Avoid_: username, login, display name
+
 **Role**:
 Owner, member or viewer: a named set of permissions in one workspace.
 _Avoid_: access level, group

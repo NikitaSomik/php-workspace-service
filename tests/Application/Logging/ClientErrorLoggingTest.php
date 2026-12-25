@@ -24,7 +24,7 @@ final class ClientErrorLoggingTest extends ApiTestCase
      */
     public static function clientErrors(): iterable
     {
-        yield 'invalid body (422)' => [422, static fn (self $test) => $test->post($test->route('api_auth_register'), ['email' => 'not-an-email', 'password' => 'secret123'])];
+        yield 'invalid body (422)' => [422, static fn (self $test) => $test->post($test->route('api_auth_register'), ['name' => 'Anna Müller', 'email' => 'not-an-email', 'password' => 'secret123'])];
         yield 'malformed json (400)' => [400, static fn (self $test) => $test->sendRaw('POST', $test->route('api_auth_register'), 'application/json', '{"email":')];
         yield 'no content type (415)' => [415, static fn (self $test) => $test->sendRaw('POST', $test->route('api_auth_register'), null, 'email=a')];
         yield 'unknown route (404)' => [404, static fn (self $test) => $test->get('/api/v1/does-not-exist')];
@@ -48,10 +48,10 @@ final class ClientErrorLoggingTest extends ApiTestCase
     public function tooManyRequestsShouldBeLoggedAtInfo(): void
     {
         for ($i = 1; $i <= 10; ++$i) {
-            $this->post($this->route('api_auth_register'), ['email' => sprintf('user%d@example.com', $i), 'password' => 'secret123']);
+            $this->post($this->route('api_auth_register'), ['name' => 'Anna Müller', 'email' => sprintf('user%d@example.com', $i), 'password' => 'secret123']);
         }
 
-        $this->post($this->route('api_auth_register'), ['email' => 'one-too-many@example.com', 'password' => 'secret123']);
+        $this->post($this->route('api_auth_register'), ['name' => 'Anna Müller', 'email' => 'one-too-many@example.com', 'password' => 'secret123']);
 
         self::assertResponseStatusCodeSame(429);
         $this->assertLoggedAtInfo();
