@@ -12,10 +12,12 @@ use App\Fixtures\Auth\RefreshTokenFactory;
 use App\Fixtures\Auth\UserFactory;
 use App\Tests\ApiTestCase;
 use App\Tests\Support\PwnedPasswordsStub;
+use App\Tests\Support\RefusedUserNames;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\LogRecord;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpFoundation\Cookie;
 
@@ -25,6 +27,7 @@ final class AuthControllerTest extends ApiTestCase
     public function registerWhenValidDataShouldReturn201(): void
     {
         $this->post($this->route('api_auth_register'), [
+            'name' => 'Anna Müller',
             'email' => 'user@example.com',
             'password' => 'secret123',
         ]);
@@ -36,6 +39,7 @@ final class AuthControllerTest extends ApiTestCase
     public function registerWhenValidDataShouldReturnUser(): void
     {
         $response = $this->post($this->route('api_auth_register'), [
+            'name' => 'Anna Müller',
             'email' => 'user@example.com',
             'password' => 'secret123',
         ]);
@@ -44,15 +48,58 @@ final class AuthControllerTest extends ApiTestCase
         $attributes = $data['attributes'];
 
         self::assertArrayHasKey('id', $data);
+        self::assertSame('Anna Müller', $attributes['name']);
         self::assertSame('user@example.com', $attributes['email']);
         self::assertArrayHasKey('created_at', $attributes);
         self::assertArrayNotHasKey('password', $attributes);
     }
 
     #[Test]
+    public function registerShouldMeasureTheNameInCharactersWithoutTheSpacesAroundIt(): void
+    {
+        $name = str_repeat('Ü', 100);
+
+        $response = $this->post($this->route('api_auth_register'), [
+            'name' => '  '.$name.'  ',
+            'email' => 'user@example.com',
+            'password' => 'secret123',
+        ]);
+
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame($name, $this->jsonData($response)['attributes']['name']);
+    }
+
+    #[Test]
+    public function registerWithoutANameShouldReturn422(): void
+    {
+        $response = $this->post($this->route('api_auth_register'), [
+            'email' => 'user@example.com',
+            'password' => 'secret123',
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(['/name'], $this->errorPointers($response));
+    }
+
+    #[Test]
+    #[DataProviderExternal(RefusedUserNames::class, 'all')]
+    public function registerWhenTheNameIsRefusedShouldReturn422(string $name): void
+    {
+        $response = $this->post($this->route('api_auth_register'), [
+            'name' => $name,
+            'email' => 'user@example.com',
+            'password' => 'secret123',
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(['/name'], $this->errorPointers($response));
+    }
+
+    #[Test]
     public function registerShouldStoreEmailLowercased(): void
     {
         $response = $this->post($this->route('api_auth_register'), [
+            'name' => 'Anna Müller',
             'email' => 'User@Example.com',
             'password' => 'secret123',
         ]);
@@ -67,6 +114,7 @@ final class AuthControllerTest extends ApiTestCase
         UserFactory::createOne(['email' => 'user@example.com']);
 
         $this->post($this->route('api_auth_register'), [
+            'name' => 'Anna Müller',
             'email' => 'USER@EXAMPLE.COM',
             'password' => 'secret123',
         ]);
@@ -92,6 +140,7 @@ final class AuthControllerTest extends ApiTestCase
     public function registerWhenEmailIsInvalidShouldReturn422(): void
     {
         $this->post($this->route('api_auth_register'), [
+            'name' => 'Anna Müller',
             'email' => 'not-an-email',
             'password' => 'secret123',
         ]);
@@ -103,6 +152,7 @@ final class AuthControllerTest extends ApiTestCase
     public function registerWhenPasswordTooShortShouldReturn422(): void
     {
         $this->post($this->route('api_auth_register'), [
+            'name' => 'Anna Müller',
             'email' => 'user@example.com',
             'password' => '123',
         ]);
@@ -114,6 +164,7 @@ final class AuthControllerTest extends ApiTestCase
     public function registerWhenPasswordHasLeakedShouldReturn422(): void
     {
         $response = $this->post($this->route('api_auth_register'), [
+            'name' => 'Anna Müller',
             'email' => 'user@example.com',
             'password' => PwnedPasswordsStub::LEAKED_PASSWORD,
         ]);
@@ -131,6 +182,7 @@ final class AuthControllerTest extends ApiTestCase
         static::getContainer()->get(PwnedPasswordsStub::class)->makeUnreachable();
 
         $this->post($this->route('api_auth_register'), [
+            'name' => 'Anna Müller',
             'email' => 'user@example.com',
             'password' => PwnedPasswordsStub::LEAKED_PASSWORD,
         ]);
@@ -144,6 +196,7 @@ final class AuthControllerTest extends ApiTestCase
         UserFactory::createOne(['email' => 'user@example.com']);
 
         $response = $this->post($this->route('api_auth_register'), [
+            'name' => 'Anna Müller',
             'email' => 'user@example.com',
             'password' => 'secret123',
         ]);
@@ -212,6 +265,7 @@ final class AuthControllerTest extends ApiTestCase
     {
         for ($i = 1; $i <= 10; ++$i) {
             $this->post($this->route('api_auth_register'), [
+                'name' => 'Anna Müller',
                 'email' => sprintf('user%d@example.com', $i),
                 'password' => 'secret123',
             ]);
@@ -219,6 +273,7 @@ final class AuthControllerTest extends ApiTestCase
         }
 
         $response = $this->post($this->route('api_auth_register'), [
+            'name' => 'Anna Müller',
             'email' => 'one-too-many@example.com',
             'password' => 'secret123',
         ]);
@@ -234,12 +289,14 @@ final class AuthControllerTest extends ApiTestCase
         $this->fromIp('203.0.113.10');
         for ($i = 1; $i <= 10; ++$i) {
             $this->post($this->route('api_auth_register'), [
+                'name' => 'Anna Müller',
                 'email' => sprintf('user%d@example.com', $i),
                 'password' => 'secret123',
             ]);
         }
 
         $this->fromIp('203.0.113.20')->post($this->route('api_auth_register'), [
+            'name' => 'Anna Müller',
             'email' => 'other-ip@example.com',
             'password' => 'secret123',
         ]);
@@ -684,6 +741,7 @@ final class AuthControllerTest extends ApiTestCase
     {
         $this->setCookie('access_token', 'stale-access-token');
         $this->post($this->route('api_auth_register'), [
+            'name' => 'Anna Müller',
             'email' => 'user@example.com',
             'password' => 'secret123',
         ]);

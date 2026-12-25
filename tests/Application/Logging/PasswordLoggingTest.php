@@ -24,7 +24,7 @@ final class PasswordLoggingTest extends ApiTestCase
     #[Test]
     public function successfulRegistrationShouldNotLogThePassword(): void
     {
-        $this->post($this->route('api_auth_register'), ['email' => 'new@example.com', 'password' => self::PASSWORD]);
+        $this->post($this->route('api_auth_register'), ['name' => 'Anna Müller', 'email' => 'new@example.com', 'password' => self::PASSWORD]);
 
         self::assertResponseStatusCodeSame(201);
         $this->assertPasswordNotLogged();
@@ -55,7 +55,7 @@ final class PasswordLoggingTest extends ApiTestCase
     #[Test]
     public function rejectedRegistrationShouldNotLogThePassword(): void
     {
-        $this->post($this->route('api_auth_register'), ['email' => 'not-an-email', 'password' => self::PASSWORD]);
+        $this->post($this->route('api_auth_register'), ['name' => 'Anna Müller', 'email' => 'not-an-email', 'password' => self::PASSWORD]);
 
         self::assertResponseStatusCodeSame(422);
         $this->assertPasswordNotLogged();
@@ -66,7 +66,7 @@ final class PasswordLoggingTest extends ApiTestCase
     {
         UserFactory::createOne(['email' => 'taken@example.com']);
 
-        $this->post($this->route('api_auth_register'), ['email' => 'taken@example.com', 'password' => self::PASSWORD]);
+        $this->post($this->route('api_auth_register'), ['name' => 'Anna Müller', 'email' => 'taken@example.com', 'password' => self::PASSWORD]);
 
         self::assertResponseStatusCodeSame(409);
         $this->assertPasswordNotLogged();

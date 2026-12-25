@@ -77,6 +77,7 @@ final class ConcurrentRefreshTest extends ApiTestCase
     private function createUser(): int
     {
         $this->committed()->insert('users', [
+            'name' => 'Anna Müller',
             'email' => 'concurrent-refresh@example.com',
             'password' => 'not-used',
             'created_at' => (new \DateTimeImmutable())->format(\DATE_ATOM),

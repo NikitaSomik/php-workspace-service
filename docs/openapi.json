@@ -184,6 +184,44 @@
                         "$ref": "#/components/responses/UnauthorizedError"
                     }
                 }
+            },
+            "put": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Change the name of the current user",
+                "operationId": "put_api_profile_rename",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RenameUserDTO"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User renamed",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserResponseSchema"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "Body is not sent as application/json"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthorizedError"
+                    }
+                }
             }
         },
         "/api/v1/workspaces/{id}/billing": {
@@ -1673,10 +1711,17 @@
         "schemas": {
             "RegisterDTO": {
                 "required": [
+                    "name",
                     "email",
                     "password"
                 ],
                 "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "Anna M\u00fcller",
+                        "maxLength": 100,
+                        "minLength": 1
+                    },
                     "email": {
                         "type": "string",
                         "format": "email",
@@ -1689,6 +1734,20 @@
                         "example": "plum-anchor-violet-74",
                         "maxLength": 100,
                         "minLength": 8
+                    }
+                },
+                "type": "object"
+            },
+            "RenameUserDTO": {
+                "required": [
+                    "name"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "Anna M\u00fcller",
+                        "maxLength": 100,
+                        "minLength": 1
                     }
                 },
                 "type": "object"
@@ -1994,6 +2053,10 @@
                     },
                     "attributes": {
                         "properties": {
+                            "name": {
+                                "type": "string",
+                                "example": "Anna M\u00fcller"
+                            },
                             "email": {
                                 "type": "string",
                                 "example": "user@example.com"

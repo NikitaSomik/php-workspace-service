@@ -6,6 +6,7 @@ namespace App\Fixtures\Auth;
 
 use App\Auth\Entity\User;
 use App\Auth\ValueObject\Email;
+use App\Auth\ValueObject\UserName;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
@@ -27,6 +28,7 @@ final class UserFactory extends PersistentObjectFactory
     protected function defaults(): array|callable
     {
         return [
+            'name' => self::faker()->name(),
             // Lower case from the start: the application lowers emails, and two that differ only by
             // case would be unique for Faker and a duplicate for the database.
             'email' => self::faker()->unique()->regexify('[a-z]{5,9}\\.[a-z]{5,9}@example\\.com'),
@@ -39,6 +41,10 @@ final class UserFactory extends PersistentObjectFactory
         return $this->beforeInstantiate(static function (array $attributes): array {
             if (is_string($attributes['email'] ?? null)) {
                 $attributes['email'] = new Email($attributes['email']);
+            }
+
+            if (is_string($attributes['name'] ?? null)) {
+                $attributes['name'] = new UserName($attributes['name']);
             }
 
             return $attributes;

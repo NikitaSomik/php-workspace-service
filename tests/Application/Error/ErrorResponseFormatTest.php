@@ -57,6 +57,7 @@ final class ErrorResponseFormatTest extends ApiTestCase
     public function validationFailureShouldReturnApplicationErrorShape(): void
     {
         $response = $this->post($this->route('api_auth_register'), [
+            'name' => 'Anna Müller',
             'email' => 'not-an-email',
             'password' => '123',
         ]);
