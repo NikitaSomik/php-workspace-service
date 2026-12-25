@@ -1,8 +1,8 @@
 # 0058. A user has a name: teammates see it, and only owners see the email
 
 - Status: accepted
-- Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
-- Implemented in: #PR
+- Date: 2026-12-25
+- Implemented in: #196, #198
 
 ## Context
 
