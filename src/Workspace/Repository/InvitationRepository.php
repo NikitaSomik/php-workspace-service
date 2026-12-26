@@ -27,9 +27,20 @@ final class InvitationRepository extends ServiceEntityRepository
         parent::__construct($registry, Invitation::class);
     }
 
-    public function findInWorkspace(Uuid $workspaceId, Uuid $invitationId): ?Invitation
+    /** For changing it: the purge deletes without the workspace's lock, so the invitation is locked as well. */
+    public function findInWorkspaceLockingIt(Uuid $workspaceId, Uuid $invitationId): ?Invitation
     {
-        return $this->findOneBy(['id' => $invitationId, 'workspace' => $workspaceId]);
+        /** @var Invitation|null $invitation */
+        $invitation = $this->createQueryBuilder('i')
+            ->where('i.id = :invitationId')
+            ->andWhere('i.workspace = :workspaceId')
+            ->setParameter('invitationId', $invitationId, UuidType::NAME)
+            ->setParameter('workspaceId', $workspaceId, UuidType::NAME)
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getOneOrNullResult();
+
+        return $invitation;
     }
 
     public function findByLink(InvitationToken $token): ?Invitation

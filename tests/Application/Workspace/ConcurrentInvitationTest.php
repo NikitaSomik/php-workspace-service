@@ -154,6 +154,20 @@ final class ConcurrentInvitationTest extends ApiTestCase
     }
 
     #[Test]
+    public function purgeShouldWaitForTheExpiredInvitationBeingSentAgain(): void
+    {
+        $invitationId = $this->insertInvitation($this->committed());
+        $this->committed()->update('workspace_invitations', ['expires_at' => (new \DateTimeImmutable('-31 days'))->format(\DATE_ATOM)], ['id' => $invitationId]);
+        $rival = static::getContainer()->get(RivalRequest::class);
+        $rival->runAfterLoading(Invitation::class, static fn (Connection $rival) => $rival->delete('workspace_invitations', ['id' => $invitationId]));
+
+        $this->sendAgain($invitationId);
+
+        self::assertFalse($rival->succeeded());
+        self::assertResponseStatusCodeSame(200);
+    }
+
+    #[Test]
     public function declineOfAnInvitationCancelledByAnotherRequestMeanwhileShouldReturn404(): void
     {
         $invitationId = $this->insertInvitation($this->committed());

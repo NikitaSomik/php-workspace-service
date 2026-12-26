@@ -29,7 +29,7 @@ final readonly class CancelInvitation
         $this->em->wrapInTransaction(function () use ($workspace, $invitationId, $actorId): void {
             // The invitation is read after the lock, so that of two requests ending it only one does.
             $this->em->lock($workspace, LockMode::PESSIMISTIC_WRITE);
-            $invitation = $this->invitations->findInWorkspace($workspace->getId(), $invitationId);
+            $invitation = $this->invitations->findInWorkspaceLockingIt($workspace->getId(), $invitationId);
 
             if (null === $invitation) {
                 throw new InvitationNotFoundException();
