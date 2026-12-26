@@ -86,6 +86,8 @@ The rules it enforces now:
   ([0056](docs/adr/0056-an-invitation-holds-a-place-in-the-plan-until-it-ends.md)),
   and its link is kept only as a hash
   ([0057](docs/adr/0057-the-worker-creates-an-invitations-link-as-it-sends-the-email.md)).
+  Once it has ended it is kept for 30 more days: `app:workspace:purge-ended-invitations`
+  deletes it, run by hand until it is on a schedule.
 - **Emails are limited for people who do not accept, not invitations.** An email gets at most
   4 messages from one workspace until 7 days pass without one, and a user with 100
   invitations of the last 24 hours not accepted waits before sending another, though may send

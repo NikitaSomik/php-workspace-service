@@ -80,6 +80,17 @@ final class InvitationRepository extends ServiceEntityRepository
         return $invitation;
     }
 
+    /** One without an end was not answered, or ended before the end was stored: its expiry is the date. */
+    public function deleteEndedBefore(\DateTimeImmutable $date): int
+    {
+        return $this->createQueryBuilder('i')
+            ->delete()
+            ->where('COALESCE(i.endedAt, i.expiresAt) < :date')
+            ->setParameter('date', $date, Types::DATETIMETZ_IMMUTABLE)
+            ->getQuery()
+            ->execute();
+    }
+
     public function countWaiting(Uuid $workspaceId, \DateTimeImmutable $now): int
     {
         return (int) $this->createQueryBuilder('i')
