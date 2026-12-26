@@ -36,6 +36,9 @@ longer be allowed to read it ([0011](0011-foreign-task-answers-404.md)).
   *The reason no longer holds since 2026-12-25, in #198: a user has a name that teammates see
   — [0058](0058-a-user-has-a-name-teammates-see-it-and-only-owners-see-the-email.md). The email
   may now say who assigned the task; it does not yet.*
+  *Changed on 2026-12-26, in #211: the email names who assigned the task, by name only, and
+  leads to it (`/workspaces/<id>/tasks/<id>`). Someone who has left the workspace
+  since is still named; when the account is gone, the email leaves without a name.*
 - **Plain text, built in code**, with the sender set once for all mail (`MAILER_FROM`).
 - **The worker pings the database before each message** (`doctrine_ping_connection` on
   `event.bus`): it holds its connection for hours, and a database, a pooler or a load
