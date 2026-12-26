@@ -47,6 +47,24 @@ final class WorkspacePlanLimitsTest extends TestCase
     }
 
     #[Test]
+    public function anInvitedPersonShouldGetTheLastPlace(): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        $this->limits()->ensureHasPlaceForTheInvited(Uuid::v7(), members: 2);
+    }
+
+    #[Test]
+    #[TestWith([3])]
+    #[TestWith([4])]
+    public function anInvitedPersonShouldBeRefusedWhenMembersFillThePlan(int $members): void
+    {
+        $this->expectException(PlanLimitExceededException::class);
+
+        $this->limits()->ensureHasPlaceForTheInvited(Uuid::v7(), members: $members);
+    }
+
+    #[Test]
     public function aSecondTeamWorkspaceOnFreeShouldBeRefused(): void
     {
         $this->expectException(PlanLimitExceededException::class);

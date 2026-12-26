@@ -286,6 +286,72 @@ final class PlanLimitTest extends ApiTestCase
         self::assertSame(InvitationStatus::EXPIRED, $invitation->statusAt(new \DateTimeImmutable()));
     }
 
+    private function acceptAnInvitationTo(Workspace $workspace): Response
+    {
+        InvitationFactory::new()->withLink('the-token')->create(['workspace' => $workspace, 'email' => 'invited@example.com']);
+
+        return $this->actingAs(UserFactory::createOne(['email' => 'invited@example.com']))->post($this->route('api_invitation_accept'), ['token' => 'the-token']);
+    }
+
+    #[Test]
+    public function acceptingShouldCountOnlyMembers(): void
+    {
+        $workspace = $this->workspaceWithMembers(2);
+        InvitationFactory::createMany(2, ['workspace' => $workspace]);
+
+        $this->acceptAnInvitationTo($workspace);
+
+        self::assertResponseStatusCodeSame(200);
+    }
+
+    #[Test]
+    #[TestWith([3])]
+    #[TestWith([4])]
+    public function acceptingAPlanFilledByMembersShouldBeRefusedWithoutNamingThePlan(int $members): void
+    {
+        $workspace = $this->workspaceWithMembers($members);
+
+        $response = $this->acceptAnInvitationTo($workspace);
+
+        $this->assertRefusedByThePlan($response);
+        self::assertSame(
+            [[
+                'status' => '403',
+                'detail' => 'This workspace has no free place now. Ask whoever invited you to make one; the link will work until the invitation expires.',
+                'code' => 'plan_limit_exceeded',
+                'title' => 'Workspace is full',
+            ]],
+            $this->json($response)['errors'],
+        );
+        $this->actingAs($this->owner);
+        self::assertCount($members, $this->jsonData($this->get($this->route('api_workspace_member_get_all', ['id' => $workspace->getId()->toRfc4122()]))));
+        $listed = $this->jsonData($this->get($this->route('api_workspace_invitation_get_all', ['id' => $workspace->getId()->toRfc4122()])));
+        self::assertSame(['waiting'], array_column(array_column($listed, 'attributes'), 'status'));
+    }
+
+    #[Test]
+    public function anExpiredLinkToAFullWorkspaceShouldAnswer404(): void
+    {
+        InvitationFactory::new()->withLink('the-token')->expired()->create(['workspace' => $this->workspaceWithMembers(3), 'email' => 'invited@example.com']);
+
+        $this->actingAs(UserFactory::createOne(['email' => 'invited@example.com']))->post($this->route('api_invitation_accept'), ['token' => 'the-token']);
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    #[Test]
+    #[TestWith(['shadow'])]
+    #[TestWith(['off'])]
+    public function aFullPlanShouldLetTheInvitedPersonInUntilLimitsAreOn(string $limitMode): void
+    {
+        $workspace = $this->workspaceWithMembers(3);
+        $_SERVER['BILLING_LIMITS'] = $_ENV['BILLING_LIMITS'] = $limitMode;
+
+        $this->acceptAnInvitationTo($workspace);
+
+        self::assertResponseStatusCodeSame(200);
+    }
+
     #[Test]
     public function aWorkspaceOverItsLimitShouldKeepItsMembersAndRefuseMore(): void
     {
@@ -325,7 +391,10 @@ final class PlanLimitTest extends ApiTestCase
     {
         WorkspaceFactory::createOne(['owner' => $this->owner]);
 
-        $this->assertRefusedByThePlan($this->post($this->route('api_workspace_create'), ['name' => 'Mobile team']));
+        $response = $this->post($this->route('api_workspace_create'), ['name' => 'Mobile team']);
+
+        $this->assertRefusedByThePlan($response);
+        self::assertSame(['plan' => 'free', 'limit' => 1, 'used' => 1], $this->json($response)['errors'][0]['meta']);
     }
 
     #[Test]

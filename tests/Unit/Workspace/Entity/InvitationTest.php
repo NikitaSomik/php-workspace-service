@@ -109,6 +109,16 @@ final class InvitationTest extends TestCase
     }
 
     #[Test]
+    public function invitationShouldBeForItsEmailInAnyCaseAndForNoOther(): void
+    {
+        $invitation = $this->invitation('MÜLLER@example.com');
+
+        self::assertTrue($invitation->isFor('müller@example.com'));
+        self::assertTrue($invitation->isFor('MÜLLER@EXAMPLE.COM'));
+        self::assertFalse($invitation->isFor('muller@example.com'));
+    }
+
+    #[Test]
     public function newLinkShouldReplaceTheOldOne(): void
     {
         $invitation = $this->invitation();

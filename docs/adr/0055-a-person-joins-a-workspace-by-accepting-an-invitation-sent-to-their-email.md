@@ -28,6 +28,9 @@ with the right email therefore proves nothing by itself.
 - **Accepting takes both the link from the email and a signed-in account with that email.**
   The link proves the mailbox, the account says who joins. Another account gets `403` with
   the code `invitation_for_another_email`.
+- **An invitation belongs to the workspace, not to who sent it.** When that owner leaves, is
+  removed or gets another role, their invitations go on waiting and still name them. Any owner
+  who is there may cancel them.
 - **An invitation lives 7 days and is accepted once.** Unknown, expired, declined, cancelled
   and already accepted links get one and the same `404`.
 - **The link is also enough to decline**, without an account: whoever does not want to join
@@ -56,6 +59,9 @@ with the right email therefore proves nothing by itself.
 - Someone whose account has another email needs a new invitation to that email.
 - A test or a script that needs a second member goes through an invitation, or through the
   fixtures.
+- An owner may invite a second email of their own as an owner and, once removed, come back with
+  it within 7 days. The other owners see the invitation in the list. Revisit when owners remove
+  one another in a dispute: only the invitations to be an owner would then need cancelling.
 - Invitations carry a workspace's name and a person's name to a stranger's mailbox, so they
   can carry an advertisement. [0059](0059-emails-are-limited-for-people-who-do-not-answer-not-invitations.md)
   bounds it.

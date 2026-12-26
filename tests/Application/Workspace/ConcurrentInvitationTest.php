@@ -19,7 +19,7 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * The rival request runs on a connection of its own and sees only committed rows,
- * so the owner and the workspace are committed beside the test's transaction and removed after each test.
+ * so the users and the workspace are committed beside the test's transaction and removed after each test.
  */
 final class ConcurrentInvitationTest extends ApiTestCase
 {
@@ -33,14 +33,7 @@ final class ConcurrentInvitationTest extends ApiTestCase
     {
         parent::setUp();
         $now = (new \DateTimeImmutable())->format(\DATE_ATOM);
-        $this->committed()->insert('users', [
-            'name' => 'Anna Müller',
-            'email' => 'concurrent-invitation@example.com',
-            'password' => 'not-used',
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $this->ownerId = (int) $this->committed()->lastInsertId();
+        $this->ownerId = $this->insertUser('concurrent-invitation@example.com');
         $this->workspaceId = Uuid::v7()->toRfc4122();
         $this->committed()->insert('workspaces', ['id' => $this->workspaceId, 'name' => 'Mobile team', 'created_at' => $now]);
         $this->committed()->insert('workspace_members', ['workspace_id' => $this->workspaceId, 'user_id' => $this->ownerId, 'role' => 'owner', 'joined_at' => $now]);
@@ -54,6 +47,7 @@ final class ConcurrentInvitationTest extends ApiTestCase
         StaticDriver::rollBack();
         $this->committed()->delete('workspaces', ['id' => $this->workspaceId]);
         $this->committed()->delete('users', ['id' => $this->ownerId]);
+        $this->committed()->delete('users', ['email' => 'new@example.com']);
         StaticDriver::beginTransaction();
 
         parent::tearDown();
@@ -183,6 +177,94 @@ final class ConcurrentInvitationTest extends ApiTestCase
 
         self::assertFalse($rival->succeeded());
         self::assertNotNull($link);
+    }
+
+    #[Test]
+    public function invitationAcceptedTwiceAtOnceShouldMakeOneMember(): void
+    {
+        $invitationId = $this->insertInvitation($this->committed());
+        $invitedId = $this->signInAsTheInvited();
+        $rival = static::getContainer()->get(RivalRequest::class);
+        $rival->runAfterLoading(Invitation::class, function (Connection $rival) use ($invitationId, $invitedId): void {
+            $this->lockWorkspace($rival);
+            $rival->update('workspace_invitations', ['status' => 'accepted'], ['id' => $invitationId]);
+            $rival->insert('workspace_members', ['workspace_id' => $this->workspaceId, 'user_id' => $invitedId, 'role' => 'member', 'joined_at' => (new \DateTimeImmutable())->format(\DATE_ATOM)]);
+        });
+
+        $this->accept();
+
+        self::assertTrue($rival->succeeded());
+        self::assertResponseStatusCodeSame(404);
+        self::assertSame(1, (int) $this->committed()->fetchOne('SELECT COUNT(*) FROM workspace_members WHERE user_id = ?', [$invitedId]));
+    }
+
+    #[Test]
+    public function acceptOfAnInvitationCancelledByAnotherRequestMeanwhileShouldReturn404(): void
+    {
+        $invitationId = $this->insertInvitation($this->committed());
+        $this->signInAsTheInvited();
+        $rival = static::getContainer()->get(RivalRequest::class);
+        $rival->runAfterLoading(Invitation::class, fn (Connection $rival) => $this->cancelInvitation($rival, $invitationId));
+
+        $this->accept();
+
+        self::assertTrue($rival->succeeded());
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    #[Test]
+    public function acceptByALinkReplacedMeanwhileShouldReturn404(): void
+    {
+        $invitationId = $this->insertInvitation($this->committed());
+        $this->signInAsTheInvited();
+        $rival = static::getContainer()->get(RivalRequest::class);
+        $rival->runAfterLoading(Invitation::class, static fn (Connection $rival) => $rival->update('workspace_invitations', ['link_hash' => hash('sha256', 'newer')], ['id' => $invitationId]));
+
+        $this->accept();
+
+        self::assertTrue($rival->succeeded());
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    #[Test]
+    public function anotherRequestShouldWaitForTheInvitationBeingAccepted(): void
+    {
+        $invitationId = $this->insertInvitation($this->committed());
+        $this->signInAsTheInvited();
+        $rival = static::getContainer()->get(RivalRequest::class);
+        $rival->runBeforeSaving(AuditLog::class, fn (Connection $rival) => $this->cancelInvitation($rival, $invitationId));
+
+        $this->accept();
+
+        self::assertFalse($rival->succeeded());
+        self::assertResponseStatusCodeSame(200);
+    }
+
+    private function signInAsTheInvited(): int
+    {
+        $invitedId = $this->insertUser('new@example.com');
+        $this->actingAs(static::getContainer()->get(UserRepository::class)->find($invitedId));
+
+        return $invitedId;
+    }
+
+    private function insertUser(string $email): int
+    {
+        $now = (new \DateTimeImmutable())->format(\DATE_ATOM);
+        $this->committed()->insert('users', [
+            'name' => 'Anna Müller',
+            'email' => $email,
+            'password' => 'not-used',
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        return (int) $this->committed()->lastInsertId();
+    }
+
+    private function accept(): void
+    {
+        $this->post($this->route('api_invitation_accept'), ['token' => self::TOKEN]);
     }
 
     private function decline(): void

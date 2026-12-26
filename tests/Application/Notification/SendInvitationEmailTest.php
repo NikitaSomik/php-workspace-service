@@ -153,6 +153,20 @@ final class SendInvitationEmailTest extends ApiTestCase
     }
 
     #[Test]
+    public function linkInTheEmailShouldLetTheInvitedPersonIn(): void
+    {
+        $this->invite($this->workspace);
+        $this->relay();
+        $this->handleAsTheWorker();
+        $token = $this->tokenIn($this->sentEmail());
+
+        $response = $this->actingAs(UserFactory::createOne(['email' => 'new@example.com']))->post($this->route('api_invitation_accept'), ['token' => $token]);
+
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame('viewer', $this->jsonAttributes($response)['role']);
+    }
+
+    #[Test]
     public function onlyTheHashOfTheLinkShouldBeKeptOnceTheEmailIsSent(): void
     {
         $invitationId = $this->invite($this->workspace);

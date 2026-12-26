@@ -9,6 +9,7 @@ use App\Workspace\Entity\Invitation;
 use App\Workspace\Enum\InvitationStatus;
 use App\Workspace\ValueObject\InvitationToken;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bridge\Doctrine\Types\UuidType;
@@ -34,6 +35,22 @@ final class InvitationRepository extends ServiceEntityRepository
     public function findByLink(InvitationToken $token): ?Invitation
     {
         return $this->findOneBy(['linkHash' => $token->hash()]);
+    }
+
+    /** For ending it: whoever else is ending it is waited for, and a link already replaced is not found. */
+    public function findByLinkLockingItsWorkspace(InvitationToken $token): ?Invitation
+    {
+        $invitation = $this->findByLink($token);
+
+        if (null === $invitation) {
+            return null;
+        }
+
+        $this->getEntityManager()->lock($invitation->getWorkspace(), LockMode::PESSIMISTIC_WRITE);
+        // It was read before the lock, to learn its workspace: it may have ended or got a new link since.
+        $this->getEntityManager()->refresh($invitation);
+
+        return $invitation->hasLink($token) ? $invitation : null;
     }
 
     /** The one invitation of an email that nobody has ended; its expiry may have passed. */

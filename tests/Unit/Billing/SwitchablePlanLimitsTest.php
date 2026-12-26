@@ -22,6 +22,7 @@ final class SwitchablePlanLimitsTest extends TestCase
     {
         $limits = $this->createStub(PlanLimits::class);
         $limits->method('ensureHasFreePlace')->willThrowException(PlanLimitExceededException::forPlaces(Plan::FREE, members: 2, invitations: 1));
+        $limits->method('ensureHasPlaceForTheInvited')->willThrowException(PlanLimitExceededException::forTheInvited(Plan::FREE, members: 3));
         $limits->method('ensureCanCreateTeamWorkspace')->willThrowException(PlanLimitExceededException::forTeamWorkspaces(1));
 
         return $limits;
@@ -49,6 +50,19 @@ final class SwitchablePlanLimitsTest extends TestCase
         );
 
         (new SwitchablePlanLimits($this->refusingLimits(), LimitMode::SHADOW, $logger))->ensureHasFreePlace($workspaceId, members: 2, invitations: 1);
+    }
+
+    #[Test]
+    public function shadowShouldRecordTheNumbersTheInvitedPersonIsNotTold(): void
+    {
+        $workspaceId = Uuid::v7();
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('info')->with(
+            'Plan limit reached in shadow mode.',
+            ['workspace_id' => $workspaceId->toRfc4122(), 'plan' => 'free', 'limit' => 3, 'used' => 3],
+        );
+
+        (new SwitchablePlanLimits($this->refusingLimits(), LimitMode::SHADOW, $logger))->ensureHasPlaceForTheInvited($workspaceId, members: 3);
     }
 
     #[Test]

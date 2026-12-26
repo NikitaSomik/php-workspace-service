@@ -1272,6 +1272,53 @@
                 "security": []
             }
         },
+        "/api/v1/invitations/accept": {
+            "post": {
+                "tags": [
+                    "Invitation links"
+                ],
+                "summary": "Accept an invitation by its link",
+                "description": "Takes the account of the invited email, which becomes a member with the invited role.",
+                "operationId": "post_api_invitation_accept",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/InvitationTokenDTO"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The workspace the user has joined",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WorkspaceResponseSchema"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthorizedError"
+                    },
+                    "403": {
+                        "description": "The account has another email (`invitation_for_another_email`), or members take all the places of the plan (`plan_limit_exceeded`, without `meta`); the invitation goes on waiting"
+                    },
+                    "404": {
+                        "description": "The link leads to no invitation waiting for an answer"
+                    },
+                    "415": {
+                        "description": "Body is not sent as application/json"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                }
+            }
+        },
         "/api/v1/invitations/decline": {
             "post": {
                 "tags": [
@@ -3021,6 +3068,21 @@
                 },
                 "type": "object"
             },
+            "WorkspaceResponseSchema": {
+                "required": [
+                    "jsonapi",
+                    "data"
+                ],
+                "properties": {
+                    "jsonapi": {
+                        "$ref": "#/components/schemas/JsonApiObjectSchema"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/WorkspaceResource"
+                    }
+                },
+                "type": "object"
+            },
             "WorkspaceCollectionResponseSchema": {
                 "required": [
                     "jsonapi",
@@ -3039,21 +3101,6 @@
                         "items": {
                             "$ref": "#/components/schemas/WorkspaceResource"
                         }
-                    }
-                },
-                "type": "object"
-            },
-            "WorkspaceResponseSchema": {
-                "required": [
-                    "jsonapi",
-                    "data"
-                ],
-                "properties": {
-                    "jsonapi": {
-                        "$ref": "#/components/schemas/JsonApiObjectSchema"
-                    },
-                    "data": {
-                        "$ref": "#/components/schemas/WorkspaceResource"
                     }
                 },
                 "type": "object"
