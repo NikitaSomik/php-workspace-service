@@ -3120,6 +3120,17 @@
                 },
                 "type": "object"
             },
+            "WorkspacePermission": {
+                "type": "string",
+                "enum": [
+                    "view",
+                    "manage_workspace",
+                    "work_on_tasks",
+                    "delete_tasks",
+                    "manage_billing",
+                    "host_meetings"
+                ]
+            },
             "WorkspaceResource": {
                 "required": [
                     "type",
@@ -3141,6 +3152,7 @@
                         "required": [
                             "name",
                             "role",
+                            "permissions",
                             "created_at"
                         ],
                         "properties": {
@@ -3150,6 +3162,13 @@
                             },
                             "role": {
                                 "$ref": "#/components/schemas/WorkspaceRole"
+                            },
+                            "permissions": {
+                                "description": "What the user who asks may do in the workspace",
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/WorkspacePermission"
+                                }
                             },
                             "created_at": {
                                 "type": "string",

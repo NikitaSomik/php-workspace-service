@@ -94,6 +94,14 @@ class Workspace
         return $this->membershipOf($userId)?->getRole();
     }
 
+    /** @return list<WorkspacePermission> empty for someone who is not a member */
+    public function permissionsOf(int $userId): array
+    {
+        $role = $this->roleOf($userId);
+
+        return null === $role ? [] : $role->permissions();
+    }
+
     public function memberCan(int $userId, WorkspacePermission $permission): bool
     {
         $role = $this->roleOf($userId);

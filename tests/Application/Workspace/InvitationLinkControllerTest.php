@@ -173,6 +173,7 @@ final class InvitationLinkControllerTest extends ApiTestCase
         self::assertSame(['workspaces', $this->workspace->getId()->toRfc4122()], [$data['type'], $data['id']]);
         self::assertSame('Mobile team', $data['attributes']['name']);
         self::assertSame('viewer', $data['attributes']['role']);
+        self::assertSame(['view'], $data['attributes']['permissions']);
         self::assertSame(
             'viewer',
             static::getContainer()->get(Connection::class)->fetchOne('SELECT role FROM workspace_members WHERE workspace_id = ? AND user_id = ?', [$this->workspace->getId()->toRfc4122(), $invited->id()]),
