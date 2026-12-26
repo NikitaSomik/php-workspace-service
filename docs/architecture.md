@@ -106,7 +106,7 @@ One codebase runs as php-fpm and workers: php-fpm answers requests, and the work
 the request does not wait for. A module writes a fact to the outbox, a table, in the transaction of its change;
 `worker-outbox` takes it to RabbitMQ once committed, and keeps trying for about an hour while RabbitMQ is down
 ([0040](adr/0040-a-fact-is-written-to-the-outbox-in-the-transaction-of-its-change.md)).
-Today these are `TaskAssigned`, on `async`, and the signals for Meet and Transcript, on
+Today these are the facts `TaskAssigned`, `InvitationSent` and `PasswordResetRequested`, on `async`, and the signals for Meet and Transcript, on
 `access_signals`: a fanout exchange on which the monolith declares no queue, so that every
 instance of each service will read a copy in a queue of its own; they leave as JSON under our
 own type names, with their schemas in [docs/messages](messages)
@@ -247,7 +247,8 @@ the workspace ([0018](adr/0018-modules-meet-through-contracts.md)). `Notificatio
 and email addresses through contracts and reacts to `Task`'s events in the worker
 ([0024](adr/0024-the-assignee-is-told-by-email-from-the-worker.md)), and asks `Workspace`'s
 contract for an invitation's link when it sends the email
-([0057](adr/0057-the-worker-creates-an-invitations-link-as-it-sends-the-email.md)). `Workspace` asks what a
+([0057](adr/0057-the-worker-creates-an-invitations-link-as-it-sends-the-email.md)) and `Auth`'s for a
+reset link ([0061](adr/0061-a-forgotten-password-is-replaced-through-a-link-sent-to-the-users-email.md)). `Workspace` asks what a
 plan allows through a contract of its own, and `Billing` answers it, so `Workspace` knows
 nothing of plans ([0031](adr/0031-billing-on-stripe-by-plan-tiers.md)). `Billing` reads the
 buyer's id and email from `Auth`'s contract, asks `Workspace`'s whether a member may manage

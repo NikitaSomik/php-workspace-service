@@ -129,6 +129,7 @@ Each decision, with the alternatives that lost and what it costs, is an
 - [x] **Refresh token reuse detection (RFC 9700)** — tokens of one sign-in form a family; a spent token presented again after a 30-second window revokes it ([ADR 0025](adr/0025-refresh-token-families-and-reuse-detection.md))
 - [x] A session ends after 90 days however active; logout ends only the session of this device
 - [ ] Session management — list the sessions of the user, end one or all the others; a password change ends the others
+- [ ] A forgotten password is replaced through a link sent by email, and the new one ends every session ([ADR 0061](adr/0061-a-forgotten-password-is-replaced-through-a-link-sent-to-the-users-email.md))
 - [x] A refresh token is exchanged only once, even by requests that arrive together — the exchange locks its row
 - [x] Rate limit `POST /api/v1/auth/register`
 - [x] A new password is refused if it appears in a known breach — Have I Been Pwned, k-anonymity ([ADR 0026](adr/0026-new-passwords-checked-against-known-breaches.md))

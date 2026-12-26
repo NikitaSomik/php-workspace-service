@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Application\Messaging;
 
+use App\Auth\Contract\PasswordResetRequested;
 use App\Billing\Message\SyncSubscription;
+use App\Shared\Contract\Fact;
 use App\Task\Contract\TaskAssigned;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -50,10 +52,31 @@ final class MessageRoutingTest extends KernelTestCase
         return $bus;
     }
 
-    #[Test]
-    public function aFactShouldGoToAsyncOnly(): void
+    /** @return iterable<string, array{class-string}> */
+    public static function factClasses(): iterable
     {
-        $fact = new TaskAssigned(taskId: Uuid::v7(), workspaceId: Uuid::v7(), assigneeId: 2, actorId: 1);
+        foreach (glob(self::SRC.'*/Contract/*.php') ?: [] as $path) {
+            /** @var class-string $class */
+            $class = 'App\\'.str_replace('/', '\\', substr($path, strlen(self::SRC), -strlen('.php')));
+
+            if (is_subclass_of($class, Fact::class)) {
+                yield $class => [$class];
+            }
+        }
+    }
+
+    #[Test]
+    public function everyFactShouldBeChecked(): void
+    {
+        self::assertContains([PasswordResetRequested::class], iterator_to_array(self::factClasses(), preserve_keys: false));
+    }
+
+    /** @param class-string $class */
+    #[Test]
+    #[DataProvider('factClasses')]
+    public function aFactShouldGoToAsyncOnly(string $class): void
+    {
+        $fact = new \ReflectionClass($class)->newInstanceWithoutConstructor();
 
         self::assertSame(['async'], $this->transportsOf($fact));
     }
