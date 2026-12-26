@@ -9,7 +9,8 @@ use Symfony\Component\Uid\Uuid;
 /** What a plan allows a workspace. Whoever sells the plans refuses by throwing, and says why. */
 interface PlanLimits
 {
-    public function ensureCanAddMember(Uuid $workspaceId, int $currentMembers): void;
+    /** A place is taken by a member or held by an invitation that waits. */
+    public function ensureHasFreePlace(Uuid $workspaceId, int $members, int $invitations): void;
 
     /** @param list<Uuid> $ownedTeamWorkspaceIds */
     public function ensureCanCreateTeamWorkspace(array $ownedTeamWorkspaceIds): void;

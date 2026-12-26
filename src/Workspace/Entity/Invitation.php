@@ -102,12 +102,15 @@ class Invitation
         return $this->status;
     }
 
+    public function accept(\DateTimeImmutable $now): void
+    {
+        $this->ensureWaiting($now);
+        $this->status = InvitationStatus::ACCEPTED;
+    }
+
     public function cancel(\DateTimeImmutable $now): void
     {
-        if (InvitationStatus::WAITING !== $this->statusAt($now)) {
-            throw new InvitationNotFoundException();
-        }
-
+        $this->ensureWaiting($now);
         $this->status = InvitationStatus::CANCELLED;
     }
 
@@ -119,5 +122,12 @@ class Invitation
         }
 
         $this->status = InvitationStatus::EXPIRED;
+    }
+
+    private function ensureWaiting(\DateTimeImmutable $now): void
+    {
+        if (InvitationStatus::WAITING !== $this->statusAt($now)) {
+            throw new InvitationNotFoundException();
+        }
     }
 }

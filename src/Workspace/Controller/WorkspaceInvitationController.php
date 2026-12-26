@@ -40,7 +40,6 @@ use Symfony\Component\Uid\Uuid;
 #[OA\Tag(name: 'Workspace invitations')]
 #[OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))]
 #[OA\Response(ref: '#/components/responses/UnauthorizedError', response: 401)]
-#[OA\Response(response: 403, description: 'The user is a member but not an owner')]
 final class WorkspaceInvitationController extends AbstractController
 {
     public function __construct(
@@ -56,6 +55,7 @@ final class WorkspaceInvitationController extends AbstractController
     #[IsGranted(WorkspaceVoter::MANAGE, subject: 'workspace')]
     #[OA\Get(summary: 'Get the invitations to a workspace', description: 'Owners only. Those that wait and those that expired, newest first.')]
     #[OA\Parameter(name: 'page', in: 'query', schema: new OA\Schema(properties: [new OA\Property(property: 'number', type: 'integer', default: 1, maximum: PageQueryDTO::MAX_NUMBER, minimum: 1, example: 1), new OA\Property(property: 'size', type: 'integer', default: 20, maximum: 100, minimum: 1, example: 20)], type: 'object'), style: 'deepObject', explode: true)]
+    #[OA\Response(response: 403, description: 'The user is a member but not an owner')]
     #[OA\Response(response: 200, description: 'Paginated list of invitations', content: new JsonApiContent(ref: new Model(type: InvitationCollectionResponseSchema::class)))]
     #[OA\Response(response: 404, description: 'Workspace not found, or the user is not a member of it')]
     #[OA\Response(ref: '#/components/responses/ValidationError', response: 422)]
@@ -81,8 +81,9 @@ final class WorkspaceInvitationController extends AbstractController
 
     #[Route('', name: 'invite', methods: ['POST'])]
     #[IsGranted(WorkspaceVoter::MANAGE, subject: 'workspace')]
-    #[OA\Post(summary: 'Invite an email to a workspace', description: 'Owners only. The answer does not tell whether the email is registered. An invitation expires after 7 days.')]
+    #[OA\Post(summary: 'Invite an email to a workspace', description: 'Owners only. The answer does not tell whether the email is registered. An invitation holds a place in the plan until it ends, and expires after 7 days.')]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: new Model(type: InviteDTO::class)))]
+    #[OA\Response(response: 403, description: 'The user is a member but not an owner, or members and waiting invitations take all the places of the plan (`plan_limit_exceeded`)')]
     #[OA\Response(response: 201, description: 'Invitation created', headers: [new OA\Header(header: 'Location', description: 'URL of the invitations to the workspace', schema: new OA\Schema(type: 'string'))], content: new JsonApiContent(ref: new Model(type: InvitationResponseSchema::class)))]
     #[OA\Response(response: 404, description: 'Workspace not found, or the user is not a member of it')]
     #[OA\Response(response: 409, description: 'The email belongs to a member, or already has an invitation waiting')]
@@ -102,6 +103,7 @@ final class WorkspaceInvitationController extends AbstractController
     #[IsGranted(WorkspaceVoter::MANAGE, subject: 'workspace')]
     #[OA\Delete(summary: 'Cancel an invitation', description: 'Owners only, and only while it waits.')]
     #[OA\Parameter(name: 'invitationId', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))]
+    #[OA\Response(response: 403, description: 'The user is a member but not an owner')]
     #[OA\Response(response: 204, description: 'Invitation cancelled')]
     #[OA\Response(response: 404, description: 'Workspace not found, or the user is not a member of it; or it has no such invitation waiting')]
     public function cancel(Uuid $invitationId, #[ValueResolver(MemberWorkspaceValueResolver::class)] Workspace $workspace, #[CurrentUser] AuthenticatedUser $user): Response

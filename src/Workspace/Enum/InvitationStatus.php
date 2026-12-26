@@ -7,6 +7,7 @@ namespace App\Workspace\Enum;
 enum InvitationStatus: string
 {
     case WAITING = 'waiting';
+    case ACCEPTED = 'accepted';
     case CANCELLED = 'cancelled';
     case EXPIRED = 'expired';
 }

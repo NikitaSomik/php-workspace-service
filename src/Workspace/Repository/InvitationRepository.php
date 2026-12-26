@@ -8,7 +8,9 @@ use App\Shared\Http\PageQueryDTO;
 use App\Workspace\Entity\Invitation;
 use App\Workspace\Enum\InvitationStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -32,6 +34,20 @@ final class InvitationRepository extends ServiceEntityRepository
     public function findNotEnded(Uuid $workspaceId, string $email): ?Invitation
     {
         return $this->findOneBy(['workspace' => $workspaceId, 'email' => mb_strtolower($email), 'status' => InvitationStatus::WAITING]);
+    }
+
+    public function countWaiting(Uuid $workspaceId, \DateTimeImmutable $now): int
+    {
+        return (int) $this->createQueryBuilder('i')
+            ->select('COUNT(i.id)')
+            ->where('i.workspace = :workspaceId')
+            ->andWhere('i.status = :waiting')
+            ->andWhere('i.expiresAt > :now')
+            ->setParameter('workspaceId', $workspaceId, UuidType::NAME)
+            ->setParameter('waiting', InvitationStatus::WAITING)
+            ->setParameter('now', $now, Types::DATETIMETZ_IMMUTABLE)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     /**

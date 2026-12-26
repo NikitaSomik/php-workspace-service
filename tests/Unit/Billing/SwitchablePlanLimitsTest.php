@@ -21,7 +21,7 @@ final class SwitchablePlanLimitsTest extends TestCase
     private function refusingLimits(): PlanLimits
     {
         $limits = $this->createStub(PlanLimits::class);
-        $limits->method('ensureCanAddMember')->willThrowException(PlanLimitExceededException::forMembers(Plan::FREE, 3));
+        $limits->method('ensureHasFreePlace')->willThrowException(PlanLimitExceededException::forPlaces(Plan::FREE, members: 2, invitations: 1));
         $limits->method('ensureCanCreateTeamWorkspace')->willThrowException(PlanLimitExceededException::forTeamWorkspaces(1));
 
         return $limits;
@@ -31,11 +31,11 @@ final class SwitchablePlanLimitsTest extends TestCase
     public function offShouldNotAskTheRules(): void
     {
         $limits = $this->createMock(PlanLimits::class);
-        $limits->expects(self::never())->method('ensureCanAddMember');
+        $limits->expects(self::never())->method('ensureHasFreePlace');
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::never())->method('info');
 
-        (new SwitchablePlanLimits($limits, LimitMode::OFF, $logger))->ensureCanAddMember(Uuid::v7(), 3);
+        (new SwitchablePlanLimits($limits, LimitMode::OFF, $logger))->ensureHasFreePlace(Uuid::v7(), members: 2, invitations: 1);
     }
 
     #[Test]
@@ -45,10 +45,10 @@ final class SwitchablePlanLimitsTest extends TestCase
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::once())->method('info')->with(
             'Plan limit reached in shadow mode.',
-            ['workspace_id' => $workspaceId->toRfc4122(), 'plan' => 'free', 'limit' => 3, 'used' => 3, 'next_plan' => 'team'],
+            ['workspace_id' => $workspaceId->toRfc4122(), 'plan' => 'free', 'limit' => 3, 'used' => 3, 'members' => 2, 'invitations' => 1, 'next_plan' => 'team'],
         );
 
-        (new SwitchablePlanLimits($this->refusingLimits(), LimitMode::SHADOW, $logger))->ensureCanAddMember($workspaceId, 3);
+        (new SwitchablePlanLimits($this->refusingLimits(), LimitMode::SHADOW, $logger))->ensureHasFreePlace($workspaceId, members: 2, invitations: 1);
     }
 
     #[Test]
