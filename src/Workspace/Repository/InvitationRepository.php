@@ -53,12 +53,6 @@ final class InvitationRepository extends ServiceEntityRepository
         return $invitation->hasLink($token) ? $invitation : null;
     }
 
-    /** The one invitation of an email that nobody has ended; its expiry may have passed. */
-    public function findNotEnded(Uuid $workspaceId, string $email): ?Invitation
-    {
-        return $this->findOneBy(['workspace' => $workspaceId, 'email' => mb_strtolower($email), 'status' => InvitationStatus::WAITING]);
-    }
-
     public function findLatestOf(Uuid $workspaceId, string $email): ?Invitation
     {
         return $this->findOneBy(['workspace' => $workspaceId, 'email' => mb_strtolower($email)], ['createdAt' => 'DESC', 'id' => 'DESC']);

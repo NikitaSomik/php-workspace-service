@@ -57,9 +57,6 @@ framework:
         App\Workspace\Exception\UnansweredInvitationsException:
             status_code: 429
             log_level: info
-        App\Workspace\Exception\UserNotRegisteredException:
-            status_code: 422
-            log_level: info
         # Client errors raised by Symfony itself keep their status. They are the client's to
         # fix, not incidents: without this they are logged as errors and flush the prod buffer.
         Symfony\Component\HttpKernel\Exception\BadRequestHttpException: { log_level: info }

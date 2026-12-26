@@ -42,6 +42,8 @@ There is no frontend yet; one comes later. The API is its only client until then
   `plan_limit_exceeded`, and the error says which plan, how full it is and which plan
   comes next, in `meta`, so a client can offer the move instead of a dead end. Billing refuses, because it knows the plan; Workspace only
   asks through its contract.
+  *Since 2026-12-26 a member joins by an invitation: the limit is checked when one is sent and
+  again when it is accepted — see [0056](0056-an-invitation-holds-a-place-in-the-plan-until-it-ends.md).*
 
 ### Who pays
 

@@ -102,4 +102,6 @@ touched, not for its own sake.
   looked up through `UserDirectory`, and a task is created only after the caller's
   permissions in the workspace were found. Nothing deletes a user or a workspace today;
   when something does, it has to announce it through a contract event, as the end of a
-  membership already is.
+  membership already is. *Since 2026-12-26, in #PR, no member is looked up by email: the
+  signed-in user becomes one by accepting an invitation
+  ([0055](0055-a-person-joins-a-workspace-by-accepting-an-invitation-sent-to-their-email.md)).*

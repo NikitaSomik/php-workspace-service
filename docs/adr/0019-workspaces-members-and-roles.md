@@ -27,6 +27,8 @@ moved the boards people had kept personally into workspaces when it made that ru
   ([0018](0018-modules-meet-through-contracts.md)). It is an ordinary workspace named
   "Personal": people can be added to it later.
 - **A member is added by the email of a registered user**, by an owner.
+  *Superseded on 2026-12-26, in #PR: a person joins by accepting an invitation, with or
+  without an account — see [0055](0055-a-person-joins-a-workspace-by-accepting-an-invitation-sent-to-their-email.md).*
 - **Removing a member and leaving are two actions.** An owner removes someone else
   (`DELETE /workspaces/{id}/members/{userId}`); any member, an owner included, leaves
   (`POST /workspaces/{id}/leave`). The row deleted is the same; who decided, who may and
@@ -56,6 +58,7 @@ moved the boards people had kept personally into workspaces when it made that ru
 
 - Adding a member by email tells an owner whether that email is registered: an unknown
   one answers `422`. Only an authenticated owner can ask; invitations would remove it.
+  *They did, on 2026-12-26, in #PR.*
 - `403` exists again, next to `404`: a stranger cannot learn that a workspace exists, a
   member learns that an action is not theirs.
 - The last owner cannot leave. Deleting a workspace is not possible yet — what happens to
