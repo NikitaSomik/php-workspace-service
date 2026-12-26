@@ -108,6 +108,11 @@ class Invitation
         return $this->status;
     }
 
+    public function isFor(string $email): bool
+    {
+        return $this->email === mb_strtolower($email);
+    }
+
     public function hasLink(InvitationToken $token): bool
     {
         return $this->linkHash === $token->hash();

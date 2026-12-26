@@ -27,6 +27,15 @@ final readonly class WorkspacePlanLimits implements PlanLimits
         }
     }
 
+    public function ensureHasPlaceForTheInvited(Uuid $workspaceId, int $members): void
+    {
+        $plan = $this->plans->planOf($workspaceId);
+
+        if ($members >= $plan->memberLimit()) {
+            throw PlanLimitExceededException::forTheInvited($plan, members: $members);
+        }
+    }
+
     public function ensureCanCreateTeamWorkspace(array $ownedTeamWorkspaceIds): void
     {
         $onFree = $this->plans->countOnFree($ownedTeamWorkspaceIds);

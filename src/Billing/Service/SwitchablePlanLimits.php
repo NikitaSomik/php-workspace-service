@@ -37,6 +37,11 @@ final readonly class SwitchablePlanLimits implements PlanLimits
         $this->apply(fn () => $this->limits->ensureHasFreePlace($workspaceId, members: $members, invitations: $invitations), ['workspace_id' => $workspaceId->toRfc4122()]);
     }
 
+    public function ensureHasPlaceForTheInvited(Uuid $workspaceId, int $members): void
+    {
+        $this->apply(fn () => $this->limits->ensureHasPlaceForTheInvited($workspaceId, members: $members), ['workspace_id' => $workspaceId->toRfc4122()]);
+    }
+
     public function ensureCanCreateTeamWorkspace(array $ownedTeamWorkspaceIds): void
     {
         $this->apply(fn () => $this->limits->ensureCanCreateTeamWorkspace($ownedTeamWorkspaceIds), []);
@@ -70,7 +75,7 @@ final readonly class SwitchablePlanLimits implements PlanLimits
         try {
             $check();
         } catch (PlanLimitExceededException $limitReached) {
-            $this->logger->info('Plan limit reached in shadow mode.', $context + $limitReached->errorMeta());
+            $this->logger->info('Plan limit reached in shadow mode.', $context + $limitReached->planUsage);
         }
     }
 }

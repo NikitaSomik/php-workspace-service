@@ -12,6 +12,12 @@ interface PlanLimits
     /** A place is taken by a member or held by an invitation that waits. */
     public function ensureHasFreePlace(Uuid $workspaceId, int $members, int $invitations): void;
 
+    /**
+     * For someone invited, whose place an invitation has held: only members count. The refusal is
+     * worded for them and does not name the plan.
+     */
+    public function ensureHasPlaceForTheInvited(Uuid $workspaceId, int $members): void;
+
     /** @param list<Uuid> $ownedTeamWorkspaceIds */
     public function ensureCanCreateTeamWorkspace(array $ownedTeamWorkspaceIds): void;
 
