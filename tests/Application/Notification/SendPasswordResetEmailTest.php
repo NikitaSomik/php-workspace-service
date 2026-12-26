@@ -190,6 +190,42 @@ final class SendPasswordResetEmailTest extends ApiTestCase
     }
 
     #[Test]
+    public function olderRequestDeliveredAfterTheNewerLinkWasUsedShouldSendNothing(): void
+    {
+        $this->askForALink();
+        $older = self::getQueuedMessages('async')[0];
+        self::getMessengerTransport('async')->reject($older);
+        $this->clock->modify('+5 minutes');
+        $this->askForALink();
+        $this->handleAsTheWorker();
+        $token = $this->tokenIn($this->lastEmail());
+        $this->post($this->route('api_auth_password_reset_set_password'), ['token' => $token, 'password' => 'plum-anchor-violet-74']);
+        self::assertResponseStatusCodeSame(204);
+
+        self::getMessengerTransport('async')->send($older);
+        $this->handleAsTheWorker();
+
+        self::assertEmailCount(1);
+        self::assertEquals([Level::Info, 'Password reset email not sent', ['user_id' => $this->user->id(), 'reason' => 'too_late']], array_last($this->logRecordsOf('notification')));
+    }
+
+    #[Test]
+    public function linkAskedForAfterOneWasUsedShouldWork(): void
+    {
+        $this->askForALink();
+        $this->handleAsTheWorker();
+        $this->post($this->route('api_auth_password_reset_set_password'), ['token' => $this->tokenIn($this->lastEmail()), 'password' => 'plum-anchor-violet-74']);
+        self::assertResponseStatusCodeSame(204);
+        $this->clock->modify('+5 minutes');
+
+        $this->askForALink();
+        $this->handleAsTheWorker();
+        $this->post($this->route('api_auth_password_reset_set_password'), ['token' => $this->tokenIn($this->lastEmail()), 'password' => 'amber-kettle-north-58']);
+
+        self::assertResponseStatusCodeSame(204);
+    }
+
+    #[Test]
     public function requestShouldBeAnsweredUntilTheLastSecondOfItsHour(): void
     {
         $this->askForALink();

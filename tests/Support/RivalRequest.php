@@ -9,11 +9,11 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\ORM\Event\PostLoadEventArgs;
 use Doctrine\ORM\Event\PrePersistEventArgs;
-use Doctrine\ORM\Event\PreRemoveEventArgs;
+use Doctrine\ORM\Event\PreUpdateEventArgs;
 
 /**
  * Plays a second request in a transaction of its own connection, in the middle of the first one:
- * after it has loaded an entity of the given class, or as it is about to save or remove one.
+ * after it has loaded an entity of the given class, or as it is about to insert or update one.
  */
 final class RivalRequest
 {
@@ -24,7 +24,7 @@ final class RivalRequest
     /** @var class-string|null */
     private ?string $beforeSaving = null;
     /** @var class-string|null */
-    private ?string $beforeRemoving = null;
+    private ?string $beforeUpdating = null;
     /** @var (\Closure(Connection): void)|null */
     private ?\Closure $transaction = null;
     private ?bool $succeeded = null;
@@ -58,9 +58,9 @@ final class RivalRequest
      * @param class-string               $entity
      * @param \Closure(Connection): void $transaction
      */
-    public function runBeforeRemoving(string $entity, \Closure $transaction): void
+    public function runBeforeUpdating(string $entity, \Closure $transaction): void
     {
-        $this->beforeRemoving = $entity;
+        $this->beforeUpdating = $entity;
         $this->transaction = $transaction;
     }
 
@@ -84,9 +84,9 @@ final class RivalRequest
         }
     }
 
-    public function preRemove(PreRemoveEventArgs $args): void
+    public function preUpdate(PreUpdateEventArgs $args): void
     {
-        if (null !== $this->beforeRemoving && $args->getObject() instanceof $this->beforeRemoving) {
+        if (null !== $this->beforeUpdating && $args->getObject() instanceof $this->beforeUpdating) {
             $this->run();
         }
     }
@@ -96,7 +96,7 @@ final class RivalRequest
         $transaction = $this->transaction;
         $this->afterLoading = null;
         $this->beforeSaving = null;
-        $this->beforeRemoving = null;
+        $this->beforeUpdating = null;
         $this->transaction = null;
 
         if (null === $transaction) {

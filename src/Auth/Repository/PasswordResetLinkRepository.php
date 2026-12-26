@@ -38,13 +38,13 @@ class PasswordResetLinkRepository extends ServiceEntityRepository
      * One statement, so that two workers sending a user's first links at once do not collide, and
      * the one that waits for the other compares with the link that the other has saved.
      *
-     * @return bool false when the user has a link that lives longer: it was asked for later
+     * @return bool false when the user has, or has used, a link that expires later: it was asked for later
      */
     public function replaceLinkUnlessNewer(int $userId, PasswordResetToken $token, \DateTimeImmutable $expiresAt): bool
     {
         return 1 === $this->getEntityManager()->getConnection()->executeStatement(
             'INSERT INTO password_reset_links (user_id, token_hash, expires_at) VALUES (:user, :hash, :expiresAt)
-             ON CONFLICT (user_id) DO UPDATE SET token_hash = EXCLUDED.token_hash, expires_at = EXCLUDED.expires_at
+             ON CONFLICT (user_id) DO UPDATE SET token_hash = EXCLUDED.token_hash, expires_at = EXCLUDED.expires_at, used_at = NULL
              WHERE password_reset_links.expires_at <= EXCLUDED.expires_at',
             ['user' => $userId, 'hash' => $token->hash(), 'expiresAt' => $expiresAt],
             ['expiresAt' => Types::DATETIMETZ_IMMUTABLE],
@@ -57,6 +57,7 @@ class PasswordResetLinkRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('l')
             ->where('l.tokenHash = :hash')
             ->andWhere('l.expiresAt > :now')
+            ->andWhere('l.usedAt IS NULL')
             ->setParameter('hash', $token->hash())
             ->setParameter('now', $now, Types::DATETIMETZ_IMMUTABLE)
             ->getQuery();

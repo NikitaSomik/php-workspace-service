@@ -9,10 +9,12 @@ use App\Auth\Entity\User;
 use App\Auth\RefreshToken\RandomRefreshTokenGenerator;
 use App\Auth\RefreshToken\RefreshTokenHash;
 use App\Tests\ApiTestCase;
+use App\Tests\Support\ReadsLogs;
 use App\Tests\Support\RivalRequest;
 use DAMA\DoctrineTestBundle\Doctrine\DBAL\StaticDriver;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Monolog\Level;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Uid\Uuid;
 
@@ -22,6 +24,8 @@ use Symfony\Component\Uid\Uuid;
  */
 final class ConcurrentPasswordResetTest extends ApiTestCase
 {
+    use ReadsLogs;
+
     private const string TOKEN = 'the-token-of-the-link';
     private const string NEW_PASSWORD = 'plum-anchor-violet-74';
 
@@ -73,7 +77,7 @@ final class ConcurrentPasswordResetTest extends ApiTestCase
         $rival = static::getContainer()->get(RivalRequest::class);
         $rival->runAfterLoading(PasswordResetLink::class, function (Connection $rival): void {
             $rival->update('users', ['password' => 'the-hash-of-the-rival'], ['id' => $this->userId]);
-            $rival->delete('password_reset_links', ['user_id' => $this->userId]);
+            $rival->update('password_reset_links', ['used_at' => (new \DateTimeImmutable())->format(\DATE_ATOM)], ['user_id' => $this->userId]);
         });
 
         $this->setPassword();
@@ -87,7 +91,7 @@ final class ConcurrentPasswordResetTest extends ApiTestCase
     public function anotherRequestShouldWaitForTheLinkBeingUsed(): void
     {
         $rival = static::getContainer()->get(RivalRequest::class);
-        $rival->runBeforeRemoving(PasswordResetLink::class, fn (Connection $rival) => $rival->delete('password_reset_links', ['user_id' => $this->userId]));
+        $rival->runBeforeUpdating(PasswordResetLink::class, fn (Connection $rival) => $rival->update('password_reset_links', ['used_at' => (new \DateTimeImmutable())->format(\DATE_ATOM)], ['user_id' => $this->userId]));
 
         $this->setPassword();
 
@@ -133,6 +137,7 @@ final class ConcurrentPasswordResetTest extends ApiTestCase
 
         self::assertTrue($rival->succeeded());
         self::assertSame('the-new-hash', $this->storedHash());
+        self::assertContainsEquals([Level::Info, 'Password hash not renewed: the password was replaced meanwhile.', ['user_id' => $this->userId]], $this->logRecordsOf('security'));
     }
 
     private function setPassword(): void

@@ -46,9 +46,11 @@ The rules it enforces now:
 - **A task is found by what it says.** Search covers the title and the description and
   puts the best match first ([0013](docs/adr/0013-task-search-postgresql-full-text.md)).
 - **A session can be ended.** Logging out ends the session of that device, and a new
-  password ends those the user has on every device, within 15 minutes at most
+  password ends those the user has on every device, within 15 minutes at most; only a
+  sign-in with the old password in the very moment of the change may keep its session
   ([0005](docs/adr/0005-revocable-sessions.md),
-  [0025](docs/adr/0025-refresh-token-families-and-reuse-detection.md)).
+  [0025](docs/adr/0025-refresh-token-families-and-reuse-detection.md),
+  [0061](docs/adr/0061-a-forgotten-password-is-replaced-through-a-link-sent-to-the-users-email.md)).
 - **A forgotten password is replaced through the user's mailbox.** A link lives for an hour
   and works once, the answer never tells whether an email has an account, and the user signs
   in with the new password themselves

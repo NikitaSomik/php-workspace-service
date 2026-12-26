@@ -21,8 +21,10 @@ flood a mailbox, or leave a thief signed in.
   SHA-256 is kept; the secret sits in the fragment of the address.
 - **A link lives for an hour from the moment it was asked for and works once.** A letter
   that is late by more than that, or than the letter of a later request, is not sent. A user
-  has at most one link: a new one replaces the old one. A link that is unknown, used, replaced
-  or expired answers `404`; a password that is refused (`422`) does not spend it.
+  has at most one link: a new one replaces the old one. A used link keeps its row until
+  then, so that the letter of an older request is still found late. A link that is unknown,
+  used, replaced or expired answers `404`; a password that is refused (`422`) does not spend
+  it.
 - **About 3 letters an hour go to one user.** Beyond that the answer is still `202`,
   nothing is sent, and the last link keeps working. Requests from one IP are limited too,
   and answer `429`, which says nothing about an account. A new password starts the user's

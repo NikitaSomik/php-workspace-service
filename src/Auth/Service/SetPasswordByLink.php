@@ -53,7 +53,7 @@ final readonly class SetPasswordByLink
                 throw new PasswordResetLinkNotFoundException();
             }
 
-            $this->em->remove($link);
+            $link->markUsed($now);
             $this->sessions->revokeAllOf($user->id(), $now);
             $user->setPassword($newHash);
             $this->eventPublisher->publish(new PasswordChanged($user->id()));
