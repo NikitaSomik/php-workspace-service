@@ -6,3 +6,15 @@ framework:
             interval: '1 hour'
             # symfony/lock is not installed; without it the limiter would fail to boot.
             lock_factory: null
+        # By IP: the answer says nothing about an account (ADR 0061).
+        password_reset_links:
+            policy: sliding_window
+            limit: 10
+            interval: '1 hour'
+            lock_factory: null
+        # By user: a stranger cannot flood a mailbox.
+        password_reset_emails:
+            policy: sliding_window
+            limit: 3
+            interval: '1 hour'
+            lock_factory: null

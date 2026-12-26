@@ -45,8 +45,9 @@ The rules it enforces now:
   missing ([0012](docs/adr/0012-synchronous-audit-log-one-transaction.md)).
 - **A task is found by what it says.** Search covers the title and the description and
   puts the best match first ([0013](docs/adr/0013-task-search-postgresql-full-text.md)).
-- **A session can be ended.** Logging out on one device ends the sessions on all of them,
-  within 15 minutes at most ([0005](docs/adr/0005-revocable-sessions.md)).
+- **A session can be ended.** Logging out ends the session of that device, within 15 minutes
+  at most ([0005](docs/adr/0005-revocable-sessions.md),
+  [0025](docs/adr/0025-refresh-token-families-and-reuse-detection.md)).
 
 - **Whoever gets a task hears about it.** The assignee is told by email, shortly after,
   unless they assigned it themselves — and not if by then the task is gone, held by someone

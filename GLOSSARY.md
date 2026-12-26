@@ -34,6 +34,14 @@ _Avoid_: seat, slot
 What a person is called on the screen; not unique, and not a way to sign in.
 _Avoid_: username, login, display name
 
+**Session**:
+One sign-in of a user on one device; it ends with a logout or its time.
+_Avoid_: login (as a noun), refresh token family (outside `Auth`)
+
+**Reset link**:
+The secret address sent to a user's email that lets them set a new password once.
+_Avoid_: recovery link, magic link
+
 **Role**:
 Owner, member or viewer: a named set of permissions in one workspace.
 _Avoid_: access level, group
