@@ -21,7 +21,8 @@ readonly class InviteDTO
 {
     public function __construct(
         #[Assert\NotBlank]
-        #[Assert\Email]
+        // The first is what registration asks; the second refuses what no email can be sent to (`a..b@example.com`).
+        #[Assert\Sequentially([new Assert\Email(), new Assert\Email(mode: Assert\Email::VALIDATION_MODE_STRICT)])]
         #[Assert\Length(max: Invitation::EMAIL_MAX_LENGTH)]
         public string $email,
 

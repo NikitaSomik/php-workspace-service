@@ -35,7 +35,7 @@ return static function (DeptracConfig $config): void {
             Ruleset::forLayer($auth)->accesses($authContract, $shared, $sharedContract),
             Ruleset::forLayer($authContract)->accesses($sharedContract),
             Ruleset::forLayer($auditLog)->accesses($shared, $sharedContract),
-            Ruleset::forLayer($notification)->accesses($taskContract, $authContract, $shared, $sharedContract),
+            Ruleset::forLayer($notification)->accesses($taskContract, $workspaceContract, $authContract, $shared, $sharedContract),
             Ruleset::forLayer($billing)->accesses($workspaceContract, $authContract, $shared, $sharedContract),
             Ruleset::forLayer($shared)->accesses($sharedContract),
             Ruleset::forLayer($sharedContract),

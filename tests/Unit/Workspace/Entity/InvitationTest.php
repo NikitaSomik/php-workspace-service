@@ -9,6 +9,7 @@ use App\Workspace\Entity\Workspace;
 use App\Workspace\Enum\InvitationStatus;
 use App\Workspace\Enum\WorkspaceRole;
 use App\Workspace\Exception\InvitationNotFoundException;
+use App\Workspace\ValueObject\InvitationToken;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
@@ -95,6 +96,32 @@ final class InvitationTest extends TestCase
         $this->expectException(InvitationNotFoundException::class);
 
         $this->invitation()->accept(new \DateTimeImmutable(self::EXPIRY));
+    }
+
+    #[Test]
+    public function declinedInvitationShouldStayDeclinedAfterItsExpiry(): void
+    {
+        $invitation = $this->invitation();
+
+        $invitation->decline(new \DateTimeImmutable(self::LAST_SECOND));
+
+        self::assertSame(InvitationStatus::DECLINED, $invitation->statusAt(new \DateTimeImmutable(self::EXPIRY)));
+    }
+
+    #[Test]
+    public function newLinkShouldReplaceTheOldOne(): void
+    {
+        $invitation = $this->invitation();
+        $first = InvitationToken::generate();
+        $second = InvitationToken::generate();
+        self::assertFalse($invitation->hasLink($first));
+
+        $invitation->replaceLink($first);
+        self::assertTrue($invitation->hasLink($first));
+
+        $invitation->replaceLink($second);
+        self::assertFalse($invitation->hasLink($first));
+        self::assertTrue($invitation->hasLink($second));
     }
 
     #[Test]

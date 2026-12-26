@@ -163,6 +163,7 @@ final class WorkspaceInvitationControllerTest extends ApiTestCase
     /** @param array<string, string> $body */
     #[Test]
     #[TestWith([['email' => 'not-an-email', 'role' => 'member'], '/email'])]
+    #[TestWith([['email' => 'a..b@example.com', 'role' => 'member'], '/email'])]
     #[TestWith([['email' => '', 'role' => 'member'], '/email'])]
     #[TestWith([['role' => 'member'], '/email'])]
     #[TestWith([['email' => 'new@example.com', 'role' => 'admin'], '/role'])]

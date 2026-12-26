@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Workspace;
 
+use App\Workspace\Contract\InvitationLinks;
 use App\Workspace\Contract\WorkspaceAccess;
 use App\Workspace\Repository\WorkspaceRepository;
+use App\Workspace\Service\ReplaceInvitationLink;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 return static function (ContainerConfigurator $di): void {
@@ -28,5 +30,6 @@ return static function (ContainerConfigurator $di): void {
             ->autoconfigure()
         ->load('App\Workspace\Contract\Signal\\', __DIR__.'/Contract/Signal/');
 
+    $di->services()->alias(InvitationLinks::class, ReplaceInvitationLink::class);
     $di->services()->alias(WorkspaceAccess::class, WorkspaceRepository::class);
 };

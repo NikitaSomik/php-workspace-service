@@ -17,7 +17,7 @@ flowchart LR
 
     member -->|uses| client
     client -->|JSON:API over HTTPS| app
-    app -->|an email to a new assignee| mail
+    app -->|an email to a new assignee<br/>or an invited person| mail
     mail -.->|delivers| member
     app -->|5 characters of a new<br/>password's SHA-1| hibp
     app -->|a workspace's customer,<br/>its subscriptions, a payment page| stripe
@@ -26,7 +26,8 @@ flowchart LR
 
 People reach the API only through a client. Three systems outside it get a call: the mail
 server, from the worker, when a task gets an assignee
-([0024](adr/0024-the-assignee-is-told-by-email-from-the-worker.md)), and Have I Been Pwned,
+([0024](adr/0024-the-assignee-is-told-by-email-from-the-worker.md)) or a person is invited
+([0057](adr/0057-the-worker-creates-an-invitations-link-as-it-sends-the-email.md)); and Have I Been Pwned,
 when someone signs up; if it does not answer, the password is accepted
 ([0026](adr/0026-new-passwords-checked-against-known-breaches.md)). Stripe takes the
 payments: an owner who buys a plan is sent to Stripe's Checkout page, and the card never
@@ -89,7 +90,7 @@ flowchart LR
     relay -->|takes committed facts<br/>from the outbox| db
     relay -->|facts| mq
     mq -->|async queue| worker
-    worker -->|reads the task and the email;<br/>keeps messages that still fail| db
+    worker -->|reads the task and the email,<br/>writes the hash of an invitation's link;<br/>keeps messages that still fail| db
     worker -->|SMTP| mail
     mq -->|stripe_events queue| stripeworker
     relay -->|signals to forget a member's access<br/>or a logged-out token| mq
@@ -225,6 +226,7 @@ flowchart TB
     Workspace -->|writes its history| AuditLog
     Notification -->|contract only| Task
     Notification -->|contract only| Auth
+    Notification -->|contract only| Workspace
     Billing -->|contract only; implements<br/>its plan limits| Workspace
     Billing -->|contract only| Auth
     Task --> Shared
@@ -243,7 +245,9 @@ only `Auth`'s contract — an interface for the current user, a lookup by email,
 emails of users by id and the registration event — and `Task` only `Workspace`'s: a member's role and a reference to
 the workspace ([0018](adr/0018-modules-meet-through-contracts.md)). `Notification` reads tasks
 and email addresses through contracts and reacts to `Task`'s events in the worker
-([0024](adr/0024-the-assignee-is-told-by-email-from-the-worker.md)). `Workspace` asks what a
+([0024](adr/0024-the-assignee-is-told-by-email-from-the-worker.md)), and asks `Workspace`'s
+contract for an invitation's link when it sends the email
+([0057](adr/0057-the-worker-creates-an-invitations-link-as-it-sends-the-email.md)). `Workspace` asks what a
 plan allows through a contract of its own, and `Billing` answers it, so `Workspace` knows
 nothing of plans ([0031](adr/0031-billing-on-stripe-by-plan-tiers.md)). `Billing` reads the
 buyer's id and email from `Auth`'s contract, asks `Workspace`'s whether a member may manage

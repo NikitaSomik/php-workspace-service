@@ -1230,6 +1230,83 @@
                 }
             }
         },
+        "/api/v1/invitations/view": {
+            "post": {
+                "tags": [
+                    "Invitation links"
+                ],
+                "summary": "See an invitation by its link",
+                "description": "Needs no account.",
+                "operationId": "post_api_invitation_view",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/InvitationTokenDTO"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The invitation",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InvitationByLinkResponseSchema"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The link leads to no invitation waiting for an answer"
+                    },
+                    "415": {
+                        "description": "Body is not sent as application/json"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/api/v1/invitations/decline": {
+            "post": {
+                "tags": [
+                    "Invitation links"
+                ],
+                "summary": "Decline an invitation by its link",
+                "description": "Needs no account. The place it held in the plan is free again.",
+                "operationId": "post_api_invitation_decline",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/InvitationTokenDTO"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "Invitation declined"
+                    },
+                    "404": {
+                        "description": "The link leads to no invitation waiting for an answer"
+                    },
+                    "415": {
+                        "description": "Body is not sent as application/json"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": []
+            }
+        },
         "/api/v1/workspaces": {
             "get": {
                 "tags": [
@@ -1442,7 +1519,7 @@
                     "Workspace invitations"
                 ],
                 "summary": "Get the invitations to a workspace",
-                "description": "Owners only. Those that wait and those that expired, newest first.",
+                "description": "Owners only. Those that wait, that were declined and that expired, newest first.",
                 "operationId": "get_api_workspace_invitation_get_all",
                 "parameters": [
                     {
@@ -2163,6 +2240,19 @@
                 },
                 "type": "object"
             },
+            "InvitationTokenDTO": {
+                "required": [
+                    "token"
+                ],
+                "properties": {
+                    "token": {
+                        "description": "What follows `#` in the link from the email",
+                        "type": "string",
+                        "example": "3f1d0c5b7a92e8463f1d0c5b7a92e8463f1d0c5b7a92e8463f1d0c5b7a92e846"
+                    }
+                },
+                "type": "object"
+            },
             "WorkspaceDTO": {
                 "required": [
                     "name"
@@ -2818,6 +2908,70 @@
                 },
                 "type": "object"
             },
+            "InvitationByLinkResource": {
+                "required": [
+                    "type",
+                    "id",
+                    "attributes"
+                ],
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "example": "workspace_invitations"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "attributes": {
+                        "required": [
+                            "workspace_name",
+                            "role",
+                            "email",
+                            "expires_at"
+                        ],
+                        "properties": {
+                            "workspace_name": {
+                                "type": "string",
+                                "example": "Mobile team"
+                            },
+                            "inviter_name": {
+                                "description": "Absent when the account is gone",
+                                "type": "string",
+                                "example": "Anna M\u00fcller"
+                            },
+                            "role": {
+                                "$ref": "#/components/schemas/WorkspaceRole"
+                            },
+                            "email": {
+                                "type": "string",
+                                "example": "colleague@example.com"
+                            },
+                            "expires_at": {
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "InvitationByLinkResponseSchema": {
+                "required": [
+                    "jsonapi",
+                    "data"
+                ],
+                "properties": {
+                    "jsonapi": {
+                        "$ref": "#/components/schemas/JsonApiObjectSchema"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/InvitationByLinkResource"
+                    }
+                },
+                "type": "object"
+            },
             "WorkspaceResource": {
                 "required": [
                     "type",
@@ -2909,6 +3063,7 @@
                 "enum": [
                     "waiting",
                     "accepted",
+                    "declined",
                     "cancelled",
                     "expired"
                 ]
@@ -3297,6 +3452,9 @@
         },
         {
             "name": "Task lifecycle"
+        },
+        {
+            "name": "Invitation links"
         },
         {
             "name": "Workspaces"

@@ -45,6 +45,12 @@ security:
             logout:
                 path: api_auth_logout
 
+        # Whoever holds an invitation's link, with or without an account: a stale access_token cookie
+        # must not block them.
+        invitation_links:
+            pattern: ^/api/v1/invitations/(view|decline)$
+            security: false
+
         # Called by Meet and Transcript over the private network, never by a browser: a service
         # token in the Authorization header, and no cookie counts here.
         internal:

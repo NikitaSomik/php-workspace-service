@@ -131,6 +131,7 @@ flowchart LR
     Workspace -->|writes its history| AuditLog
     Notification -->|contract only| Task
     Notification -->|contract only| Auth
+    Notification -->|contract only| Workspace
     Billing -->|contract only| Workspace
     Billing -->|contract only| Auth
 ```
