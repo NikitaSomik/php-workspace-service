@@ -27,9 +27,20 @@ final class InvitationRepository extends ServiceEntityRepository
         parent::__construct($registry, Invitation::class);
     }
 
-    public function findInWorkspace(Uuid $workspaceId, Uuid $invitationId): ?Invitation
+    /** For changing it: the purge deletes without the workspace's lock, so the invitation is locked as well. */
+    public function findInWorkspaceLockingIt(Uuid $workspaceId, Uuid $invitationId): ?Invitation
     {
-        return $this->findOneBy(['id' => $invitationId, 'workspace' => $workspaceId]);
+        /** @var Invitation|null $invitation */
+        $invitation = $this->createQueryBuilder('i')
+            ->where('i.id = :invitationId')
+            ->andWhere('i.workspace = :workspaceId')
+            ->setParameter('invitationId', $invitationId, UuidType::NAME)
+            ->setParameter('workspaceId', $workspaceId, UuidType::NAME)
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getOneOrNullResult();
+
+        return $invitation;
     }
 
     public function findByLink(InvitationToken $token): ?Invitation
@@ -78,6 +89,17 @@ final class InvitationRepository extends ServiceEntityRepository
             ->getOneOrNullResult();
 
         return $invitation;
+    }
+
+    /** One without an end was not answered, or ended before the end was stored: its expiry is the date. */
+    public function deleteEndedBefore(\DateTimeImmutable $date): int
+    {
+        return $this->createQueryBuilder('i')
+            ->delete()
+            ->where('COALESCE(i.endedAt, i.expiresAt) < :date')
+            ->setParameter('date', $date, Types::DATETIMETZ_IMMUTABLE)
+            ->getQuery()
+            ->execute();
     }
 
     public function countWaiting(Uuid $workspaceId, \DateTimeImmutable $now): int

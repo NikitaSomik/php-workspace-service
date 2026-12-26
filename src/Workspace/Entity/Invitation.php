@@ -43,6 +43,10 @@ class Invitation
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
     private \DateTimeImmutable $expiresAt;
 
+    /** When it was accepted, declined or cancelled; one that expired ended at its expiry. */
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $endedAt = null;
+
     /** SHA-256 of the token in the link; null until the email is sent. */
     #[ORM\Column(length: 64, nullable: true)]
     private ?string $linkHash = null;
@@ -169,20 +173,17 @@ class Invitation
 
     public function accept(\DateTimeImmutable $now): void
     {
-        $this->ensureWaiting($now);
-        $this->status = InvitationStatus::ACCEPTED;
+        $this->endAs(InvitationStatus::ACCEPTED, $now);
     }
 
     public function decline(\DateTimeImmutable $now): void
     {
-        $this->ensureWaiting($now);
-        $this->status = InvitationStatus::DECLINED;
+        $this->endAs(InvitationStatus::DECLINED, $now);
     }
 
     public function cancel(\DateTimeImmutable $now): void
     {
-        $this->ensureWaiting($now);
-        $this->status = InvitationStatus::CANCELLED;
+        $this->endAs(InvitationStatus::CANCELLED, $now);
     }
 
     /** Lets the email be invited again: an email has one invitation stored as waiting. It can no longer be sent again. */
@@ -208,6 +209,13 @@ class Invitation
         }
 
         return $this->messageCount + 1;
+    }
+
+    private function endAs(InvitationStatus $status, \DateTimeImmutable $now): void
+    {
+        $this->ensureWaiting($now);
+        $this->status = $status;
+        $this->endedAt = $now;
     }
 
     private function ensureWaiting(\DateTimeImmutable $now): void

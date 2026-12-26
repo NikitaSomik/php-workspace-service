@@ -39,7 +39,7 @@ final readonly class SendInvitationAgain
         return $this->em->wrapInTransaction(function () use ($workspace, $invitationId, $senderId): Invitation {
             // The invitation is read after the lock: it may have ended meanwhile, or another may take the last place.
             $this->em->lock($workspace, LockMode::PESSIMISTIC_WRITE);
-            $invitation = $this->invitations->findInWorkspace($workspace->getId(), $invitationId);
+            $invitation = $this->invitations->findInWorkspaceLockingIt($workspace->getId(), $invitationId);
 
             if (null === $invitation) {
                 throw new InvitationNotFoundException();
