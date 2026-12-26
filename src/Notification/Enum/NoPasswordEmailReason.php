@@ -7,9 +7,9 @@ namespace App\Notification\Enum;
 use Psr\Log\LogLevel;
 
 /**
- * Why the worker sent no reset link, as its log record says (ADR 0048).
+ * Why the worker sent no email about a password, as its log record says (ADR 0048).
  */
-enum NoPasswordResetEmailReason: string
+enum NoPasswordEmailReason: string
 {
     case USER_GONE = 'user_gone';
     case TOO_LATE = 'too_late';

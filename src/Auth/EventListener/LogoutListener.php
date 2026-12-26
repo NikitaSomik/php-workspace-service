@@ -38,9 +38,7 @@ final readonly class LogoutListener
     private function logoutResponse(): JsonApiResponse
     {
         $response = JsonApiResponse::noContent();
-        $response->headers->setCookie($this->cookieFactory->clearJwtCookie());
-        $response->headers->setCookie($this->cookieFactory->clearRefreshCookie());
-        $response->headers->set('Clear-Site-Data', '"cookies"');
+        $this->cookieFactory->clearCookiesOn($response);
 
         return $response;
     }

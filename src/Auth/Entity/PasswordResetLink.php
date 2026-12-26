@@ -27,4 +27,9 @@ final class PasswordResetLink
         private \DateTimeImmutable $expiresAt,
     ) {
     }
+
+    public function getUser(): User
+    {
+        return $this->user;
+    }
 }

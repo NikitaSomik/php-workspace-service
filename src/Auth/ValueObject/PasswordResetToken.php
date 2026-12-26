@@ -21,6 +21,11 @@ final readonly class PasswordResetToken
         return new self(bin2hex(random_bytes(32)));
     }
 
+    public static function fromPlain(#[\SensitiveParameter] string $token): self
+    {
+        return new self($token);
+    }
+
     public function hash(): string
     {
         return hash('sha256', $this->value);

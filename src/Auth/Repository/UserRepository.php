@@ -9,6 +9,7 @@ use App\Auth\Contract\UserIdentity;
 use App\Auth\Entity\User;
 use App\Auth\ValueObject\Email;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bridge\Doctrine\Security\User\UserLoaderInterface;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
@@ -37,8 +38,19 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
             throw new UnsupportedUserException(sprintf('Instances of "%s" are not supported.', $user::class));
         }
 
-        $user->setPassword($newHashedPassword);
-        $this->getEntityManager()->flush();
+        // Only over the hash that was checked: a password replaced meanwhile must not be undone.
+        $this->createQueryBuilder('u')
+            ->update()
+            ->set('u.password', ':renewedHash')
+            ->set('u.updatedAt', ':now')
+            ->where('u.id = :id')
+            ->andWhere('u.password = :checkedHash')
+            ->setParameter('renewedHash', $newHashedPassword)
+            ->setParameter('now', new \DateTimeImmutable(), Types::DATETIMETZ_IMMUTABLE)
+            ->setParameter('id', $user->id())
+            ->setParameter('checkedHash', $user->getPassword())
+            ->getQuery()
+            ->execute();
     }
 
     public function findIdByEmail(string $email): ?int

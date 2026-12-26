@@ -49,6 +49,8 @@ still open.
   are that cost being paid.
 - Features a provider has out of the box do not exist here: password reset, email
   verification, multi-factor authentication, social login, single sign-on.
+  *Changed on 2026-12-26, in #210: a forgotten password is replaced through a link
+  ([0061](0061-a-forgotten-password-is-replaced-through-a-link-sent-to-the-users-email.md)).*
 - Revisit when one of those becomes a requirement — above all SSO across several
   applications, MFA, customers bringing their own identity provider, or third-party
   applications that need to act on a user's behalf, which is what OAuth 2.0 delegation

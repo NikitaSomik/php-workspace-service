@@ -1,8 +1,8 @@
 # 0061. A forgotten password is replaced through a link sent to the user's email
 
-- Status: proposed
-- Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
-- Implemented in: #PR
+- Status: accepted
+- Date: 2026-12-26
+- Implemented in: #209, #210
 
 ## Context
 
@@ -25,7 +25,8 @@ flood a mailbox, or leave a thief signed in.
   or expired answers `404`; a password that is refused (`422`) does not spend it.
 - **About 3 letters an hour go to one user.** Beyond that the answer is still `202`,
   nothing is sent, and the last link keeps working. Requests from one IP are limited too,
-  and answer `429`, which says nothing about an account.
+  and answer `429`, which says nothing about an account. A new password starts the user's
+  count anew: an owner told of a change they did not make can ask for a link at once.
 - **The new password passes the checks of registration**
   ([0026](0026-new-passwords-checked-against-known-breaches.md)).
 - **A new password ends every session of the user**, on all devices, in the same
@@ -69,6 +70,10 @@ flood a mailbox, or leave a thief signed in.
 - A stranger can make us send a user 3 letters an hour. Revisit the number if users complain.
 - The limit is Symfony's sliding window without a lock: it lets a fourth letter through now
   and then. It guards a mailbox, not money.
+- A sign-in with the old password in the very moment it is replaced may keep its session: it
+  checked the password before the change and stored its session after. Closing it takes a lock
+  in every sign-in. It cannot bring the old password back: a sign-in renews an outdated hash
+  only while the stored one is the one it checked.
 - `Notification` changes a row of `Auth` through its contract, as it does with an
   invitation's link.
 - Revisit the 15 minutes left to an access token with the first stolen account, or when the
