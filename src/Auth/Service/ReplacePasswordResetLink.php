@@ -30,7 +30,10 @@ final readonly class ReplacePasswordResetLink implements PasswordResetLinks
         }
 
         $token = PasswordResetToken::generate();
-        $this->links->replaceLinkOf($userId, $token, $expiresAt);
+
+        if (!$this->links->replaceLinkUnlessNewer($userId, $token, $expiresAt)) {
+            return null;
+        }
 
         return new IssuedPasswordResetLink(token: $token->value, expiresAt: $expiresAt);
     }

@@ -170,6 +170,26 @@ final class SendPasswordResetEmailTest extends ApiTestCase
     }
 
     #[Test]
+    public function olderRequestDeliveredLateShouldNotReplaceTheLinkOfANewerOne(): void
+    {
+        $this->askForALink();
+        $older = self::getQueuedMessages('async')[0];
+        self::getMessengerTransport('async')->reject($older);
+        $this->clock->modify('+50 minutes');
+        $this->askForALink();
+        $this->handleAsTheWorker();
+        $links = $this->storedLinks();
+        self::assertSame([$this->linkOf($this->tokenIn($this->lastEmail()), '2026-12-26 11:50:00')], $links);
+
+        self::getMessengerTransport('async')->send($older);
+        $this->handleAsTheWorker();
+
+        self::assertEmailCount(1);
+        self::assertSame($links, $this->storedLinks());
+        self::assertEquals([Level::Info, 'Password reset email not sent', ['user_id' => $this->user->id(), 'reason' => 'too_late']], array_last($this->logRecordsOf('notification')));
+    }
+
+    #[Test]
     public function requestShouldBeAnsweredUntilTheLastSecondOfItsHour(): void
     {
         $this->askForALink();

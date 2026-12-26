@@ -9,7 +9,8 @@ interface PasswordResetLinks
     /**
      * Gives the user a new link; the previous one stops working.
      *
-     * @return IssuedPasswordResetLink|null null when the link asked for then would have expired by now
+     * @return IssuedPasswordResetLink|null null when it is too late for this request: its link would
+     *                                      have expired by now, or a later request has been answered
      */
     public function replaceLinkOf(int $userId, \DateTimeImmutable $requestedAt): ?IssuedPasswordResetLink;
 }
