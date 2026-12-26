@@ -7,6 +7,7 @@ namespace App\Workspace\Repository;
 use App\Shared\Http\PageQueryDTO;
 use App\Workspace\Entity\Invitation;
 use App\Workspace\Enum\InvitationStatus;
+use App\Workspace\ValueObject\InvitationToken;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
@@ -18,7 +19,7 @@ use Symfony\Component\Uid\Uuid;
  */
 final class InvitationRepository extends ServiceEntityRepository
 {
-    private const array LISTED = [InvitationStatus::WAITING, InvitationStatus::EXPIRED];
+    private const array LISTED = [InvitationStatus::WAITING, InvitationStatus::DECLINED, InvitationStatus::EXPIRED];
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -28,6 +29,11 @@ final class InvitationRepository extends ServiceEntityRepository
     public function findInWorkspace(Uuid $workspaceId, Uuid $invitationId): ?Invitation
     {
         return $this->findOneBy(['id' => $invitationId, 'workspace' => $workspaceId]);
+    }
+
+    public function findByLink(InvitationToken $token): ?Invitation
+    {
+        return $this->findOneBy(['linkHash' => $token->hash()]);
     }
 
     /** The one invitation of an email that nobody has ended; its expiry may have passed. */

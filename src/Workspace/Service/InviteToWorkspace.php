@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Workspace\Service;
 
 use App\Auth\Contract\UserDirectory;
+use App\Shared\Messaging\EventPublisher;
+use App\Workspace\Contract\InvitationSent;
 use App\Workspace\Contract\PlanLimits;
 use App\Workspace\Entity\Invitation;
 use App\Workspace\Entity\Workspace;
@@ -31,6 +33,7 @@ final readonly class InviteToWorkspace
         private WorkspaceRepository $workspaces,
         private InvitationRepository $invitations,
         private PlanLimits $planLimits,
+        private EventPublisher $eventPublisher,
     ) {
     }
 
@@ -64,6 +67,12 @@ final readonly class InviteToWorkspace
                 workspaceName: $workspace->getName(),
                 invitationId: $invitation->getId()->toRfc4122(),
                 role: $role,
+                actorId: $inviterId,
+            ));
+
+            $this->eventPublisher->publish(new InvitationSent(
+                invitationId: $invitation->getId(),
+                workspaceId: $workspace->getId(),
                 actorId: $inviterId,
             ));
 

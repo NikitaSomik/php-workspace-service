@@ -9,6 +9,7 @@ use App\Fixtures\Auth\UserFactory;
 use App\Workspace\Entity\Invitation;
 use App\Workspace\Entity\Workspace;
 use App\Workspace\Enum\WorkspaceRole;
+use App\Workspace\ValueObject\InvitationToken;
 use Symfony\Component\Uid\Uuid;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
@@ -39,6 +40,13 @@ final class InvitationFactory extends PersistentObjectFactory
     public function expired(): static
     {
         return $this->with(['createdAt' => new \DateTimeImmutable('-8 days')]);
+    }
+
+    public function withLink(string $token): static
+    {
+        return $this->afterInstantiate(static function (Invitation $invitation) use ($token): void {
+            $invitation->replaceLink(InvitationToken::fromPlain($token));
+        });
     }
 
     #[\Override]

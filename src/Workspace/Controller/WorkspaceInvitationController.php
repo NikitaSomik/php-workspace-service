@@ -53,7 +53,7 @@ final class WorkspaceInvitationController extends AbstractController
 
     #[Route('', name: 'get_all', methods: ['GET'])]
     #[IsGranted(WorkspaceVoter::MANAGE, subject: 'workspace')]
-    #[OA\Get(summary: 'Get the invitations to a workspace', description: 'Owners only. Those that wait and those that expired, newest first.')]
+    #[OA\Get(summary: 'Get the invitations to a workspace', description: 'Owners only. Those that wait, that were declined and that expired, newest first.')]
     #[OA\Parameter(name: 'page', in: 'query', schema: new OA\Schema(properties: [new OA\Property(property: 'number', type: 'integer', default: 1, maximum: PageQueryDTO::MAX_NUMBER, minimum: 1, example: 1), new OA\Property(property: 'size', type: 'integer', default: 20, maximum: 100, minimum: 1, example: 20)], type: 'object'), style: 'deepObject', explode: true)]
     #[OA\Response(response: 403, description: 'The user is a member but not an owner')]
     #[OA\Response(response: 200, description: 'Paginated list of invitations', content: new JsonApiContent(ref: new Model(type: InvitationCollectionResponseSchema::class)))]

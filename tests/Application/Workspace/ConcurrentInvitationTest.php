@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Application\Workspace;
 
+use App\AuditLog\Entity\AuditLog;
 use App\Auth\Repository\UserRepository;
 use App\Tests\ApiTestCase;
 use App\Tests\Support\RivalRequest;
+use App\Workspace\Contract\InvitationLinks;
 use App\Workspace\Entity\Invitation;
 use App\Workspace\Entity\Workspace;
 use DAMA\DoctrineTestBundle\Doctrine\DBAL\StaticDriver;
@@ -21,6 +23,8 @@ use Symfony\Component\Uid\Uuid;
  */
 final class ConcurrentInvitationTest extends ApiTestCase
 {
+    private const string TOKEN = 'the-token-of-the-link';
+
     private static ?Connection $committed = null;
     private int $ownerId;
     private string $workspaceId;
@@ -129,6 +133,63 @@ final class ConcurrentInvitationTest extends ApiTestCase
         self::assertResponseStatusCodeSame(204);
     }
 
+    #[Test]
+    public function declineOfAnInvitationCancelledByAnotherRequestMeanwhileShouldReturn404(): void
+    {
+        $invitationId = $this->insertInvitation($this->committed());
+        $rival = static::getContainer()->get(RivalRequest::class);
+        $rival->runAfterLoading(Invitation::class, fn (Connection $rival) => $this->cancelInvitation($rival, $invitationId));
+
+        $this->decline();
+
+        self::assertTrue($rival->succeeded());
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    #[Test]
+    public function declineByALinkReplacedMeanwhileShouldReturn404(): void
+    {
+        $invitationId = $this->insertInvitation($this->committed());
+        $rival = static::getContainer()->get(RivalRequest::class);
+        $rival->runAfterLoading(Invitation::class, static fn (Connection $rival) => $rival->update('workspace_invitations', ['link_hash' => hash('sha256', 'newer')], ['id' => $invitationId]));
+
+        $this->decline();
+
+        self::assertTrue($rival->succeeded());
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    #[Test]
+    public function anotherRequestShouldWaitForTheInvitationBeingDeclined(): void
+    {
+        $invitationId = $this->insertInvitation($this->committed());
+        $rival = static::getContainer()->get(RivalRequest::class);
+        $rival->runBeforeSaving(AuditLog::class, fn (Connection $rival) => $this->cancelInvitation($rival, $invitationId));
+
+        $this->decline();
+
+        self::assertFalse($rival->succeeded());
+        self::assertResponseStatusCodeSame(204);
+    }
+
+    #[Test]
+    public function cancelShouldWaitForTheLinkBeingReplaced(): void
+    {
+        $invitationId = $this->insertInvitation($this->committed());
+        $rival = static::getContainer()->get(RivalRequest::class);
+        $rival->runAfterLoading(Invitation::class, fn (Connection $rival) => $this->cancelInvitation($rival, $invitationId));
+
+        $link = static::getContainer()->get(InvitationLinks::class)->replaceLinkOf(Uuid::fromString($invitationId));
+
+        self::assertFalse($rival->succeeded());
+        self::assertNotNull($link);
+    }
+
+    private function decline(): void
+    {
+        $this->post($this->route('api_invitation_decline'), ['token' => self::TOKEN]);
+    }
+
     private function cancel(string $invitationId): void
     {
         $this->delete($this->route('api_workspace_invitation_cancel', ['id' => $this->workspaceId, 'invitationId' => $invitationId]));
@@ -166,6 +227,7 @@ final class ConcurrentInvitationTest extends ApiTestCase
             'role' => 'member',
             'inviter_id' => $this->ownerId,
             'status' => 'waiting',
+            'link_hash' => 'new@example.com' === $email ? hash('sha256', self::TOKEN) : null,
             'created_at' => (new \DateTimeImmutable())->format(\DATE_ATOM),
             'expires_at' => (new \DateTimeImmutable('+7 days'))->format(\DATE_ATOM),
         ]);

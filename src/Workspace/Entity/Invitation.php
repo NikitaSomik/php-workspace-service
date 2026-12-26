@@ -8,6 +8,7 @@ use App\Workspace\Enum\InvitationStatus;
 use App\Workspace\Enum\WorkspaceRole;
 use App\Workspace\Exception\InvitationNotFoundException;
 use App\Workspace\Repository\InvitationRepository;
+use App\Workspace\ValueObject\InvitationToken;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
@@ -16,6 +17,7 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Entity(repositoryClass: InvitationRepository::class)]
 #[ORM\Table(name: 'workspace_invitations')]
 #[ORM\UniqueConstraint(name: 'uniq_workspace_invitations_workspace_email_waiting', columns: ['workspace_id', 'email'], options: ['where' => "((status)::text = 'waiting'::text)"])]
+#[ORM\UniqueConstraint(name: 'uniq_workspace_invitations_link_hash', columns: ['link_hash'])]
 #[ORM\Index(name: 'idx_workspace_invitations_workspace_created', columns: ['workspace_id', 'created_at', 'id'])]
 class Invitation
 {
@@ -33,6 +35,10 @@ class Invitation
 
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
     private \DateTimeImmutable $expiresAt;
+
+    /** SHA-256 of the token in the link; null until the email is sent. */
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $linkHash = null;
 
     public function __construct(
         #[ORM\Id]
@@ -102,10 +108,26 @@ class Invitation
         return $this->status;
     }
 
+    public function hasLink(InvitationToken $token): bool
+    {
+        return $this->linkHash === $token->hash();
+    }
+
+    public function replaceLink(InvitationToken $token): void
+    {
+        $this->linkHash = $token->hash();
+    }
+
     public function accept(\DateTimeImmutable $now): void
     {
         $this->ensureWaiting($now);
         $this->status = InvitationStatus::ACCEPTED;
+    }
+
+    public function decline(\DateTimeImmutable $now): void
+    {
+        $this->ensureWaiting($now);
+        $this->status = InvitationStatus::DECLINED;
     }
 
     public function cancel(\DateTimeImmutable $now): void
