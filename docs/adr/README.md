@@ -88,7 +88,7 @@ Statuses:
 | [0052](0052-the-mutation-score-of-main-is-published-from-a-full-run-after-each-merge.md) | The mutation score of `main` is published as a badge, from a run over the whole code after each merge | accepted | 2026-12-13 |
 | [0053](0053-a-pull-request-is-audited-only-when-it-changes-the-dependencies.md) | A pull request is audited only when it changes the dependencies, and Dependabot brings the fix every day | accepted | 2026-12-21 |
 | [0054](0054-one-s3-storage-serves-the-platform-from-the-monoliths-compose.md) | One S3 storage serves the whole platform, run by the monolith's compose, with a bucket for each kind of file | accepted | 2026-12-23 |
-| [0055](0055-a-person-joins-a-workspace-by-accepting-an-invitation-sent-to-their-email.md) | A person joins a workspace by accepting an invitation sent to their email | proposed | |
+| [0055](0055-a-person-joins-a-workspace-by-accepting-an-invitation-sent-to-their-email.md) | A person joins a workspace by accepting an invitation sent to their email | accepted | 2026-12-26 |
 | [0056](0056-an-invitation-holds-a-place-in-the-plan-until-it-ends.md) | An invitation holds a place in the plan until it ends | accepted | 2026-12-26 |
 | [0057](0057-the-worker-creates-an-invitations-link-as-it-sends-the-email.md) | The worker creates an invitation's link as it sends the email, and only its hash is kept | accepted | 2026-12-26 |
 | [0058](0058-a-user-has-a-name-teammates-see-it-and-only-owners-see-the-email.md) | A user has a name: teammates see it, and only owners see the email | accepted | 2026-12-25 |

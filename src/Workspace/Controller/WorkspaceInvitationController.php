@@ -108,7 +108,7 @@ final class WorkspaceInvitationController extends AbstractController
     #[OA\Parameter(name: 'invitationId', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))]
     #[OA\Response(response: 403, description: 'The user is a member but not an owner, or the invitation has expired and members and waiting invitations take all the places of the plan (`plan_limit_exceeded`)')]
     #[OA\Response(response: 200, description: 'The invitation, with its new expiry', content: new JsonApiContent(ref: new Model(type: InvitationResponseSchema::class)))]
-    #[OA\Response(response: 404, description: 'Workspace not found, or the user is not a member of it; or it has no such invitation, or that one was accepted, declined or cancelled, or expired and its email was invited again or added since')]
+    #[OA\Response(response: 404, description: 'Workspace not found, or the user is not a member of it; or it has no such invitation, or that one was accepted, declined or cancelled, or expired and its email was invited again since')]
     #[OA\Response(response: 429, description: 'The email got 4 messages from this workspace with less than 7 days between any two and did not accept (`invitation_emails_exhausted`), or 100 invitations the user sent in the last 24 hours are not accepted (`unanswered_invitations`)', headers: [new OA\Header(header: 'Retry-After', description: 'Seconds to wait before asking again', schema: new OA\Schema(type: 'integer'))])]
     public function sendAgain(Uuid $invitationId, #[ValueResolver(MemberWorkspaceValueResolver::class)] Workspace $workspace, #[CurrentUser] AuthenticatedUser $user): JsonResponse
     {

@@ -1,8 +1,8 @@
 # 0055. A person joins a workspace by accepting an invitation sent to their email
 
-- Status: proposed
-- Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
-- Implemented in: #PR
+- Status: accepted
+- Date: 2026-12-26
+- Implemented in: #199, #201, #203, #204, #PR
 
 ## Context
 

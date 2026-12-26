@@ -10,13 +10,11 @@ use App\Shared\Api\JsonApiResponse;
 use App\Shared\Api\ResourceCollection;
 use App\Workspace\Api\Documentation\MemberCollectionResponseSchema;
 use App\Workspace\Api\Documentation\MemberResponseSchema;
-use App\Workspace\DTO\AddMemberDTO;
 use App\Workspace\DTO\ChangeMemberRoleDTO;
 use App\Workspace\Entity\Workspace;
 use App\Workspace\Resource\MemberResource;
 use App\Workspace\Security\MemberWorkspaceValueResolver;
 use App\Workspace\Security\WorkspaceVoter;
-use App\Workspace\Service\AddMember;
 use App\Workspace\Service\ChangeMemberRole;
 use App\Workspace\Service\RemoveMember;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -40,7 +38,6 @@ final class WorkspaceMemberController extends AbstractController
 {
     public function __construct(
         private readonly MemberResource $memberResource,
-        private readonly AddMember $addMember,
         private readonly ChangeMemberRole $changeMemberRole,
         private readonly RemoveMember $removeMember,
     ) {
@@ -55,22 +52,6 @@ final class WorkspaceMemberController extends AbstractController
             items: $this->memberResource->toItems($workspace->getMembers(), $user->id()),
             links: ['self' => $this->generateUrl('api_workspace_member_get_all', ['id' => $workspace->getId()->toRfc4122()])],
         ));
-    }
-
-    #[Route('', name: 'add', methods: ['POST'])]
-    #[IsGranted(WorkspaceVoter::MANAGE, subject: 'workspace')]
-    #[OA\Post(summary: 'Add a registered user to a workspace', description: 'Owners only.')]
-    #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: new Model(type: AddMemberDTO::class)))]
-    #[OA\Response(response: 201, description: 'Member added', headers: [new OA\Header(header: 'Location', description: 'URL of the new member', schema: new OA\Schema(type: 'string'))], content: new JsonApiContent(ref: new Model(type: MemberResponseSchema::class)))]
-    #[OA\Response(response: 403, description: 'The user is a member but not an owner, or members and waiting invitations take all the places of the plan (`plan_limit_exceeded`)')]
-    #[OA\Response(response: 409, description: 'The user is already a member')]
-    #[OA\Response(response: 415, description: 'Body is not sent as application/json')]
-    #[OA\Response(response: 422, description: 'Invalid body, or no user is registered with this email')]
-    public function add(#[MapRequestPayload(acceptFormat: 'json')] AddMemberDTO $dto, #[ValueResolver(MemberWorkspaceValueResolver::class)] Workspace $workspace, #[CurrentUser] AuthenticatedUser $user): JsonResponse
-    {
-        $membership = $this->addMember->handle($workspace, $dto->email, $dto->role(), $user->id());
-
-        return JsonApiResponse::created($this->memberResource->toItem($membership, $user->id()), $this->memberResource->selfUrl($membership));
     }
 
     #[Route('/{userId}', name: 'get', methods: ['GET'])]

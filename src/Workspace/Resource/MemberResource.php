@@ -83,7 +83,7 @@ final readonly class MemberResource
         );
     }
 
-    public function selfUrl(Membership $membership): string
+    private function selfUrl(Membership $membership): string
     {
         return $this->urls->generate('api_workspace_member_get', [
             'id' => $membership->getWorkspace()->getId()->toRfc4122(),

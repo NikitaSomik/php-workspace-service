@@ -1756,7 +1756,7 @@
                         }
                     },
                     "404": {
-                        "description": "Workspace not found, or the user is not a member of it; or it has no such invitation, or that one was accepted, declined or cancelled, or expired and its email was invited again or added since"
+                        "description": "Workspace not found, or the user is not a member of it; or it has no such invitation, or that one was accepted, declined or cancelled, or expired and its email was invited again since"
                     },
                     "429": {
                         "description": "The email got 4 messages from this workspace with less than 7 days between any two and did not accept (`invitation_emails_exhausted`), or 100 invitations the user sent in the last 24 hours are not accepted (`unanswered_invitations`)",
@@ -1851,74 +1851,6 @@
                                 }
                             }
                         }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/UnauthorizedError"
-                    },
-                    "404": {
-                        "description": "Workspace not found, or the user is not a member of it"
-                    }
-                }
-            },
-            "post": {
-                "tags": [
-                    "Workspace members"
-                ],
-                "summary": "Add a registered user to a workspace",
-                "description": "Owners only.",
-                "operationId": "post_api_workspace_member_add",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid",
-                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/AddMemberDTO"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "201": {
-                        "description": "Member added",
-                        "headers": {
-                            "Location": {
-                                "description": "URL of the new member",
-                                "schema": {
-                                    "type": "string"
-                                }
-                            }
-                        },
-                        "content": {
-                            "application/vnd.api+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/MemberResponseSchema"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "The user is a member but not an owner, or members and waiting invitations take all the places of the plan (`plan_limit_exceeded`)"
-                    },
-                    "409": {
-                        "description": "The user is already a member"
-                    },
-                    "415": {
-                        "description": "Body is not sent as application/json"
-                    },
-                    "422": {
-                        "description": "Invalid body, or no user is registered with this email"
                     },
                     "401": {
                         "$ref": "#/components/responses/UnauthorizedError"
@@ -2415,22 +2347,6 @@
                         "format": "email",
                         "example": "colleague@example.com",
                         "maxLength": 180
-                    },
-                    "role": {
-                        "$ref": "#/components/schemas/WorkspaceRole"
-                    }
-                },
-                "type": "object"
-            },
-            "AddMemberDTO": {
-                "required": [
-                    "email"
-                ],
-                "properties": {
-                    "email": {
-                        "type": "string",
-                        "format": "email",
-                        "example": "colleague@example.com"
                     },
                     "role": {
                         "$ref": "#/components/schemas/WorkspaceRole"

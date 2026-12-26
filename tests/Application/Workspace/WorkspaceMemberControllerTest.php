@@ -12,8 +12,6 @@ use App\Fixtures\Workspace\WorkspaceFactory;
 use App\Tests\ApiTestCase;
 use App\Workspace\Entity\Workspace;
 use App\Workspace\Enum\WorkspaceRole;
-use App\Workspace\Exception\MemberAlreadyExistsException;
-use App\Workspace\Service\AddMember;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -181,65 +179,15 @@ final class WorkspaceMemberControllerTest extends ApiTestCase
     }
 
     #[Test]
-    public function addShouldMakeARegisteredUserAMember(): void
+    public function addingAMemberDirectlyShouldReturn405(): void
     {
         $workspace = $this->ownedWorkspace();
 
-        $response = $this->post($this->members($workspace), ['email' => 'Colleague@Example.com']);
-        $data = $this->jsonData($response);
+        $this->post($this->members($workspace), ['email' => 'colleague@example.com', 'role' => 'member']);
 
-        self::assertResponseStatusCodeSame(201);
-        self::assertResponseHeaderSame('Location', $this->member($workspace, $this->colleague));
-        self::assertSame($this->member($workspace, $this->colleague), $data['links']['self']);
-        self::assertSame('workspace_members', $data['type']);
-        self::assertSame('member', $data['attributes']['role']);
-        self::assertSame($this->colleague->getName(), $data['attributes']['name']);
-        self::assertSame('colleague@example.com', $data['attributes']['email']);
-        self::assertSame(['type' => 'users', 'id' => (string) $this->colleague->id()], $data['relationships']['user']['data']);
-        self::assertSame(
-            [sprintf('Added user %d to workspace "Mobile team" as member', $this->colleague->id())],
-            $this->auditMessages($workspace),
-        );
-    }
-
-    #[Test]
-    public function addWhenNobodyIsRegisteredWithTheEmailShouldReturn422(): void
-    {
-        $response = $this->post($this->members($this->ownedWorkspace()), ['email' => 'nobody@example.com', 'role' => 'viewer']);
-
-        self::assertResponseStatusCodeSame(422);
-        self::assertSame('No user is registered with this email.', $this->json($response)['errors'][0]['detail']);
-    }
-
-    #[Test]
-    public function addOfSomeoneWhoIsAlreadyAMemberShouldReturn409(): void
-    {
-        $response = $this->post($this->members($this->ownedWorkspace(WorkspaceRole::VIEWER)), ['email' => 'colleague@example.com']);
-
-        self::assertResponseStatusCodeSame(409);
-        self::assertSame('This user is already a member of the workspace.', $this->json($response)['errors'][0]['detail']);
-    }
-
-    #[Test]
-    #[TestWith([['email' => 'not-an-email']])]
-    #[TestWith([['email' => 'colleague@example.com', 'role' => 'admin']])]
-    public function addWithAnInvalidBodyShouldReturn422(array $body): void
-    {
-        $this->post($this->members($this->ownedWorkspace()), $body);
-
-        self::assertResponseStatusCodeSame(422);
-    }
-
-    #[Test]
-    #[TestWith([WorkspaceRole::MEMBER])]
-    #[TestWith([WorkspaceRole::VIEWER])]
-    public function addByAMemberWhoIsNotAnOwnerShouldReturn403(WorkspaceRole $role): void
-    {
-        UserFactory::createOne(['email' => 'third@example.com']);
-
-        $this->post($this->members($this->workspaceOfTheColleague($role)), ['email' => 'third@example.com']);
-
-        self::assertResponseStatusCodeSame(403);
+        self::assertResponseStatusCodeSame(405);
+        self::assertResponseHeaderSame('Allow', 'GET');
+        self::assertSame([(string) $this->user->id() => 'owner'], $this->roles($this->get($this->members($workspace))));
     }
 
     #[Test]
@@ -311,6 +259,8 @@ final class WorkspaceMemberControllerTest extends ApiTestCase
         $data = $this->jsonData($this->get($this->member($workspace, $this->colleague)));
 
         self::assertResponseStatusCodeSame(200);
+        self::assertSame('workspace_members', $data['type']);
+        self::assertSame($this->member($workspace, $this->colleague), $data['links']['self']);
         self::assertSame('viewer', $data['attributes']['role']);
         self::assertSame($workspace->getMember($this->colleague->id())->getJoinedAt()->format(\DATE_ATOM), $data['attributes']['joined_at']);
         self::assertSame(['type' => 'users', 'id' => (string) $this->colleague->id()], $data['relationships']['user']['data']);
@@ -400,21 +350,5 @@ final class WorkspaceMemberControllerTest extends ApiTestCase
 
         self::assertResponseStatusCodeSame(409);
         self::assertSame([], $this->auditMessages($workspace));
-    }
-
-    #[Test]
-    public function addOfSomeoneAddedMeanwhileShouldBeRefusedLikeAnExistingMember(): void
-    {
-        $workspace = $this->ownedWorkspace();
-        static::getContainer()->get(EntityManagerInterface::class)->getConnection()->insert('workspace_members', [
-            'workspace_id' => $workspace->getId()->toRfc4122(),
-            'user_id' => $this->colleague->id(),
-            'role' => 'viewer',
-            'joined_at' => '2026-04-01 10:00:00+00',
-        ]);
-
-        $this->expectException(MemberAlreadyExistsException::class);
-
-        static::getContainer()->get(AddMember::class)->handle($workspace, 'colleague@example.com', WorkspaceRole::MEMBER, $this->user->id());
     }
 }
