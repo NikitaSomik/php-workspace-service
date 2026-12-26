@@ -302,6 +302,14 @@ final class TaskAssigneeTest extends ApiTestCase
     }
 
     #[Test]
+    public function answerToAReassignmentShouldCarryNoLinksOfAList(): void
+    {
+        $response = $this->post($this->reassign(), ['from' => $this->colleague->id(), 'to' => $this->user->id()]);
+
+        self::assertSame(['jsonapi', 'data'], array_keys($this->json($response)));
+    }
+
+    #[Test]
     public function memberShouldBeAbleToHandTasksOver(): void
     {
         $workspace = WorkspaceFactory::new()->withMembers([[$this->user, WorkspaceRole::MEMBER]])->create(['owner' => $this->colleague]);

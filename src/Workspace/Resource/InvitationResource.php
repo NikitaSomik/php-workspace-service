@@ -34,15 +34,18 @@ use Psr\Clock\ClockInterface;
         ),
         new OA\Property(
             property: 'relationships',
+            required: ['inviter', 'workspace'],
             properties: [
                 new OA\Property(
                     property: 'inviter',
-                    properties: [new OA\Property(property: 'data', properties: [new OA\Property(property: 'type', type: 'string', example: 'users'), new OA\Property(property: 'id', type: 'string', example: '7')], type: 'object')],
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', required: ['type', 'id'], properties: [new OA\Property(property: 'type', type: 'string', example: 'users'), new OA\Property(property: 'id', type: 'string', example: '7')], type: 'object')],
                     type: 'object',
                 ),
                 new OA\Property(
                     property: 'workspace',
-                    properties: [new OA\Property(property: 'data', properties: [new OA\Property(property: 'type', type: 'string', example: 'workspaces'), new OA\Property(property: 'id', type: 'string', format: 'uuid')], type: 'object')],
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', required: ['type', 'id'], properties: [new OA\Property(property: 'type', type: 'string', example: 'workspaces'), new OA\Property(property: 'id', type: 'string', format: 'uuid')], type: 'object')],
                     type: 'object',
                 ),
             ],

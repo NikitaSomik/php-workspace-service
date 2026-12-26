@@ -19,6 +19,7 @@ when@dev:
                             application/vnd.api+json:
                                 schema:
                                     type: object
+                                    required: [jsonapi, errors]
                                     properties:
                                         jsonapi:
                                             $ref: '#/components/schemas/JsonApiObjectSchema'
@@ -26,6 +27,7 @@ when@dev:
                                             type: array
                                             items:
                                                 type: object
+                                                required: [status, detail]
                                                 properties:
                                                     status:
                                                         type: string
@@ -39,6 +41,7 @@ when@dev:
                             application/vnd.api+json:
                                 schema:
                                     type: object
+                                    required: [jsonapi, errors]
                                     properties:
                                         jsonapi:
                                             $ref: '#/components/schemas/JsonApiObjectSchema'
@@ -46,6 +49,7 @@ when@dev:
                                             type: array
                                             items:
                                                 type: object
+                                                required: [status, detail]
                                                 properties:
                                                     status:
                                                         type: string

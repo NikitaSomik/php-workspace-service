@@ -45,11 +45,13 @@ final class JsonApiResponse extends JsonResponse
      */
     public static function collection(ResourceCollection $collection, int $status = self::HTTP_OK, array $included = []): self
     {
-        $payload = [
-            'jsonapi' => self::JSONAPI,
-            'links' => $collection->links,
-            'data' => array_map(fn (ResourceItem $item) => $item->toArray(), $collection->items),
-        ];
+        $payload = ['jsonapi' => self::JSONAPI];
+
+        if ([] !== $collection->links) {
+            $payload['links'] = $collection->links;
+        }
+
+        $payload['data'] = array_map(fn (ResourceItem $item) => $item->toArray(), $collection->items);
 
         if ($collection instanceof PaginatedCollection) {
             $payload['meta'] = [

@@ -18,6 +18,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
         new OA\Property(property: 'id', type: 'string', format: 'uuid', example: '0195f2f7-1f0a-7db2-b6f6-5d1d48d6752b'),
         new OA\Property(
             property: 'attributes',
+            required: ['title', 'description', 'status', 'cancellation_reason', 'block_reason', 'due_date', 'created_at', 'updated_at'],
             properties: [
                 new OA\Property(property: 'title', type: 'string', example: 'Buy milk'),
                 new OA\Property(property: 'description', type: 'string', example: '2 liters', nullable: true),
@@ -32,20 +33,24 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
         ),
         new OA\Property(
             property: 'relationships',
+            required: ['workspace', 'creator', 'assignee'],
             properties: [
                 new OA\Property(
                     property: 'workspace',
-                    properties: [new OA\Property(property: 'data', properties: [new OA\Property(property: 'type', type: 'string', example: 'workspaces'), new OA\Property(property: 'id', type: 'string', format: 'uuid')], type: 'object')],
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', required: ['type', 'id'], properties: [new OA\Property(property: 'type', type: 'string', example: 'workspaces'), new OA\Property(property: 'id', type: 'string', format: 'uuid')], type: 'object')],
                     type: 'object',
                 ),
                 new OA\Property(
                     property: 'creator',
-                    properties: [new OA\Property(property: 'data', properties: [new OA\Property(property: 'type', type: 'string', example: 'users'), new OA\Property(property: 'id', type: 'string', example: '7')], type: 'object')],
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', required: ['type', 'id'], properties: [new OA\Property(property: 'type', type: 'string', example: 'users'), new OA\Property(property: 'id', type: 'string', example: '7')], type: 'object')],
                     type: 'object',
                 ),
                 new OA\Property(
                     property: 'assignee',
-                    properties: [new OA\Property(property: 'data', properties: [new OA\Property(property: 'type', type: 'string', example: 'users'), new OA\Property(property: 'id', type: 'string', example: '7')], type: 'object', nullable: true)],
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', required: ['type', 'id'], properties: [new OA\Property(property: 'type', type: 'string', example: 'users'), new OA\Property(property: 'id', type: 'string', example: '7')], type: 'object', nullable: true)],
                     type: 'object',
                 ),
             ],
@@ -54,6 +59,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
         new OA\Property(
             property: 'links',
             description: 'The task itself and the transitions its current status allows; a transition that is not allowed has no link',
+            required: ['self'],
             properties: [
                 new OA\Property(property: 'self', type: 'string', example: '/api/v1/tasks/0195f2f7-1f0a-7db2-b6f6-5d1d48d6752b'),
                 new OA\Property(property: 'start', type: 'string', example: '/api/v1/tasks/0195f2f7-1f0a-7db2-b6f6-5d1d48d6752b/start'),

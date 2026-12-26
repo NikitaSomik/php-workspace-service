@@ -11,6 +11,7 @@ use App\Shared\Api\PaginatedCollection;
 use App\Shared\Api\PaginationLinksBuilder;
 use App\Shared\Api\ResourceCollection;
 use App\Shared\Http\PageQueryDTO;
+use App\Task\Api\Documentation\ReassignedTasksResponseSchema;
 use App\Task\Api\Documentation\TaskCollectionResponseSchema;
 use App\Task\Api\Documentation\TaskResponseSchema;
 use App\Task\DTO\CreateTaskDTO;
@@ -114,7 +115,7 @@ final class WorkspaceTaskController extends AbstractController
     #[IsGranted(TaskVoter::WRITE, subject: 'context')]
     #[OA\Post(summary: 'Hand the unfinished tasks of one user over to another', description: 'Owners and members only. Completed and cancelled tasks keep their assignee.')]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: new Model(type: ReassignTasksDTO::class)))]
-    #[OA\Response(response: 200, description: 'The tasks that changed hands', content: new JsonApiContent(ref: new Model(type: TaskCollectionResponseSchema::class)))]
+    #[OA\Response(response: 200, description: 'The tasks that changed hands', content: new JsonApiContent(ref: new Model(type: ReassignedTasksResponseSchema::class)))]
     #[OA\Response(response: 403, description: 'The user is a viewer in the workspace')]
     #[OA\Response(response: 415, description: 'Body is not sent as application/json')]
     #[OA\Response(response: 422, description: 'Invalid body, or the user named in `to` cannot work in the workspace')]
