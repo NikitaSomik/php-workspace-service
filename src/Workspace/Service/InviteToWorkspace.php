@@ -32,6 +32,7 @@ final readonly class InviteToWorkspace
         private UserDirectory $users,
         private WorkspaceRepository $workspaces,
         private InvitationRepository $invitations,
+        private UnansweredInvitationsLimit $unansweredLimit,
         private PlanLimits $planLimits,
         private EventPublisher $eventPublisher,
     ) {
@@ -45,12 +46,11 @@ final readonly class InviteToWorkspace
             $now = $this->clock->now();
 
             $this->ensureNotAMember($workspace, $email);
-            $this->endExpiredOrRefuseWaiting($workspace, $email, $now);
-            $this->planLimits->ensureHasFreePlace(
-                $workspace->getId(),
-                members: $this->workspaces->countMembers($workspace->getId()),
-                invitations: $this->invitations->countWaiting($workspace->getId(), $now),
-            );
+            $previous = $this->invitations->findLatestOf($workspace->getId(), $email);
+
+            if (null !== $previous) {
+                $this->endExpiredOrRefuseWaiting($previous, $now);
+            }
 
             $invitation = new Invitation(
                 id: Uuid::v7(),
@@ -59,6 +59,17 @@ final readonly class InviteToWorkspace
                 role: $role,
                 inviterId: $inviterId,
                 createdAt: $now,
+            );
+
+            if (null !== $previous) {
+                $invitation->takeOverMessageCountOf($previous);
+            }
+
+            $this->unansweredLimit->ensureMaySend($invitation, $inviterId, $now);
+            $this->planLimits->ensureHasFreePlace(
+                $workspace->getId(),
+                members: $this->workspaces->countMembers($workspace->getId()),
+                invitations: $this->invitations->countWaiting($workspace->getId(), $now),
             );
             $this->em->persist($invitation);
 
@@ -90,20 +101,16 @@ final readonly class InviteToWorkspace
         }
     }
 
-    private function endExpiredOrRefuseWaiting(Workspace $workspace, string $email, \DateTimeImmutable $now): void
+    private function endExpiredOrRefuseWaiting(Invitation $previous, \DateTimeImmutable $now): void
     {
-        $previous = $this->invitations->findNotEnded($workspace->getId(), $email);
-
-        if (null === $previous) {
-            return;
-        }
-
         if (InvitationStatus::WAITING === $previous->statusAt($now)) {
             throw new InvitationAlreadyWaitingException();
         }
 
-        $previous->endExpired($now);
-        // Flush now: Doctrine inserts before it updates, and the index would refuse the new invitation.
-        $this->em->flush();
+        if (InvitationStatus::EXPIRED === $previous->statusAt($now)) {
+            $previous->endExpired($now);
+            // Flush now: Doctrine inserts before it updates, and the index would refuse the new invitation.
+            $this->em->flush();
+        }
     }
 }

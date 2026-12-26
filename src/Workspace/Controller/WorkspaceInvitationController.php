@@ -21,6 +21,7 @@ use App\Workspace\Security\MemberWorkspaceValueResolver;
 use App\Workspace\Security\WorkspaceVoter;
 use App\Workspace\Service\CancelInvitation;
 use App\Workspace\Service\InviteToWorkspace;
+use App\Workspace\Service\SendInvitationAgain;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -47,6 +48,7 @@ final class WorkspaceInvitationController extends AbstractController
         private readonly InvitationResource $invitationResource,
         private readonly PaginationLinksBuilder $paginationLinksBuilder,
         private readonly InviteToWorkspace $inviteToWorkspace,
+        private readonly SendInvitationAgain $sendInvitationAgain,
         private readonly CancelInvitation $cancelInvitation,
     ) {
     }
@@ -89,6 +91,7 @@ final class WorkspaceInvitationController extends AbstractController
     #[OA\Response(response: 409, description: 'The email belongs to a member, or already has an invitation waiting')]
     #[OA\Response(response: 415, description: 'Body is not sent as application/json')]
     #[OA\Response(ref: '#/components/responses/ValidationError', response: 422)]
+    #[OA\Response(response: 429, description: 'The email got 4 messages from this workspace with less than 7 days between any two and did not accept (`invitation_emails_exhausted`), or 100 invitations the user sent in the last 24 hours are not accepted (`unanswered_invitations`)', headers: [new OA\Header(header: 'Retry-After', description: 'Seconds to wait before asking again', schema: new OA\Schema(type: 'integer'))])]
     public function invite(#[MapRequestPayload(acceptFormat: 'json')] InviteDTO $dto, #[ValueResolver(MemberWorkspaceValueResolver::class)] Workspace $workspace, #[CurrentUser] AuthenticatedUser $user): JsonResponse
     {
         $invitation = $this->inviteToWorkspace->handle($workspace, $dto->email, $dto->role(), inviterId: $user->id());
@@ -97,6 +100,19 @@ final class WorkspaceInvitationController extends AbstractController
             $this->invitationResource->toItem($invitation),
             $this->generateUrl('api_workspace_invitation_get_all', ['id' => $workspace->getId()->toRfc4122()]),
         );
+    }
+
+    #[Route('/{invitationId}/send-again', name: 'send_again', methods: ['POST'])]
+    #[IsGranted(WorkspaceVoter::MANAGE, subject: 'workspace')]
+    #[OA\Post(summary: 'Send an invitation again', description: 'Owners only. The invitation waits for 7 more days, and one that expired waits again. The link of the last email works until the new one is sent.')]
+    #[OA\Parameter(name: 'invitationId', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))]
+    #[OA\Response(response: 403, description: 'The user is a member but not an owner, or the invitation has expired and members and waiting invitations take all the places of the plan (`plan_limit_exceeded`)')]
+    #[OA\Response(response: 200, description: 'The invitation, with its new expiry', content: new JsonApiContent(ref: new Model(type: InvitationResponseSchema::class)))]
+    #[OA\Response(response: 404, description: 'Workspace not found, or the user is not a member of it; or it has no such invitation, or that one was accepted, declined or cancelled, or expired and its email was invited again or added since')]
+    #[OA\Response(response: 429, description: 'The email got 4 messages from this workspace with less than 7 days between any two and did not accept (`invitation_emails_exhausted`), or 100 invitations the user sent in the last 24 hours are not accepted (`unanswered_invitations`)', headers: [new OA\Header(header: 'Retry-After', description: 'Seconds to wait before asking again', schema: new OA\Schema(type: 'integer'))])]
+    public function sendAgain(Uuid $invitationId, #[ValueResolver(MemberWorkspaceValueResolver::class)] Workspace $workspace, #[CurrentUser] AuthenticatedUser $user): JsonResponse
+    {
+        return JsonApiResponse::one($this->invitationResource->toItem($this->sendInvitationAgain->handle($workspace, $invitationId, senderId: $user->id())));
     }
 
     #[Route('/{invitationId}', name: 'cancel', methods: ['DELETE'])]

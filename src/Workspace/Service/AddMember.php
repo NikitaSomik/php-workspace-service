@@ -50,7 +50,7 @@ final readonly class AddMember
                 $now = $this->clock->now();
                 $membership = $workspace->addMember($userId, $role, $now);
 
-                $invitation = $this->findWaitingInvitation($workspace, $email, $now);
+                $invitation = $this->findWaitingInvitationOrEndExpired($workspace, $email, $now);
 
                 if (null === $invitation) {
                     $invitationsBefore = $this->invitations->countWaiting($workspace->getId(), $now);
@@ -82,11 +82,18 @@ final readonly class AddMember
         }
     }
 
-    private function findWaitingInvitation(Workspace $workspace, string $email, \DateTimeImmutable $now): ?Invitation
+    /** An expired one is ended, or it could be sent again to a member. */
+    private function findWaitingInvitationOrEndExpired(Workspace $workspace, string $email, \DateTimeImmutable $now): ?Invitation
     {
         $invitation = $this->invitations->findNotEnded($workspace->getId(), $email);
 
-        if (null === $invitation || InvitationStatus::WAITING !== $invitation->statusAt($now)) {
+        if (null === $invitation) {
+            return null;
+        }
+
+        if (InvitationStatus::EXPIRED === $invitation->statusAt($now)) {
+            $invitation->endExpired($now);
+
             return null;
         }
 

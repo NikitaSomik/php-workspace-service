@@ -59,6 +59,33 @@ final class InvitationRepository extends ServiceEntityRepository
         return $this->findOneBy(['workspace' => $workspaceId, 'email' => mb_strtolower($email), 'status' => InvitationStatus::WAITING]);
     }
 
+    public function findLatestOf(Uuid $workspaceId, string $email): ?Invitation
+    {
+        return $this->findOneBy(['workspace' => $workspaceId, 'email' => mb_strtolower($email)], ['createdAt' => 'DESC', 'id' => 'DESC']);
+    }
+
+    /** The one at this position, from 1, among those the user sent last since then that were not accepted, newest first. */
+    public function findUnansweredSentBy(int $senderId, \DateTimeImmutable $since, Uuid $except, int $position): ?Invitation
+    {
+        /** @var Invitation|null $invitation */
+        $invitation = $this->createQueryBuilder('i')
+            ->where('i.lastSenderId = :senderId')
+            ->andWhere('i.lastMessageAt > :since')
+            ->andWhere('i.status <> :accepted')
+            ->andWhere('i.id <> :except')
+            ->orderBy('i.lastMessageAt', 'DESC')
+            ->setFirstResult($position - 1)
+            ->setMaxResults(1)
+            ->setParameter('senderId', $senderId)
+            ->setParameter('since', $since, Types::DATETIMETZ_IMMUTABLE)
+            ->setParameter('accepted', InvitationStatus::ACCEPTED)
+            ->setParameter('except', $except, UuidType::NAME)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $invitation;
+    }
+
     public function countWaiting(Uuid $workspaceId, \DateTimeImmutable $now): int
     {
         return (int) $this->createQueryBuilder('i')

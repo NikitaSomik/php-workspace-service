@@ -128,6 +128,32 @@ final class ConcurrentInvitationTest extends ApiTestCase
     }
 
     #[Test]
+    public function sendingAgainAnInvitationCancelledByAnotherRequestMeanwhileShouldReturn404(): void
+    {
+        $invitationId = $this->insertInvitation($this->committed());
+        $rival = static::getContainer()->get(RivalRequest::class);
+        $rival->runAfterLoading(Workspace::class, fn (Connection $rival) => $this->cancelInvitation($rival, $invitationId));
+
+        $this->sendAgain($invitationId);
+
+        self::assertTrue($rival->succeeded());
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    #[Test]
+    public function anotherRequestShouldWaitForTheInvitationBeingSentAgain(): void
+    {
+        $invitationId = $this->insertInvitation($this->committed());
+        $rival = static::getContainer()->get(RivalRequest::class);
+        $rival->runAfterLoading(Invitation::class, fn (Connection $rival) => $this->cancelInvitation($rival, $invitationId));
+
+        $this->sendAgain($invitationId);
+
+        self::assertFalse($rival->succeeded());
+        self::assertResponseStatusCodeSame(200);
+    }
+
+    #[Test]
     public function declineOfAnInvitationCancelledByAnotherRequestMeanwhileShouldReturn404(): void
     {
         $invitationId = $this->insertInvitation($this->committed());
@@ -277,6 +303,11 @@ final class ConcurrentInvitationTest extends ApiTestCase
         $this->delete($this->route('api_workspace_invitation_cancel', ['id' => $this->workspaceId, 'invitationId' => $invitationId]));
     }
 
+    private function sendAgain(string $invitationId): void
+    {
+        $this->post($this->route('api_workspace_invitation_send_again', ['id' => $this->workspaceId, 'invitationId' => $invitationId]), []);
+    }
+
     private function invite(): void
     {
         $this->post($this->route('api_workspace_invitation_invite', ['id' => $this->workspaceId]), ['email' => 'new@example.com', 'role' => 'member']);
@@ -312,6 +343,9 @@ final class ConcurrentInvitationTest extends ApiTestCase
             'link_hash' => 'new@example.com' === $email ? hash('sha256', self::TOKEN) : null,
             'created_at' => (new \DateTimeImmutable())->format(\DATE_ATOM),
             'expires_at' => (new \DateTimeImmutable('+7 days'))->format(\DATE_ATOM),
+            'message_count' => 1,
+            'last_message_at' => (new \DateTimeImmutable())->format(\DATE_ATOM),
+            'last_sender_id' => $this->ownerId,
         ]);
 
         return $id;

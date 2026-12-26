@@ -1,8 +1,8 @@
 # 0056. An invitation holds a place in the plan until it ends
 
-- Status: proposed
-- Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
-- Implemented in: #PR
+- Status: accepted
+- Date: 2026-12-26
+- Implemented in: #200, #203, #PR
 
 ## Context
 

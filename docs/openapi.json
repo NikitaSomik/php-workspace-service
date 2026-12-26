@@ -1694,6 +1694,81 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationError"
                     },
+                    "429": {
+                        "description": "The email got 4 messages from this workspace with less than 7 days between any two and did not accept (`invitation_emails_exhausted`), or 100 invitations the user sent in the last 24 hours are not accepted (`unanswered_invitations`)",
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Seconds to wait before asking again",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthorizedError"
+                    }
+                }
+            }
+        },
+        "/api/v1/workspaces/{id}/invitations/{invitationId}/send-again": {
+            "post": {
+                "tags": [
+                    "Workspace invitations"
+                ],
+                "summary": "Send an invitation again",
+                "description": "Owners only. The invitation waits for 7 more days, and one that expired waits again. The link of the last email works until the new one is sent.",
+                "operationId": "post_api_workspace_invitation_send_again",
+                "parameters": [
+                    {
+                        "name": "invitationId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "403": {
+                        "description": "The user is a member but not an owner, or the invitation has expired and members and waiting invitations take all the places of the plan (`plan_limit_exceeded`)"
+                    },
+                    "200": {
+                        "description": "The invitation, with its new expiry",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InvitationResponseSchema"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Workspace not found, or the user is not a member of it; or it has no such invitation, or that one was accepted, declined or cancelled, or expired and its email was invited again or added since"
+                    },
+                    "429": {
+                        "description": "The email got 4 messages from this workspace with less than 7 days between any two and did not accept (`invitation_emails_exhausted`), or 100 invitations the user sent in the last 24 hours are not accepted (`unanswered_invitations`)",
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Seconds to wait before asking again",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        }
+                    },
                     "401": {
                         "$ref": "#/components/responses/UnauthorizedError"
                     }

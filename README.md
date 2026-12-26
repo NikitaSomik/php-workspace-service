@@ -79,6 +79,10 @@ The rules it enforces now:
   always at least one owner, and every user starts with a personal one
   ([0019](docs/adr/0019-workspaces-members-and-roles.md)). Members see each other's names,
   and only owners see the others' emails ([0058](docs/adr/0058-a-user-has-a-name-teammates-see-it-and-only-owners-see-the-email.md)).
+- **Emails are limited for people who do not accept, not invitations.** An email gets at most
+  4 messages from one workspace until 7 days pass without one, and a user with 100
+  invitations of the last 24 hours not accepted waits before sending more; both answer `429`
+  with `Retry-After` ([0059](docs/adr/0059-emails-are-limited-for-people-who-do-not-answer-not-invitations.md)).
 - **An owner buys a plan on Stripe's page.** The API answers `201` with the address of a
   Stripe Checkout page; a workspace that already has a subscription gets `409`
   `already_subscribed`, and when Stripe does not answer the client gets `503`
