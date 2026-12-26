@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Notification\Handler\Task;
 
 use App\Auth\Contract\UserDirectory;
+use App\Auth\Contract\UserIdentity;
 use App\Notification\Enum\NoEmailReason;
 use App\Notification\Mailer\OneLine;
 use App\Task\Contract\TaskAssigned;
@@ -94,14 +95,13 @@ final readonly class SendTaskAssignedEmail
     {
         $title = OneLine::of($taskTitle);
         // By name only: a teammate's email is for those who manage the workspace (ADR 0058).
-        $assignerName = $this->findNameOfWhoAssigned($event);
-        $assigned = null === $assignerName ? 'You were assigned' : sprintf('%s assigned you', OneLine::of($assignerName));
+        $assignerName = OneLine::of($this->getAssigner($event)->name);
 
         return (new Email())
             ->to($recipient)
-            ->subject(sprintf('%s "%s"', $assigned, $title))
+            ->subject(sprintf('%s assigned you "%s"', $assignerName, $title))
             ->text(<<<TEXT
-                {$assigned} a task:
+                {$assignerName} assigned you a task:
 
                 {$title}
 
@@ -111,11 +111,9 @@ final readonly class SendTaskAssignedEmail
                 TEXT);
     }
 
-    /** Null when the account is gone. */
-    private function findNameOfWhoAssigned(TaskAssigned $event): ?string
+    private function getAssigner(TaskAssigned $event): UserIdentity
     {
-        $identities = $this->users->findIdentitiesByIds([$event->actorId]);
-
-        return isset($identities[$event->actorId]) ? $identities[$event->actorId]->name : null;
+        return $this->users->findIdentitiesByIds([$event->actorId])[$event->actorId]
+            ?? throw new \LogicException(sprintf('User %d assigned a task and has no account.', $event->actorId));
     }
 }

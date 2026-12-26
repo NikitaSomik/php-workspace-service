@@ -57,9 +57,8 @@ The rules it enforces now:
   ([0061](docs/adr/0061-a-forgotten-password-is-replaced-through-a-link-sent-to-the-users-email.md)).
 
 - **Whoever gets a task hears about it.** The assignee is told by email, shortly after,
-  who assigned it (by name, while that account exists) and where it is, unless they
-  assigned it themselves — and not if by then the task is gone, held by someone else, or
-  out of their reach
+  who assigned it and where it is, unless they assigned it themselves — and not if by then
+  the task is gone, held by someone else, or out of their reach
   ([0024](docs/adr/0024-the-assignee-is-told-by-email-from-the-worker.md)).
   The announcement is written with the assignment and leaves only if it commits, so a
   broker that is down a moment later loses nothing: the relay keeps trying for about an

@@ -38,7 +38,7 @@ longer be allowed to read it ([0011](0011-foreign-task-answers-404.md)).
   may now say who assigned the task; it does not yet.*
   *Changed on 2026-12-26, in #211: the email names who assigned the task, by name only, and
   leads to it (`/workspaces/<id>/tasks/<id>`). Someone who has left the workspace
-  since is still named; when the account is gone, the email leaves without a name.*
+  since is still named.*
 - **Plain text, built in code**, with the sender set once for all mail (`MAILER_FROM`).
 - **The worker pings the database before each message** (`doctrine_ping_connection` on
   `event.bus`): it holds its connection for hours, and a database, a pooler or a load

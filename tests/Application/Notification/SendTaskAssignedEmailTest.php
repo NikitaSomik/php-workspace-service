@@ -152,25 +152,6 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
     }
 
     #[Test]
-    public function taskAssignedBySomeoneWhoseAccountIsGoneShouldBeAnnouncedWithoutAName(): void
-    {
-        $secondOwner = UserFactory::createOne(['name' => 'Jörg Weiß']);
-        $this->workspace = WorkspaceFactory::new()->withMembers([[$secondOwner, WorkspaceRole::OWNER], [$this->colleague, WorkspaceRole::MEMBER]])->create(['owner' => $this->owner]);
-        $this->actingAs($secondOwner);
-        $this->assign($this->task(), $this->colleague);
-        $this->outbox()->relayEverythingWaiting();
-        $this->deleteTheAccountOf($secondOwner);
-
-        $this->handleAsTheWorker();
-
-        self::assertEmailCount(1);
-        $email = self::getMailerMessage();
-        self::assertInstanceOf(Email::class, $email);
-        self::assertSame('You were assigned "Prepare the release notes"', $email->getSubject());
-        self::assertStringStartsWith("You were assigned a task:\n\nPrepare the release notes\n", (string) $email->getTextBody());
-    }
-
-    #[Test]
     public function whoAssignedTheTaskAndHasLeftSinceShouldStillBeNamed(): void
     {
         $secondOwner = UserFactory::createOne(['name' => 'Jörg Weiß']);

@@ -39,5 +39,7 @@ invites, and a screen has to say who works on a task.
   reports it; a picture is the usual answer.
 - The email about an assignment may now say who assigned the task. *It does since 2026-12-26,
   in #211.*
+- No account can be deleted yet. When that is built, an account is deactivated, not erased, so
+  that its name stays in the tasks, the history and the emails.
 - Meet and Transcript keep only ids; the frontend takes names from the list of members, and
   someone who has left has no name there.
