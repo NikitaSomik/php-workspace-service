@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Notification\Handler\Task;
 
 use App\Auth\Contract\UserDirectory;
-use App\Auth\Contract\UserIdentity;
 use App\Notification\Enum\NoEmailReason;
 use App\Notification\Mailer\OneLine;
 use App\Task\Contract\TaskAssigned;
@@ -95,7 +94,10 @@ final readonly class SendTaskAssignedEmail
     {
         $title = OneLine::of($taskTitle);
         // By name only: a teammate's email is for those who manage the workspace (ADR 0058).
-        $assignerName = OneLine::of($this->getAssigner($event)->name);
+        $assignerName = OneLine::of(
+            $this->users->findNameById($event->actorId)
+            ?? throw new \LogicException(sprintf('User %d assigned a task and has no account.', $event->actorId)),
+        );
 
         return (new Email())
             ->to($recipient)
@@ -109,11 +111,5 @@ final readonly class SendTaskAssignedEmail
                 {$this->frontendUrl}/workspaces/{$event->workspaceId->toRfc4122()}/tasks/{$event->taskId->toRfc4122()}
 
                 TEXT);
-    }
-
-    private function getAssigner(TaskAssigned $event): UserIdentity
-    {
-        return $this->users->findIdentitiesByIds([$event->actorId])[$event->actorId]
-            ?? throw new \LogicException(sprintf('User %d assigned a task and has no account.', $event->actorId));
     }
 }

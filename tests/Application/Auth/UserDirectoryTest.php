@@ -15,6 +15,16 @@ use Zenstruck\Foundry\Attribute\ResetDatabase;
 final class UserDirectoryTest extends KernelTestCase
 {
     #[Test]
+    public function findNameByIdShouldGiveTheNameOfThatUserAndNullWithoutAnAccount(): void
+    {
+        $anna = UserFactory::createOne(['name' => 'Anna Müller']);
+        $users = static::getContainer()->get(UserDirectory::class);
+
+        self::assertSame('Anna Müller', $users->findNameById($anna->id()));
+        self::assertNull($users->findNameById($anna->id() + 1));
+    }
+
+    #[Test]
     public function findIdentitiesByIdsShouldGiveOnlyTheUsersAskedForThatExist(): void
     {
         $anna = UserFactory::createOne(['name' => 'Anna Müller', 'email' => 'anna@example.com']);

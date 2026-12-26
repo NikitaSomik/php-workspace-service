@@ -41,10 +41,10 @@ final readonly class InvitationByLinkResource
     public function toItem(Invitation $invitation): ResourceItem
     {
         $attributes = ['workspace_name' => $invitation->getWorkspace()->getName()];
-        $inviter = $this->users->findIdentitiesByIds([$invitation->getInviterId()])[$invitation->getInviterId()] ?? null;
+        $inviterName = $this->users->findNameById($invitation->getInviterId());
 
-        if (null !== $inviter) {
-            $attributes['inviter_name'] = $inviter->name;
+        if (null !== $inviterName) {
+            $attributes['inviter_name'] = $inviterName;
         }
 
         $attributes['role'] = $invitation->getRole()->value;
