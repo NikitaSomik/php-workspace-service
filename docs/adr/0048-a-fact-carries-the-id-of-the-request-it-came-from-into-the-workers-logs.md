@@ -37,10 +37,14 @@ nothing in the request's logs mentions.
   `info` in production, as `billing` is: "Assignment email sent" or "Assignment email not
   sent" with `task_id`, `assignee_id` and, when not sent, a `reason`. `self_assigned`,
   `handed_on` and `task_gone` are the work going as designed and are `info`, like "sent";
-  `no_address`, an assignee without an address, should not happen and is a `warning`. `main`
-  leaves the channel to its own handler, as it leaves `billing`. A failed send is Messenger's `error`, not ours. Ids only,
-  never an email address or a title. Without it, `fingers_crossed` drops the worker's `info` records
+  `no_address`, an assignee without an address, and `unusable_address`, one that no email can be
+  sent to (`a..b@example.com`), should not happen and are a `warning`. `main`
+  leaves the channel to its own handler, as it leaves `billing`. A failed send is Messenger's
+  `error`, not ours. Ids only, never an email address or a title. Without it, `fingers_crossed` drops the worker's `info` records
   and a quiet "no email" would leave nothing to find.
+- **The error of a failed send names no address either.** A mail server repeats the recipient in
+  its reply, and Messenger logs that reply. `AddressHidingMailer` keeps the reply and its code,
+  and puts `[address]` where an address was, for every email of the application.
 - **The request id stays ours to choose.** It comes from a trusted proxy or is generated
   (`RequestId`); a client cannot set what the worker's logs say either.
 
@@ -54,6 +58,10 @@ nothing in the request's logs mentions.
 - **Correlate failures only**, keeping `fingers_crossed` for the worker. Nothing more is
   written, but the question "why did no email come" is about an email that was not sent
   without an error.
+- **Log only the code of a failed send.** No address can slip through, and the reply that
+  explains the failure is lost.
+- **Mask addresses in every log record with a Monolog processor.** Covers more, and the message
+  kept in `failed` would still name the address.
 - **Leave the worker's logs as they are.** Nothing to build, and the question "why did no
   email come" stays answered by searching the logs around a time.
 
@@ -64,6 +72,8 @@ nothing in the request's logs mentions.
 - `EventPublisher` reads the main request; a fact published from the console has no
   request and is correlated by its own id.
 - A record per email decided, at `info`, on stderr in production.
+- The trace of a failed send starts at `AddressHidingMailer`: the original exception is not
+  chained, because its message would be logged with it.
 - Signals leave with the same ids as headers (`message_id`, `correlation_id`, and
   `causation_id` when a handler published the signal), which `InteropSerializer` maps from
   the stamps; see the extension of

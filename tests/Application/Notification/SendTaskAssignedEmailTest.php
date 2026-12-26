@@ -381,4 +381,22 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
             $this->notificationRecords(),
         );
     }
+
+    #[Test]
+    public function anAddressNoEmailCanBeSentToShouldBeLoggedAsAWarningWithoutTheAddress(): void
+    {
+        $task = $this->task();
+        $this->assign($task, $this->colleague);
+        $this->outbox()->relayEverythingWaiting();
+        static::getContainer()->get(Connection::class)->update('users', ['email' => 'a..b@example.com'], ['id' => $this->colleague->id()]);
+        static::getContainer()->get(EntityManagerInterface::class)->clear();
+
+        $this->handleAsTheWorker();
+
+        self::assertEmailCount(0);
+        self::assertEquals(
+            [[Level::Warning, 'Assignment email not sent', ['task_id' => $task->getId()->toRfc4122(), 'assignee_id' => $this->colleague->id(), 'reason' => 'unusable_address']]],
+            $this->notificationRecords(),
+        );
+    }
 }

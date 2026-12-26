@@ -13,6 +13,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\Exception\RfcComplianceException;
 
 /**
  * Logs what it decided, sent or not and why, so that "I got no email" can be answered (ADR 0048).
@@ -60,7 +61,16 @@ final readonly class SendTaskAssignedEmail
             return;
         }
 
-        $this->mailer->send($this->email($recipient, $task->title));
+        try {
+            $email = $this->email($recipient, $task->title);
+        } catch (RfcComplianceException) {
+            // Registration accepts a little more than Mime does. A retry would not help, and the error names the address.
+            $this->logNotSent($event, NoEmailReason::UNUSABLE_ADDRESS);
+
+            return;
+        }
+
+        $this->mailer->send($email);
         $this->logger->info('Assignment email sent', [
             'task_id' => $event->taskId->toRfc4122(),
             'assignee_id' => $event->assigneeId,
