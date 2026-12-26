@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Auth\Controller;
 
 use App\Auth\DTO\RequestPasswordResetDTO;
+use App\Auth\DTO\SetPasswordDTO;
+use App\Auth\Factory\JwtCookieFactory;
 use App\Auth\Service\RequestPasswordReset;
+use App\Auth\Service\SetPasswordByLink;
+use App\Shared\Api\JsonApiResponse;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -20,6 +24,8 @@ final class PasswordResetController extends AbstractController
 {
     public function __construct(
         private readonly RequestPasswordReset $requestPasswordReset,
+        private readonly SetPasswordByLink $setPasswordByLink,
+        private readonly JwtCookieFactory $cookieFactory,
     ) {
     }
 
@@ -36,5 +42,24 @@ final class PasswordResetController extends AbstractController
         $this->requestPasswordReset->handle($dto->email);
 
         return new Response(status: Response::HTTP_ACCEPTED);
+    }
+
+    #[Route('/password-resets', name: 'set_password', methods: ['POST'])]
+    #[OA\Post(summary: 'Set a new password by the link from the email', description: 'Ends every session of the user and signs nobody in: the user signs in with the new password.', security: [])]
+    #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: new Model(type: SetPasswordDTO::class)))]
+    #[OA\Response(response: 204, description: 'Password set — the browser is told to forget its cookies', headers: [new OA\Header(header: 'Set-Cookie', description: 'access_token and refresh_token cookies cleared', schema: new OA\Schema(type: 'string'))])]
+    #[OA\Response(response: 404, description: 'The link has expired, was used or was replaced by a newer one')]
+    #[OA\Response(response: 415, description: 'Body is not sent as application/json')]
+    #[OA\Response(ref: '#/components/responses/ValidationError', response: 422)]
+    #[OA\Response(response: 429, description: 'Too many requests from this IP address')]
+    #[RateLimit('password_resets')]
+    public function setPassword(#[MapRequestPayload(acceptFormat: 'json')] SetPasswordDTO $dto): Response
+    {
+        $this->setPasswordByLink->handle($dto->token(), $dto->password);
+
+        $response = JsonApiResponse::noContent();
+        $this->cookieFactory->clearCookiesOn($response);
+
+        return $response;
     }
 }

@@ -41,6 +41,8 @@ composition rules (a digit, a capital, a symbol).
 
 - Only new passwords are checked. An account created before, or a password that leaks
   later, is not — that needs a check at login or a password change, neither built.
+  *Extended on 2026-12-26, in #210: a password set through a reset link is checked too, by
+  the same constraint ([0061](0061-a-forgotten-password-is-replaced-through-a-link-sent-to-the-users-email.md)).*
 - A password that has not leaked yet passes however weak; length is the other defence.
 - **The minimum length stays at 8.** NIST asks for 15 when the password is the only
   factor, as it is here. Raising it is a product decision left for when a second factor

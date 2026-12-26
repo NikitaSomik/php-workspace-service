@@ -6,6 +6,7 @@ namespace App\Auth\Factory;
 
 use App\Auth\RefreshToken\IssuedRefreshToken;
 use Symfony\Component\HttpFoundation\Cookie;
+use Symfony\Component\HttpFoundation\Response;
 
 final class JwtCookieFactory
 {
@@ -40,7 +41,15 @@ final class JwtCookieFactory
             ->withSecure($this->secure);
     }
 
-    public function clearJwtCookie(): Cookie
+    /** What a browser is told once its session has ended. */
+    public function clearCookiesOn(Response $response): void
+    {
+        $response->headers->setCookie($this->clearJwtCookie());
+        $response->headers->setCookie($this->clearRefreshCookie());
+        $response->headers->set('Clear-Site-Data', '"cookies"');
+    }
+
+    private function clearJwtCookie(): Cookie
     {
         return Cookie::create(self::JWT_COOKIE)
             ->withExpires(new \DateTimeImmutable('1970-01-01'))
@@ -50,7 +59,7 @@ final class JwtCookieFactory
             ->withSecure($this->secure);
     }
 
-    public function clearRefreshCookie(): Cookie
+    private function clearRefreshCookie(): Cookie
     {
         return Cookie::create(self::REFRESH_COOKIE)
             ->withExpires(new \DateTimeImmutable('1970-01-01'))

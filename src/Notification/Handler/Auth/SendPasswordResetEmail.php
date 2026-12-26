@@ -8,7 +8,7 @@ use App\Auth\Contract\IssuedPasswordResetLink;
 use App\Auth\Contract\PasswordResetLinks;
 use App\Auth\Contract\PasswordResetRequested;
 use App\Auth\Contract\UserDirectory;
-use App\Notification\Enum\NoPasswordResetEmailReason;
+use App\Notification\Enum\NoPasswordEmailReason;
 use Monolog\Attribute\WithMonologChannel;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -40,7 +40,7 @@ final readonly class SendPasswordResetEmail
     {
         $emailAddress = $this->users->findEmailById($event->userId);
         if (null === $emailAddress) {
-            $this->logNotSent($event, NoPasswordResetEmailReason::USER_GONE);
+            $this->logNotSent($event, NoPasswordEmailReason::USER_GONE);
 
             return;
         }
@@ -49,7 +49,7 @@ final readonly class SendPasswordResetEmail
             $recipient = new Address($emailAddress);
         } catch (RfcComplianceException) {
             // Registration accepts a little more than Mime does. A retry would not help, and the error names the address.
-            $this->logNotSent($event, NoPasswordResetEmailReason::UNUSABLE_ADDRESS);
+            $this->logNotSent($event, NoPasswordEmailReason::UNUSABLE_ADDRESS);
 
             return;
         }
@@ -57,7 +57,7 @@ final readonly class SendPasswordResetEmail
         // Saved in the transaction of this message: when the send fails, the user keeps the link they had.
         $link = $this->links->replaceLinkOf($event->userId, $event->requestedAt);
         if (null === $link) {
-            $this->logNotSent($event, NoPasswordResetEmailReason::TOO_LATE);
+            $this->logNotSent($event, NoPasswordEmailReason::TOO_LATE);
 
             return;
         }
@@ -66,7 +66,7 @@ final readonly class SendPasswordResetEmail
         $this->logger->info('Password reset email sent', ['user_id' => $event->userId]);
     }
 
-    private function logNotSent(PasswordResetRequested $event, NoPasswordResetEmailReason $reason): void
+    private function logNotSent(PasswordResetRequested $event, NoPasswordEmailReason $reason): void
     {
         $this->logger->log($reason->logLevel(), 'Password reset email not sent', [
             'user_id' => $event->userId,

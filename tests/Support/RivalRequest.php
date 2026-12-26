@@ -9,10 +9,11 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\ORM\Event\PostLoadEventArgs;
 use Doctrine\ORM\Event\PrePersistEventArgs;
+use Doctrine\ORM\Event\PreUpdateEventArgs;
 
 /**
  * Plays a second request in a transaction of its own connection, in the middle of the first one:
- * after it has loaded an entity of the given class, or as it is about to save one.
+ * after it has loaded an entity of the given class, or as it is about to insert or update one.
  */
 final class RivalRequest
 {
@@ -22,6 +23,8 @@ final class RivalRequest
     private ?string $afterLoading = null;
     /** @var class-string|null */
     private ?string $beforeSaving = null;
+    /** @var class-string|null */
+    private ?string $beforeUpdating = null;
     /** @var (\Closure(Connection): void)|null */
     private ?\Closure $transaction = null;
     private ?bool $succeeded = null;
@@ -51,6 +54,16 @@ final class RivalRequest
         $this->transaction = $transaction;
     }
 
+    /**
+     * @param class-string               $entity
+     * @param \Closure(Connection): void $transaction
+     */
+    public function runBeforeUpdating(string $entity, \Closure $transaction): void
+    {
+        $this->beforeUpdating = $entity;
+        $this->transaction = $transaction;
+    }
+
     /** Null while it has not run; false when the first request held the lock it asked for. */
     public function succeeded(): ?bool
     {
@@ -71,11 +84,19 @@ final class RivalRequest
         }
     }
 
+    public function preUpdate(PreUpdateEventArgs $args): void
+    {
+        if (null !== $this->beforeUpdating && $args->getObject() instanceof $this->beforeUpdating) {
+            $this->run();
+        }
+    }
+
     private function run(): void
     {
         $transaction = $this->transaction;
         $this->afterLoading = null;
         $this->beforeSaving = null;
+        $this->beforeUpdating = null;
         $this->transaction = null;
 
         if (null === $transaction) {

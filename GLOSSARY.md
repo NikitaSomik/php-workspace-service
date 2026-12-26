@@ -35,7 +35,7 @@ What a person is called on the screen; not unique, and not a way to sign in.
 _Avoid_: username, login, display name
 
 **Session**:
-One sign-in of a user on one device; it ends with a logout or its time.
+One sign-in of a user on one device; it ends with a logout, a new password or its time.
 _Avoid_: login (as a noun), refresh token family (outside `Auth`)
 
 **Reset link**:

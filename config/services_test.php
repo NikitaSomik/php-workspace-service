@@ -45,6 +45,7 @@ return static function (ContainerConfigurator $di): void {
         ->args([service('doctrine.dbal.default_connection')])
         ->tag('doctrine.event_listener', ['event' => 'postLoad'])
         ->tag('doctrine.event_listener', ['event' => 'prePersist'])
+        ->tag('doctrine.event_listener', ['event' => 'preUpdate'])
         ->set(FailOnUserRegistered::class)
         ->tag('kernel.event_listener', ['event' => UserRegistered::class])
         ->set(PwnedPasswordsStub::class)
