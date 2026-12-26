@@ -12,10 +12,12 @@ use App\Tests\ApiTestCase;
 use App\Tests\Support\MailFailureToggle;
 use App\Tests\Support\OutboxRelay;
 use App\Workspace\Enum\WorkspaceRole;
+use Monolog\Formatter\JsonFormatter;
 use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\LogRecord;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\Stamp\CorrelationStamp;
@@ -138,6 +140,34 @@ final class WorkerLoggingTest extends ApiTestCase
             self::assertCarriesTheIds($record, $messageId, $requestId);
         }
         self::assertArrayNotHasKey('message_id', $this->marker()->extra);
+    }
+
+    #[Test]
+    #[TestWith(['colleague@example.com'])]
+    #[TestWith(["o'brien@example.com"])]
+    public function theMailServersReplyShouldBeLoggedWithoutTheAddressItNames(string $address): void
+    {
+        $this->colleague = UserFactory::createOne(['email' => $address]);
+        $this->relayedAssignment();
+        $this->logs()->clear();
+        static::getContainer()->get(MailFailureToggle::class)->failNextSends(4, sprintf(
+            'Expected response code "250/251/252" but got code "550", with message "550 5.1.1 <%s>: Recipient address rejected".',
+            $address,
+        ));
+
+        try {
+            self::consumeQueuedMessages('async');
+            self::fail('The fact should fail once its retries are spent.');
+        } catch (HandlerFailedException) {
+        }
+
+        $formatter = new JsonFormatter(includeStacktraces: true);
+        // Production does not log the parameters of SQL statements.
+        $records = array_filter($this->logs()->getRecords(), static fn (LogRecord $record): bool => 'doctrine' !== $record->channel);
+        $written = implode("\n", array_map(static fn (LogRecord $record): string => $formatter->format($record), $records));
+        self::assertStringContainsString('550 5.1.1 <[address]>: Recipient address rejected', $written);
+        self::assertStringContainsString('"code":550', $written);
+        self::assertStringNotContainsString($address, $written);
     }
 
     #[Test]

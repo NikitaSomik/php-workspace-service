@@ -15,15 +15,16 @@ enum NoEmailReason: string
     case HANDED_ON = 'handed_on';
     case TASK_GONE = 'task_gone';
     case NO_ADDRESS = 'no_address';
+    case UNUSABLE_ADDRESS = 'unusable_address';
 
     /**
-     * The work going as designed is `info`; an assignee without an address should not happen.
+     * The work going as designed is `info`; an assignee without an address, or with one no email can be sent to, should not happen.
      *
      * @return LogLevel::INFO|LogLevel::WARNING
      */
     public function logLevel(): string
     {
-        if (self::NO_ADDRESS === $this) {
+        if (self::NO_ADDRESS === $this || self::UNUSABLE_ADDRESS === $this) {
             return LogLevel::WARNING;
         }
 
