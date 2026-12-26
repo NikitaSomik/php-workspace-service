@@ -1436,6 +1436,192 @@
                 }
             }
         },
+        "/api/v1/workspaces/{id}/invitations": {
+            "get": {
+                "tags": [
+                    "Workspace invitations"
+                ],
+                "summary": "Get the invitations to a workspace",
+                "description": "Owners only. Those that wait and those that expired, newest first.",
+                "operationId": "get_api_workspace_invitation_get_all",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "style": "deepObject",
+                        "explode": true,
+                        "schema": {
+                            "properties": {
+                                "number": {
+                                    "type": "integer",
+                                    "example": 1,
+                                    "default": 1,
+                                    "maximum": 10000,
+                                    "minimum": 1
+                                },
+                                "size": {
+                                    "type": "integer",
+                                    "example": 20,
+                                    "default": 20,
+                                    "maximum": 100,
+                                    "minimum": 1
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated list of invitations",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InvitationCollectionResponseSchema"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Workspace not found, or the user is not a member of it"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthorizedError"
+                    },
+                    "403": {
+                        "description": "The user is a member but not an owner"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Workspace invitations"
+                ],
+                "summary": "Invite an email to a workspace",
+                "description": "Owners only. The answer does not tell whether the email is registered. An invitation expires after 7 days.",
+                "operationId": "post_api_workspace_invitation_invite",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/InviteDTO"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Invitation created",
+                        "headers": {
+                            "Location": {
+                                "description": "URL of the invitations to the workspace",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InvitationResponseSchema"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Workspace not found, or the user is not a member of it"
+                    },
+                    "409": {
+                        "description": "The email belongs to a member, or already has an invitation waiting"
+                    },
+                    "415": {
+                        "description": "Body is not sent as application/json"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthorizedError"
+                    },
+                    "403": {
+                        "description": "The user is a member but not an owner"
+                    }
+                }
+            }
+        },
+        "/api/v1/workspaces/{id}/invitations/{invitationId}": {
+            "delete": {
+                "tags": [
+                    "Workspace invitations"
+                ],
+                "summary": "Cancel an invitation",
+                "description": "Owners only, and only while it waits.",
+                "operationId": "delete_api_workspace_invitation_cancel",
+                "parameters": [
+                    {
+                        "name": "invitationId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Invitation cancelled"
+                    },
+                    "404": {
+                        "description": "Workspace not found, or the user is not a member of it; or it has no such invitation waiting"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/UnauthorizedError"
+                    },
+                    "403": {
+                        "description": "The user is a member but not an owner"
+                    }
+                }
+            }
+        },
         "/api/v1/workspaces/{id}/members": {
             "get": {
                 "tags": [
@@ -1990,6 +2176,14 @@
                 },
                 "type": "object"
             },
+            "InvitationListQueryDTO": {
+                "properties": {
+                    "page": {
+                        "$ref": "#/components/schemas/PageQueryDTO"
+                    }
+                },
+                "type": "object"
+            },
             "WorkspaceRole": {
                 "type": "string",
                 "enum": [
@@ -1997,6 +2191,24 @@
                     "member",
                     "viewer"
                 ]
+            },
+            "InviteDTO": {
+                "required": [
+                    "email",
+                    "role"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "colleague@example.com",
+                        "maxLength": 180
+                    },
+                    "role": {
+                        "$ref": "#/components/schemas/WorkspaceRole"
+                    }
+                },
+                "type": "object"
             },
             "AddMemberDTO": {
                 "required": [
@@ -2692,6 +2904,150 @@
                 },
                 "type": "object"
             },
+            "InvitationStatus": {
+                "type": "string",
+                "enum": [
+                    "waiting",
+                    "cancelled",
+                    "expired"
+                ]
+            },
+            "InvitationResource": {
+                "required": [
+                    "type",
+                    "id",
+                    "attributes",
+                    "relationships"
+                ],
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "example": "workspace_invitations"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "attributes": {
+                        "required": [
+                            "email",
+                            "role",
+                            "status",
+                            "created_at",
+                            "expires_at"
+                        ],
+                        "properties": {
+                            "email": {
+                                "type": "string",
+                                "example": "colleague@example.com"
+                            },
+                            "role": {
+                                "$ref": "#/components/schemas/WorkspaceRole"
+                            },
+                            "status": {
+                                "$ref": "#/components/schemas/InvitationStatus"
+                            },
+                            "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "expires_at": {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "inviter_name": {
+                                "description": "Absent when the account is gone",
+                                "type": "string",
+                                "example": "Anna M\u00fcller"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "relationships": {
+                        "properties": {
+                            "inviter": {
+                                "properties": {
+                                    "data": {
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "example": "users"
+                                            },
+                                            "id": {
+                                                "type": "string",
+                                                "example": "7"
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "workspace": {
+                                "properties": {
+                                    "data": {
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "example": "workspaces"
+                                            },
+                                            "id": {
+                                                "type": "string",
+                                                "format": "uuid"
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "InvitationCollectionResponseSchema": {
+                "required": [
+                    "jsonapi",
+                    "links",
+                    "data",
+                    "meta"
+                ],
+                "properties": {
+                    "jsonapi": {
+                        "$ref": "#/components/schemas/JsonApiObjectSchema"
+                    },
+                    "links": {
+                        "$ref": "#/components/schemas/PaginationLinksSchema"
+                    },
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/InvitationResource"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/PaginatedMetaSchema"
+                    }
+                },
+                "type": "object"
+            },
+            "InvitationResponseSchema": {
+                "required": [
+                    "jsonapi",
+                    "data"
+                ],
+                "properties": {
+                    "jsonapi": {
+                        "$ref": "#/components/schemas/JsonApiObjectSchema"
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/InvitationResource"
+                    }
+                },
+                "type": "object"
+            },
             "MemberResource": {
                 "required": [
                     "type",
@@ -2943,6 +3299,9 @@
         },
         {
             "name": "Workspaces"
+        },
+        {
+            "name": "Workspace invitations"
         },
         {
             "name": "Workspace members"

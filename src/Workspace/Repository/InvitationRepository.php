@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Workspace\Repository;
+
+use App\Shared\Http\PageQueryDTO;
+use App\Workspace\Entity\Invitation;
+use App\Workspace\Enum\InvitationStatus;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Uid\Uuid;
+
+/**
+ * @extends ServiceEntityRepository<Invitation>
+ */
+final class InvitationRepository extends ServiceEntityRepository
+{
+    private const array LISTED = [InvitationStatus::WAITING, InvitationStatus::EXPIRED];
+
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Invitation::class);
+    }
+
+    public function findInWorkspace(Uuid $workspaceId, Uuid $invitationId): ?Invitation
+    {
+        return $this->findOneBy(['id' => $invitationId, 'workspace' => $workspaceId]);
+    }
+
+    /** The one invitation of an email that nobody has ended; its expiry may have passed. */
+    public function findNotEnded(Uuid $workspaceId, string $email): ?Invitation
+    {
+        return $this->findOneBy(['workspace' => $workspaceId, 'email' => mb_strtolower($email), 'status' => InvitationStatus::WAITING]);
+    }
+
+    /**
+     * @return list<Invitation>
+     */
+    public function findForWorkspaceList(Uuid $workspaceId, PageQueryDTO $page): array
+    {
+        return $this->findBy(
+            ['workspace' => $workspaceId, 'status' => self::LISTED],
+            ['createdAt' => 'DESC', 'id' => 'DESC'],
+            limit: $page->size,
+            offset: ($page->number - 1) * $page->size,
+        );
+    }
+
+    public function countForWorkspaceList(Uuid $workspaceId): int
+    {
+        return $this->count(['workspace' => $workspaceId, 'status' => self::LISTED]);
+    }
+}
