@@ -89,8 +89,8 @@ Statuses:
 | [0053](0053-a-pull-request-is-audited-only-when-it-changes-the-dependencies.md) | A pull request is audited only when it changes the dependencies, and Dependabot brings the fix every day | accepted | 2026-12-21 |
 | [0054](0054-one-s3-storage-serves-the-platform-from-the-monoliths-compose.md) | One S3 storage serves the whole platform, run by the monolith's compose, with a bucket for each kind of file | accepted | 2026-12-23 |
 | [0055](0055-a-person-joins-a-workspace-by-accepting-an-invitation-sent-to-their-email.md) | A person joins a workspace by accepting an invitation sent to their email | proposed | |
-| [0056](0056-an-invitation-holds-a-place-in-the-plan-until-it-ends.md) | An invitation holds a place in the plan until it ends | proposed | |
-| [0057](0057-the-worker-creates-an-invitations-link-as-it-sends-the-email.md) | The worker creates an invitation's link as it sends the email, and only its hash is kept | proposed | |
+| [0056](0056-an-invitation-holds-a-place-in-the-plan-until-it-ends.md) | An invitation holds a place in the plan until it ends | accepted | 2026-12-26 |
+| [0057](0057-the-worker-creates-an-invitations-link-as-it-sends-the-email.md) | The worker creates an invitation's link as it sends the email, and only its hash is kept | accepted | 2026-12-26 |
 | [0058](0058-a-user-has-a-name-teammates-see-it-and-only-owners-see-the-email.md) | A user has a name: teammates see it, and only owners see the email | accepted | 2026-12-25 |
-| [0059](0059-emails-are-limited-for-people-who-do-not-answer-not-invitations.md) | Emails are limited for people who do not answer, not invitations | proposed | |
+| [0059](0059-emails-are-limited-for-people-who-do-not-answer-not-invitations.md) | Emails are limited for people who do not answer, not invitations | accepted | 2026-12-26 |
 | [0060](0060-a-waiting-invitation-is-reminded-of-once-and-its-sender-hears-once-a-day.md) | A waiting invitation is reminded of once, and its sender hears once a day of those that failed | proposed | |

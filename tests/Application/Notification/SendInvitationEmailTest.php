@@ -263,6 +263,53 @@ final class SendInvitationEmailTest extends ApiTestCase
         self::assertResponseStatusCodeSame(200);
     }
 
+    private function sendAgain(string $invitationId): void
+    {
+        $this->post($this->route('api_workspace_invitation_send_again', ['id' => $this->workspace->getId()->toRfc4122(), 'invitationId' => $invitationId]), []);
+        self::assertResponseStatusCodeSame(200);
+    }
+
+    private function assertLinkAnswers(int $status, string $token): void
+    {
+        static::getContainer()->get(EntityManagerInterface::class)->clear();
+        $this->post($this->route('api_invitation_view'), ['token' => $token]);
+        self::assertResponseStatusCodeSame($status);
+    }
+
+    #[Test]
+    public function linkShouldWorkUntilTheEmailSentAgainReplacesIt(): void
+    {
+        $invitationId = $this->invite($this->workspace);
+        $this->relay();
+        $this->handleAsTheWorker();
+        $old = $this->tokenIn($this->lastEmail());
+
+        $this->sendAgain($invitationId);
+        $this->assertLinkAnswers(200, $old);
+
+        $this->relay();
+        $this->handleAsTheWorker();
+        $this->assertLinkAnswers(404, $old);
+        $this->assertLinkAnswers(200, $this->tokenIn($this->lastEmail()));
+    }
+
+    #[Test]
+    public function linkShouldGoOnWorkingWhenTheEmailSentAgainFails(): void
+    {
+        $invitationId = $this->invite($this->workspace);
+        $this->relay();
+        $this->handleAsTheWorker();
+        $old = $this->tokenIn($this->lastEmail());
+        $this->sendAgain($invitationId);
+        $this->relay();
+        static::getContainer()->get(MailFailureToggle::class)->failNextSends(1);
+
+        self::consumeQueuedMessages('async', limit: 1);
+
+        self::assertNotSame($old, $this->tokenIn($this->lastEmail()));
+        $this->assertLinkAnswers(200, $old);
+    }
+
     #[Test]
     public function anEmailSentShouldBeLoggedWithTheInvitationOnly(): void
     {

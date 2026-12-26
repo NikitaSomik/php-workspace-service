@@ -12,6 +12,7 @@ use App\Fixtures\Billing\SubscriptionFactory;
 use App\Fixtures\Workspace\InvitationFactory;
 use App\Fixtures\Workspace\WorkspaceFactory;
 use App\Tests\ApiTestCase;
+use App\Workspace\Entity\Invitation;
 use App\Workspace\Entity\Workspace;
 use App\Workspace\Enum\InvitationStatus;
 use App\Workspace\Enum\WorkspaceRole;
@@ -199,6 +200,44 @@ final class PlanLimitTest extends ApiTestCase
         self::assertResponseStatusCodeSame(201);
     }
 
+    private function sendAgain(Invitation $invitation): Response
+    {
+        return $this->post($this->route('api_workspace_invitation_send_again', ['id' => $invitation->getWorkspace()->getId()->toRfc4122(), 'invitationId' => $invitation->getId()->toRfc4122()]), []);
+    }
+
+    #[Test]
+    public function sendingAgainAnExpiredInvitationShouldTakeTheLastPlace(): void
+    {
+        $workspace = $this->workspaceWithMembers(2);
+        $invitation = InvitationFactory::new()->expired()->create(['workspace' => $workspace]);
+
+        $this->sendAgain($invitation);
+
+        self::assertResponseStatusCodeSame(200);
+        $this->assertRefusedByThePlan($this->inviteSomeone($workspace));
+    }
+
+    #[Test]
+    public function sendingAgainAnExpiredInvitationToAFullWorkspaceShouldBeRefused(): void
+    {
+        $workspace = $this->workspaceWithMembers(2);
+        $invitation = InvitationFactory::new()->expired()->create(['workspace' => $workspace]);
+        InvitationFactory::createOne(['workspace' => $workspace]);
+
+        $this->assertRefusedByThePlan($this->sendAgain($invitation));
+    }
+
+    #[Test]
+    public function sendingAgainAWaitingInvitationShouldKeepThePlaceItHolds(): void
+    {
+        $workspace = $this->workspaceWithMembers(2);
+        $invitation = InvitationFactory::createOne(['workspace' => $workspace]);
+
+        $this->sendAgain($invitation);
+
+        self::assertResponseStatusCodeSame(200);
+    }
+
     #[Test]
     public function aCancelledInvitationShouldFreeItsPlace(): void
     {
@@ -284,6 +323,20 @@ final class PlanLimitTest extends ApiTestCase
 
         self::assertResponseStatusCodeSame(201);
         self::assertSame(InvitationStatus::EXPIRED, $invitation->statusAt(new \DateTimeImmutable()));
+    }
+
+    #[Test]
+    public function anExpiredInvitationOfSomeoneAddedSinceShouldNotBeSentAgain(): void
+    {
+        $workspace = $this->workspaceWithMembers(1);
+        UserFactory::createOne(['email' => 'invited@example.com']);
+        $invitation = InvitationFactory::new()->expired()->create(['workspace' => $workspace, 'email' => 'invited@example.com']);
+        $this->post($this->route('api_workspace_member_get_all', ['id' => $workspace->getId()->toRfc4122()]), ['email' => 'invited@example.com']);
+        self::assertResponseStatusCodeSame(201);
+
+        $this->sendAgain($invitation);
+
+        self::assertResponseStatusCodeSame(404);
     }
 
     private function acceptAnInvitationTo(Workspace $workspace): Response

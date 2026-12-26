@@ -1,8 +1,8 @@
 # 0059. Emails are limited for people who do not answer, not invitations
 
-- Status: proposed
-- Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
-- Implemented in: #PR
+- Status: accepted
+- Date: 2026-12-26
+- Implemented in: #204
 
 ## Context
 
@@ -20,10 +20,12 @@ GitHub has [a plain number a day](https://docs.github.com/en/organizations/manag
 - **A user may have 100 invitations sent or sent again in the last 24 hours that were not
   accepted**, over all workspaces; the next one answers `429 unanswered_invitations`. Accepted
   ones never count, and cancelled ones do, so cancelling does not reset the limit. An
-  invitation counts once, for whoever sent it last.
+  invitation counts once, for whoever sent it last, so sending again one that already counts
+  is not refused.
 - **An email gets at most 4 messages from one workspace until 7 days pass without one**:
   the invitation and those an owner sends again, over all invitations of that email there.
   Accepting starts the count anew. Beyond that, `429 invitation_emails_exhausted`.
+- **Both say in `Retry-After` when there is room again.**
 
 ## Alternatives considered
 

@@ -6,6 +6,7 @@ namespace App\Workspace\Entity;
 
 use App\Workspace\Enum\InvitationStatus;
 use App\Workspace\Enum\WorkspaceRole;
+use App\Workspace\Exception\InvitationEmailsExhaustedException;
 use App\Workspace\Exception\InvitationNotFoundException;
 use App\Workspace\Repository\InvitationRepository;
 use App\Workspace\ValueObject\InvitationToken;
@@ -19,12 +20,18 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\UniqueConstraint(name: 'uniq_workspace_invitations_workspace_email_waiting', columns: ['workspace_id', 'email'], options: ['where' => "((status)::text = 'waiting'::text)"])]
 #[ORM\UniqueConstraint(name: 'uniq_workspace_invitations_link_hash', columns: ['link_hash'])]
 #[ORM\Index(name: 'idx_workspace_invitations_workspace_created', columns: ['workspace_id', 'created_at', 'id'])]
+#[ORM\Index(name: 'idx_workspace_invitations_sender_message', columns: ['last_sender_id', 'last_message_at'])]
 class Invitation
 {
     /** The longest email an account may have. */
     public const int EMAIL_MAX_LENGTH = 180;
 
     private const string LIFETIME = '+7 days';
+
+    private const int MAX_MESSAGES = 4;
+
+    /** After this long without a message to the email, the count of them starts anew. */
+    private const string QUIET_PERIOD = '+7 days';
 
     #[ORM\Column(length: self::EMAIL_MAX_LENGTH)]
     private string $email;
@@ -39,6 +46,17 @@ class Invitation
     /** SHA-256 of the token in the link; null until the email is sent. */
     #[ORM\Column(length: 64, nullable: true)]
     private ?string $linkHash = null;
+
+    /** Messages to the email from this workspace, those of its earlier invitations included. */
+    #[ORM\Column]
+    private int $messageCount = 1;
+
+    /** When the last message was published, not when the worker sent it. */
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
+    private \DateTimeImmutable $lastMessageAt;
+
+    #[ORM\Column]
+    private int $lastSenderId;
 
     public function __construct(
         #[ORM\Id]
@@ -62,6 +80,8 @@ class Invitation
     ) {
         $this->email = mb_strtolower($email);
         $this->expiresAt = $createdAt->modify(self::LIFETIME);
+        $this->lastMessageAt = $createdAt;
+        $this->lastSenderId = $inviterId;
     }
 
     public function getId(): Uuid
@@ -99,6 +119,11 @@ class Invitation
         return $this->expiresAt;
     }
 
+    public function getLastMessageAt(): \DateTimeImmutable
+    {
+        return $this->lastMessageAt;
+    }
+
     public function statusAt(\DateTimeImmutable $now): InvitationStatus
     {
         if (InvitationStatus::WAITING === $this->status && $now >= $this->expiresAt) {
@@ -123,6 +148,25 @@ class Invitation
         $this->linkHash = $token->hash();
     }
 
+    /** So that cancelling and inviting again does not start the count anew. */
+    public function takeOverMessageCountOf(self $previous): void
+    {
+        $this->messageCount = $previous->countWithOneMoreAt($this->createdAt);
+    }
+
+    /** One that expired waits again, unless it was ended. */
+    public function sendAgain(int $senderId, \DateTimeImmutable $now): void
+    {
+        if (InvitationStatus::WAITING !== $this->status) {
+            throw new InvitationNotFoundException();
+        }
+
+        $this->messageCount = $this->countWithOneMoreAt($now);
+        $this->lastMessageAt = $now;
+        $this->lastSenderId = $senderId;
+        $this->expiresAt = $now->modify(self::LIFETIME);
+    }
+
     public function accept(\DateTimeImmutable $now): void
     {
         $this->ensureWaiting($now);
@@ -141,7 +185,7 @@ class Invitation
         $this->status = InvitationStatus::CANCELLED;
     }
 
-    /** Lets the email be invited again: an email has one invitation stored as waiting. */
+    /** Lets the email be invited again: an email has one invitation stored as waiting. It can no longer be sent again. */
     public function endExpired(\DateTimeImmutable $now): void
     {
         if (InvitationStatus::EXPIRED !== $this->statusAt($now)) {
@@ -149,6 +193,21 @@ class Invitation
         }
 
         $this->status = InvitationStatus::EXPIRED;
+    }
+
+    private function countWithOneMoreAt(\DateTimeImmutable $now): int
+    {
+        $startsAnewAt = $this->lastMessageAt->modify(self::QUIET_PERIOD);
+
+        if (InvitationStatus::ACCEPTED === $this->status || $now >= $startsAnewAt) {
+            return 1;
+        }
+
+        if ($this->messageCount >= self::MAX_MESSAGES) {
+            throw InvitationEmailsExhaustedException::until($startsAnewAt, $now);
+        }
+
+        return $this->messageCount + 1;
     }
 
     private function ensureWaiting(\DateTimeImmutable $now): void

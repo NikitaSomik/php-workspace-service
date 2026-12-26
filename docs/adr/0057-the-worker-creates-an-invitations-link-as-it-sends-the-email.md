@@ -1,8 +1,8 @@
 # 0057. The worker creates an invitation's link as it sends the email, and only its hash is kept
 
-- Status: proposed
-- Date: YYYY-MM-DD — when the decision reached `main`, taken from git history
-- Implemented in: #PR
+- Status: accepted
+- Date: 2026-12-26
+- Implemented in: #201, #204
 
 ## Context
 
