@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notification\Handler\Workspace;
 
+use App\Notification\Mailer\OneLine;
 use App\Workspace\Contract\InvitationLink;
 use App\Workspace\Contract\InvitationLinks;
 use App\Workspace\Contract\InvitationSent;
@@ -22,9 +23,6 @@ use Symfony\Component\Mime\Email;
 #[WithMonologChannel('notification')]
 final readonly class SendInvitationEmail
 {
-    /** Line and paragraph breaks, other control characters, and marks that turn the direction of the text. */
-    private const string BREAKS_THE_LINE = '/[\p{Cc}\p{Zl}\p{Zp}\p{Bidi_Control}]+/u';
-
     public function __construct(
         private InvitationLinks $links,
         private MailerInterface $mailer,
@@ -54,8 +52,8 @@ final readonly class SendInvitationEmail
 
     private function email(InvitationLink $link): Email
     {
-        $workspaceName = $this->onOneLine($link->workspaceName);
-        $invites = null === $link->inviterName ? 'You are invited' : sprintf('%s invites you', $this->onOneLine($link->inviterName));
+        $workspaceName = OneLine::of($link->workspaceName);
+        $invites = null === $link->inviterName ? 'You are invited' : sprintf('%s invites you', OneLine::of($link->inviterName));
 
         return (new Email())
             ->to($link->email)
@@ -71,10 +69,5 @@ final readonly class SendInvitationEmail
                 If you did not expect it, decline it there or ignore this email.
 
                 TEXT);
-    }
-
-    private function onOneLine(string $name): string
-    {
-        return trim(preg_replace(self::BREAKS_THE_LINE, ' ', $name) ?? throw new \LogicException('A name is valid UTF-8.'));
     }
 }
