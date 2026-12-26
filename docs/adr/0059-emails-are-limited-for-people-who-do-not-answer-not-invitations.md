@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-26
-- Implemented in: #PR
+- Implemented in: #204
 
 ## Context
 
