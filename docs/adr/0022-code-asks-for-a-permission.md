@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-10-08
-- Implemented in: #81
+- Implemented in: #81, #208
 
 ## Context
 
@@ -80,6 +80,10 @@ could delete a task, because writing and deleting were one check
   belongs to, not about what someone may do.
 - A response does not say what its reader may do. A task still lists every transition its
   status allows, also to a viewer who will get `403` on each.
+  *Changed on 2026-12-26, in #208: a workspace's answer carries `permissions`, what the user
+  who asks may do in it, so a client shows a button by the permission and keeps no copy of
+  the table above. A task still lists every transition; the client hides them from someone
+  without `work_on_tasks`.*
 - The voter asks for the role again after the resolver has: a request that changes a task
   still takes three queries ([0020](0020-a-task-belongs-to-a-workspace.md)).
 - If custom roles are ever wanted, `can()` is the one place that moves to the database.

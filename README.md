@@ -23,7 +23,8 @@ The rules it enforces now:
   [0011](docs/adr/0011-foreign-task-answers-404.md)).
 - **A role is a set of permissions.** An owner manages the workspace, works on tasks,
   deletes them and pays for the plan; a member works on them; both may host a meeting; a viewer reads. Code asks for the permission,
-  never for the role, and someone outside the workspace simply has none ([0022](docs/adr/0022-code-asks-for-a-permission.md)).
+  never for the role, and someone outside the workspace simply has none; a workspace's
+  answer lists what its reader may do ([0022](docs/adr/0022-code-asks-for-a-permission.md)).
 - **A task is held by someone who can work on it.** It is assigned to an owner or a
   member, never to a viewer, and whoever leaves, is removed or becomes a viewer is taken
   off their unfinished tasks; work is handed over to someone else in one request

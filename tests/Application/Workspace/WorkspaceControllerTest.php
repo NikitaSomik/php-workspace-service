@@ -15,6 +15,7 @@ use App\Tests\Support\FailOnUserRegistered;
 use App\Workspace\Entity\Workspace;
 use App\Workspace\Enum\WorkspaceRole;
 use App\Workspace\Repository\WorkspaceRepository;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Uid\Uuid;
@@ -88,6 +89,7 @@ final class WorkspaceControllerTest extends ApiTestCase
         self::assertSame('workspaces', $data['type']);
         self::assertSame('Mobile team', $data['attributes']['name']);
         self::assertSame('owner', $data['attributes']['role']);
+        self::assertContains('manage_workspace', $data['attributes']['permissions']);
         self::assertSame($this->route('api_workspace_get', ['id' => $data['id']]), $response->headers->get('Location'));
         self::assertSame($this->route('api_workspace_member_get_all', ['id' => $data['id']]), $data['links']['members']);
     }
@@ -145,6 +147,56 @@ final class WorkspaceControllerTest extends ApiTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame('viewer', $this->jsonAttributes($response)['role']);
+    }
+
+    /** @param list<string> $permissions */
+    #[Test]
+    #[DataProvider('permissionsOfRoles')]
+    public function getShouldTellTheUserWhatTheyMayDo(WorkspaceRole $role, array $permissions): void
+    {
+        $workspace = WorkspaceFactory::new()->withMembers([[$this->user, $role]])->create();
+
+        $response = $this->get($this->route('api_workspace_get', ['id' => $workspace->getId()->toRfc4122()]));
+
+        self::assertResponseIsSuccessful();
+        self::assertSame($permissions, $this->jsonAttributes($response)['permissions']);
+    }
+
+    /** @return iterable<string, array{WorkspaceRole, list<string>}> */
+    public static function permissionsOfRoles(): iterable
+    {
+        yield 'an owner' => [WorkspaceRole::OWNER, ['view', 'manage_workspace', 'work_on_tasks', 'delete_tasks', 'manage_billing', 'host_meetings']];
+        yield 'a member' => [WorkspaceRole::MEMBER, ['view', 'work_on_tasks', 'host_meetings']];
+        yield 'a viewer' => [WorkspaceRole::VIEWER, ['view']];
+    }
+
+    #[Test]
+    public function aMemberWhoBecameAViewerShouldBeToldTheyMayOnlyView(): void
+    {
+        $owner = UserFactory::createOne();
+        $id = WorkspaceFactory::new()->withMembers([[$this->user, WorkspaceRole::MEMBER]])->create(['owner' => $owner])->getId()->toRfc4122();
+        $asAMember = $this->jsonAttributes($this->get($this->route('api_workspace_get', ['id' => $id])));
+
+        $this->actingAs($owner)->put($this->route('api_workspace_member_change_role', ['id' => $id, 'userId' => $this->user->id()]), ['role' => 'viewer']);
+        self::assertResponseIsSuccessful();
+
+        $asAViewer = $this->jsonAttributes($this->actingAs($this->user)->get($this->route('api_workspace_get', ['id' => $id])));
+
+        self::assertSame(['view', 'work_on_tasks', 'host_meetings'], $asAMember['permissions']);
+        self::assertSame(['view'], $asAViewer['permissions']);
+    }
+
+    #[Test]
+    public function getAllShouldTellTheUserWhatTheyMayDoInEachWorkspace(): void
+    {
+        WorkspaceFactory::createOne(['name' => 'Mine', 'owner' => $this->user]);
+        WorkspaceFactory::new()->withMembers([[$this->user, WorkspaceRole::VIEWER]])->create(['name' => 'Shared with me']);
+
+        $attributes = array_column($this->jsonData($this->get($this->route('api_workspace_get_all'))), 'attributes');
+        $permissions = array_column($attributes, 'permissions', 'name');
+
+        self::assertContains('manage_workspace', $permissions['Mine']);
+        self::assertSame(['view'], $permissions['Shared with me']);
     }
 
     #[Test]
