@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests;
 
 use App\Auth\Entity\User;
+use App\Tests\Support\OpenApiDescription;
 use Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -16,6 +17,8 @@ use Zenstruck\Foundry\Attribute\ResetDatabase;
 #[ResetDatabase]
 abstract class ApiTestCase extends WebTestCase
 {
+    private static ?OpenApiDescription $openApi = null;
+
     private KernelBrowser $client;
 
     protected function setUp(): void
@@ -179,7 +182,18 @@ abstract class ApiTestCase extends WebTestCase
             server: ['CONTENT_TYPE' => 'application/json'],
             content: [] !== $body ? json_encode($body) : null,
         );
+        $response = $this->client->getResponse();
+        $this->assertIsAsOpenApiDescribes($response);
 
-        return $this->client->getResponse();
+        return $response;
+    }
+
+    private function assertIsAsOpenApiDescribes(Response $response): void
+    {
+        self::$openApi ??= OpenApiDescription::committed();
+        $request = $this->client->getRequest();
+        $violations = self::$openApi->violationsOf($request->getMethod(), $request->getPathInfo(), $response->getStatusCode(), (string) $response->getContent());
+
+        self::assertSame([], $violations, sprintf('%s %s answers what docs/openapi.json does not describe.', $request->getMethod(), $request->getPathInfo()));
     }
 }

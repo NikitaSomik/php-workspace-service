@@ -14,6 +14,7 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'id', type: 'string', example: '1'),
         new OA\Property(
             property: 'attributes',
+            required: ['name', 'email', 'created_at'],
             properties: [
                 new OA\Property(property: 'name', type: 'string', example: 'Anna Müller'),
                 new OA\Property(property: 'email', type: 'string', example: 'user@example.com'),

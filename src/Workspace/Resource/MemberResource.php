@@ -32,15 +32,18 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
         ),
         new OA\Property(
             property: 'relationships',
+            required: ['user', 'workspace'],
             properties: [
                 new OA\Property(
                     property: 'user',
-                    properties: [new OA\Property(property: 'data', properties: [new OA\Property(property: 'type', type: 'string', example: 'users'), new OA\Property(property: 'id', type: 'string', example: '7')], type: 'object')],
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', required: ['type', 'id'], properties: [new OA\Property(property: 'type', type: 'string', example: 'users'), new OA\Property(property: 'id', type: 'string', example: '7')], type: 'object')],
                     type: 'object',
                 ),
                 new OA\Property(
                     property: 'workspace',
-                    properties: [new OA\Property(property: 'data', properties: [new OA\Property(property: 'type', type: 'string', example: 'workspaces'), new OA\Property(property: 'id', type: 'string', format: 'uuid')], type: 'object')],
+                    required: ['data'],
+                    properties: [new OA\Property(property: 'data', required: ['type', 'id'], properties: [new OA\Property(property: 'type', type: 'string', example: 'workspaces'), new OA\Property(property: 'id', type: 'string', format: 'uuid')], type: 'object')],
                     type: 'object',
                 ),
             ],
@@ -48,6 +51,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
         ),
         new OA\Property(
             property: 'links',
+            required: ['self'],
             properties: [
                 new OA\Property(property: 'self', type: 'string', example: '/api/v1/workspaces/0195f2f7-1f0a-7db2-b6f6-5d1d48d6752b/members/7'),
             ],

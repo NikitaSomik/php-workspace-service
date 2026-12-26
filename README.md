@@ -235,7 +235,7 @@ The third line writes the key pair that signs and verifies access tokens to `con
 which git ignores ([0035](docs/adr/0035-access-tokens-signed-with-rs256.md)).
 
 The OpenAPI description is in [docs/openapi.json](docs/openapi.json); `make generate-openapi`
-regenerates it.
+regenerates it. The application tests check the answers it gives a schema for against it.
 
 ### With meetings and transcripts
 

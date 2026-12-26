@@ -1207,7 +1207,7 @@
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/TaskCollectionResponseSchema"
+                                    "$ref": "#/components/schemas/ReassignedTasksResponseSchema"
                                 }
                             }
                         }
@@ -2394,6 +2394,11 @@
                         "example": "1"
                     },
                     "attributes": {
+                        "required": [
+                            "name",
+                            "email",
+                            "created_at"
+                        ],
                         "properties": {
                             "name": {
                                 "type": "string",
@@ -2438,6 +2443,11 @@
                         "$ref": "#/components/schemas/JsonApiObjectSchema"
                     },
                     "data": {
+                        "required": [
+                            "type",
+                            "id",
+                            "attributes"
+                        ],
                         "properties": {
                             "type": {
                                 "type": "string",
@@ -2450,6 +2460,10 @@
                                 "example": "01933b8e-6a4f-7c2d-9e1f-3a5b7c9d1e2f"
                             },
                             "attributes": {
+                                "required": [
+                                    "plan",
+                                    "status"
+                                ],
                                 "properties": {
                                     "plan": {
                                         "description": "The plan the workspace has now: a paid plan only while its subscription is `active` or in `grace`",
@@ -2493,6 +2507,11 @@
                         "$ref": "#/components/schemas/JsonApiObjectSchema"
                     },
                     "data": {
+                        "required": [
+                            "type",
+                            "id",
+                            "attributes"
+                        ],
                         "properties": {
                             "type": {
                                 "type": "string",
@@ -2503,6 +2522,9 @@
                                 "example": "cs_test_a1b2c3"
                             },
                             "attributes": {
+                                "required": [
+                                    "url"
+                                ],
                                 "properties": {
                                     "url": {
                                         "type": "string",
@@ -2548,6 +2570,16 @@
                         "example": "0195f2f7-1f0a-7db2-b6f6-5d1d48d6752b"
                     },
                     "attributes": {
+                        "required": [
+                            "title",
+                            "description",
+                            "status",
+                            "cancellation_reason",
+                            "block_reason",
+                            "due_date",
+                            "created_at",
+                            "updated_at"
+                        ],
                         "properties": {
                             "title": {
                                 "type": "string",
@@ -2589,10 +2621,22 @@
                         "type": "object"
                     },
                     "relationships": {
+                        "required": [
+                            "workspace",
+                            "creator",
+                            "assignee"
+                        ],
                         "properties": {
                             "workspace": {
+                                "required": [
+                                    "data"
+                                ],
                                 "properties": {
                                     "data": {
+                                        "required": [
+                                            "type",
+                                            "id"
+                                        ],
                                         "properties": {
                                             "type": {
                                                 "type": "string",
@@ -2609,8 +2653,15 @@
                                 "type": "object"
                             },
                             "creator": {
+                                "required": [
+                                    "data"
+                                ],
                                 "properties": {
                                     "data": {
+                                        "required": [
+                                            "type",
+                                            "id"
+                                        ],
                                         "properties": {
                                             "type": {
                                                 "type": "string",
@@ -2627,8 +2678,15 @@
                                 "type": "object"
                             },
                             "assignee": {
+                                "required": [
+                                    "data"
+                                ],
                                 "properties": {
                                     "data": {
+                                        "required": [
+                                            "type",
+                                            "id"
+                                        ],
                                         "properties": {
                                             "type": {
                                                 "type": "string",
@@ -2650,6 +2708,9 @@
                     },
                     "links": {
                         "description": "The task itself and the transitions its current status allows; a transition that is not allowed has no link",
+                        "required": [
+                            "self"
+                        ],
                         "properties": {
                             "self": {
                                 "type": "string",
@@ -2728,6 +2789,13 @@
                         "example": "1"
                     },
                     "attributes": {
+                        "required": [
+                            "action",
+                            "message",
+                            "attribute_changes",
+                            "metadata",
+                            "created_at"
+                        ],
                         "properties": {
                             "action": {
                                 "type": "string",
@@ -2743,6 +2811,10 @@
                                 "example": "Updated task title for \"Buy almond milk\""
                             },
                             "attribute_changes": {
+                                "required": [
+                                    "old",
+                                    "new"
+                                ],
                                 "properties": {
                                     "old": {
                                         "type": "object",
@@ -2787,11 +2859,22 @@
                         "type": "object"
                     },
                     "relationships": {
+                        "required": [
+                            "user",
+                            "entity"
+                        ],
                         "properties": {
                             "user": {
                                 "description": "Who made the change; null for an action no user made. The id stays when the user no longer exists",
+                                "required": [
+                                    "data"
+                                ],
                                 "properties": {
                                     "data": {
+                                        "required": [
+                                            "type",
+                                            "id"
+                                        ],
                                         "properties": {
                                             "type": {
                                                 "type": "string",
@@ -2810,8 +2893,15 @@
                             },
                             "entity": {
                                 "description": "The audited resource",
+                                "required": [
+                                    "data"
+                                ],
                                 "properties": {
                                     "data": {
+                                        "required": [
+                                            "type",
+                                            "id"
+                                        ],
                                         "properties": {
                                             "type": {
                                                 "type": "string",
@@ -2858,7 +2948,9 @@
             "PaginationLinksSchema": {
                 "required": [
                     "first",
-                    "last"
+                    "last",
+                    "prev",
+                    "next"
                 ],
                 "properties": {
                     "first": {
@@ -2946,6 +3038,24 @@
                 },
                 "type": "object"
             },
+            "ReassignedTasksResponseSchema": {
+                "required": [
+                    "jsonapi",
+                    "data"
+                ],
+                "properties": {
+                    "jsonapi": {
+                        "$ref": "#/components/schemas/JsonApiObjectSchema"
+                    },
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TaskResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
             "InvitationByLinkResource": {
                 "required": [
                     "type",
@@ -3028,6 +3138,11 @@
                         "example": "0195f2f7-1f0a-7db2-b6f6-5d1d48d6752b"
                     },
                     "attributes": {
+                        "required": [
+                            "name",
+                            "role",
+                            "created_at"
+                        ],
                         "properties": {
                             "name": {
                                 "type": "string",
@@ -3044,6 +3159,10 @@
                         "type": "object"
                     },
                     "links": {
+                        "required": [
+                            "self",
+                            "members"
+                        ],
                         "properties": {
                             "self": {
                                 "type": "string",
@@ -3158,10 +3277,21 @@
                         "type": "object"
                     },
                     "relationships": {
+                        "required": [
+                            "inviter",
+                            "workspace"
+                        ],
                         "properties": {
                             "inviter": {
+                                "required": [
+                                    "data"
+                                ],
                                 "properties": {
                                     "data": {
+                                        "required": [
+                                            "type",
+                                            "id"
+                                        ],
                                         "properties": {
                                             "type": {
                                                 "type": "string",
@@ -3178,8 +3308,15 @@
                                 "type": "object"
                             },
                             "workspace": {
+                                "required": [
+                                    "data"
+                                ],
                                 "properties": {
                                     "data": {
+                                        "required": [
+                                            "type",
+                                            "id"
+                                        ],
                                         "properties": {
                                             "type": {
                                                 "type": "string",
@@ -3286,10 +3423,21 @@
                         "type": "object"
                     },
                     "relationships": {
+                        "required": [
+                            "user",
+                            "workspace"
+                        ],
                         "properties": {
                             "user": {
+                                "required": [
+                                    "data"
+                                ],
                                 "properties": {
                                     "data": {
+                                        "required": [
+                                            "type",
+                                            "id"
+                                        ],
                                         "properties": {
                                             "type": {
                                                 "type": "string",
@@ -3306,8 +3454,15 @@
                                 "type": "object"
                             },
                             "workspace": {
+                                "required": [
+                                    "data"
+                                ],
                                 "properties": {
                                     "data": {
+                                        "required": [
+                                            "type",
+                                            "id"
+                                        ],
                                         "properties": {
                                             "type": {
                                                 "type": "string",
@@ -3327,6 +3482,9 @@
                         "type": "object"
                     },
                     "links": {
+                        "required": [
+                            "self"
+                        ],
                         "properties": {
                             "self": {
                                 "type": "string",
@@ -3382,6 +3540,10 @@
                 "content": {
                     "application/vnd.api+json": {
                         "schema": {
+                            "required": [
+                                "jsonapi",
+                                "errors"
+                            ],
                             "properties": {
                                 "jsonapi": {
                                     "$ref": "#/components/schemas/JsonApiObjectSchema"
@@ -3389,6 +3551,10 @@
                                 "errors": {
                                     "type": "array",
                                     "items": {
+                                        "required": [
+                                            "status",
+                                            "detail"
+                                        ],
                                         "properties": {
                                             "status": {
                                                 "type": "string",
@@ -3413,6 +3579,10 @@
                 "content": {
                     "application/vnd.api+json": {
                         "schema": {
+                            "required": [
+                                "jsonapi",
+                                "errors"
+                            ],
                             "properties": {
                                 "jsonapi": {
                                     "$ref": "#/components/schemas/JsonApiObjectSchema"
@@ -3420,6 +3590,10 @@
                                 "errors": {
                                     "type": "array",
                                     "items": {
+                                        "required": [
+                                            "status",
+                                            "detail"
+                                        ],
                                         "properties": {
                                             "status": {
                                                 "type": "string",
