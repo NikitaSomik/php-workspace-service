@@ -95,6 +95,24 @@ final class TaskTransitionTest extends ApiTestCase
     }
 
     #[Test]
+    public function auditLogShouldCarryTheStatusAndTheReasonAsText(): void
+    {
+        $task = $this->taskIn(TaskStatus::IN_PROGRESS);
+        $this->transition('block', $task, ['reason' => 'Waiting for access']);
+
+        $data = $this->jsonData($this->get($this->route('api_task_get_audit_logs', ['id' => $task->getId()->toRfc4122()])));
+
+        self::assertResponseIsSuccessful();
+        self::assertEquals(
+            [
+                ['old' => ['status' => 'in_progress'], 'new' => ['status' => 'blocked']],
+                ['old' => ['block_reason' => null], 'new' => ['block_reason' => 'Waiting for access']],
+            ],
+            array_column(array_column($data, 'attributes'), 'attribute_changes'),
+        );
+    }
+
+    #[Test]
     #[TestWith([TaskStatus::TODO])]
     #[TestWith([TaskStatus::IN_PROGRESS])]
     #[TestWith([TaskStatus::BLOCKED])]

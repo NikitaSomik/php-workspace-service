@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Task\Controller;
 
-use App\AuditLog\Api\Documentation\AuditLogCollectionResponseSchema;
 use App\AuditLog\Enum\AuditLogEntityType;
 use App\AuditLog\Repository\AuditLogRepository;
 use App\AuditLog\Resource\AuditLogResource;
@@ -12,6 +11,7 @@ use App\Auth\Contract\AuthenticatedUser;
 use App\Shared\Api\Documentation\JsonApiContent;
 use App\Shared\Api\JsonApiResponse;
 use App\Shared\Api\ResourceCollection;
+use App\Task\Api\Documentation\TaskAuditLogResponseSchema;
 use App\Task\Api\Documentation\TaskResponseSchema;
 use App\Task\DTO\UpdateTaskDetailsDTO;
 use App\Task\Entity\Task;
@@ -58,7 +58,7 @@ final class TaskController extends AbstractController
     #[Route('/{id}/audit-logs', name: 'get_audit_logs', requirements: ['id' => Requirement::UUID_V7], methods: ['GET'])]
     #[OA\Get(summary: 'Get task audit log history')]
     #[OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))]
-    #[OA\Response(response: 200, description: 'Task audit log history', content: new JsonApiContent(ref: new Model(type: AuditLogCollectionResponseSchema::class)))]
+    #[OA\Response(response: 200, description: 'Task audit log history', content: new JsonApiContent(ref: new Model(type: TaskAuditLogResponseSchema::class)))]
     #[OA\Response(response: 404, description: 'Task not found, or the user is not a member of its workspace')]
     #[OA\Response(ref: '#/components/responses/UnauthorizedError', response: 401)]
     public function getAuditLogs(#[ValueResolver(MemberTaskValueResolver::class)] Task $task): JsonResponse
