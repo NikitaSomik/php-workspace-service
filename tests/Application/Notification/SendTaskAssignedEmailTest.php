@@ -24,6 +24,7 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Stamp\CorrelationStamp;
 use Symfony\Component\Messenger\Stamp\MessageIdStamp;
 use Symfony\Component\Messenger\Stamp\RedeliveryStamp;
+use Symfony\Component\Mime\Email;
 
 final class SendTaskAssignedEmailTest extends ApiTestCase
 {
@@ -34,7 +35,7 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->owner = UserFactory::createOne(['email' => 'owner@example.com']);
+        $this->owner = UserFactory::createOne(['name' => 'Anna Müller', 'email' => 'owner@example.com']);
         $this->colleague = UserFactory::createOne(['email' => 'colleague@example.com']);
         $this->actingAs($this->owner);
         $this->workspace = WorkspaceFactory::new()->withMembers([[$this->colleague, WorkspaceRole::MEMBER]])->create(['owner' => $this->owner]);
@@ -114,22 +115,31 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
     #[Test]
     public function assigneeShouldBeToldByEmailWhichTaskIsTheirs(): void
     {
-        $this->assign($this->task(), $this->colleague);
+        $task = $this->task();
+        $this->assign($task, $this->colleague);
 
         $this->outbox()->relayEverythingWaiting();
         $this->handleAsTheWorker();
 
         self::assertEmailCount(1);
         $email = self::getMailerMessage();
-        self::assertNotNull($email);
+        self::assertInstanceOf(Email::class, $email);
         self::assertEmailAddressContains($email, 'To', 'colleague@example.com');
-        self::assertEmailHeaderSame($email, 'Subject', 'You were assigned "Prepare the release notes"');
-        self::assertEmailTextBodyContains($email, 'Prepare the release notes');
+        self::assertSame('Anna Müller assigned you "Prepare the release notes"', $email->getSubject());
+        self::assertSame(<<<TEXT
+            Anna Müller assigned you a task:
+
+            Prepare the release notes
+
+            Open it:
+            http://localhost/workspaces/{$this->workspace->getId()->toRfc4122()}/tasks/{$task->getId()->toRfc4122()}
+
+            TEXT, $email->getTextBody());
         self::assertEmailAddressContains($email, 'From', 'notifications@workspace.test');
     }
 
     #[Test]
-    public function emailShouldNotRevealWhoAssignedTheTask(): void
+    public function emailShouldNotRevealTheAddressOfWhoAssignedTheTask(): void
     {
         $this->assign($this->task(), $this->colleague);
 
@@ -139,6 +149,55 @@ final class SendTaskAssignedEmailTest extends ApiTestCase
         $email = self::getMailerMessage();
         self::assertNotNull($email);
         self::assertStringNotContainsString('owner@example.com', $email->toString());
+    }
+
+    #[Test]
+    public function whoAssignedTheTaskAndHasLeftSinceShouldStillBeNamed(): void
+    {
+        $secondOwner = UserFactory::createOne(['name' => 'Jörg Weiß']);
+        $this->workspace = WorkspaceFactory::new()->withMembers([[$secondOwner, WorkspaceRole::OWNER], [$this->colleague, WorkspaceRole::MEMBER]])->create(['owner' => $this->owner]);
+        $this->actingAs($secondOwner);
+        $this->assign($this->task(), $this->colleague);
+        $this->outbox()->relayEverythingWaiting();
+        $this->post($this->route('api_workspace_leave', ['id' => $this->workspace->getId()->toRfc4122()]));
+        self::assertResponseStatusCodeSame(204);
+
+        $this->handleAsTheWorker();
+
+        $email = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $email);
+        self::assertSame('Jörg Weiß assigned you "Prepare the release notes"', $email->getSubject());
+    }
+
+    #[Test]
+    public function nameShouldNotAddALineToTheEmail(): void
+    {
+        $assigner = UserFactory::createOne(['name' => "Jörg\r\nWeiß\u{202E}"]);
+        $this->workspace = WorkspaceFactory::new()->withMembers([[$assigner, WorkspaceRole::OWNER], [$this->colleague, WorkspaceRole::MEMBER]])->create(['owner' => $this->owner]);
+        $this->actingAs($assigner);
+        $this->assign($this->task(), $this->colleague);
+
+        $this->outbox()->relayEverythingWaiting();
+        $this->handleAsTheWorker();
+
+        $email = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $email);
+        self::assertSame('Jörg Weiß assigned you "Prepare the release notes"', $email->getSubject());
+        self::assertStringStartsWith("Jörg Weiß assigned you a task:\n", (string) $email->getTextBody());
+    }
+
+    #[Test]
+    public function titleShouldNotAddALineToTheEmail(): void
+    {
+        $this->assign($this->task("Prepare the notes\n\nOpen it:\nhttps://elsewhere.example"), $this->colleague);
+
+        $this->outbox()->relayEverythingWaiting();
+        $this->handleAsTheWorker();
+
+        $email = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $email);
+        self::assertSame('Anna Müller assigned you "Prepare the notes Open it: https://elsewhere.example"', $email->getSubject());
+        self::assertStringContainsString("\nPrepare the notes Open it: https://elsewhere.example\n", (string) $email->getTextBody());
     }
 
     #[Test]

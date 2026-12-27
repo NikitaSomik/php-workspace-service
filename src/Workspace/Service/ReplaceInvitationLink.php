@@ -39,13 +39,12 @@ final readonly class ReplaceInvitationLink implements InvitationLinks
 
             $token = InvitationToken::generate();
             $invitation->replaceLink($token);
-            $inviter = $this->users->findIdentitiesByIds([$invitation->getInviterId()])[$invitation->getInviterId()] ?? null;
 
             return new InvitationLink(
                 token: $token->value,
                 email: $invitation->getEmail(),
                 workspaceName: $invitation->getWorkspace()->getName(),
-                inviterName: $inviter?->name,
+                inviterName: $this->users->findNameById($invitation->getInviterId()),
                 role: $invitation->getRole()->value,
                 expiresAt: $invitation->getExpiresAt(),
             );

@@ -10,6 +10,8 @@ interface UserDirectory
 
     public function findEmailById(int $id): ?string;
 
+    public function findNameById(int $id): ?string;
+
     /**
      * @param list<int> $ids
      *

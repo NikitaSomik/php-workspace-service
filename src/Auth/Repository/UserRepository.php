@@ -74,6 +74,11 @@ class UserRepository extends ServiceEntityRepository implements UserLoaderInterf
         return $this->find($id)?->getEmail();
     }
 
+    public function findNameById(int $id): ?string
+    {
+        return $this->findOneBy(['id' => $id])?->getName();
+    }
+
     public function findIdentitiesByIds(array $ids): array
     {
         $identities = [];

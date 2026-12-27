@@ -93,8 +93,8 @@ sequenceDiagram
     R->>MQ: publish TaskAssigned to the async queue
     R->>DB: DELETE the row
     MQ->>W: TaskAssigned
-    W->>DB: read the task and the assignee's email
-    W->>M: "You were assigned …"
+    W->>DB: read the task, the assignee's email and the assigner's name
+    W->>M: "Anna Müller assigned you …"
     W->>MQ: ack
 ```
 
