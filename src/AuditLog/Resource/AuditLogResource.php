@@ -19,7 +19,7 @@ use OpenApi\Attributes as OA;
             properties: [
                 new OA\Property(property: 'action', type: 'string', enum: [AuditLogAction::CREATED->value, AuditLogAction::UPDATED->value, AuditLogAction::DELETED->value], example: AuditLogAction::UPDATED->value),
                 new OA\Property(property: 'message', type: 'string', example: 'Updated task title for "Buy almond milk"'),
-                new OA\Property(property: 'attribute_changes', required: ['old', 'new'], properties: [new OA\Property(property: 'old', type: 'object', example: ['title' => 'Buy milk'], additionalProperties: new OA\AdditionalProperties(type: 'string', nullable: true)), new OA\Property(property: 'new', type: 'object', example: ['title' => 'Buy almond milk'], additionalProperties: new OA\AdditionalProperties(type: 'string', nullable: true))], type: 'object', nullable: true),
+                new OA\Property(property: 'attribute_changes', required: ['old', 'new'], properties: [new OA\Property(property: 'old', type: 'object', example: ['title' => 'Buy milk'], additionalProperties: new OA\AdditionalProperties()), new OA\Property(property: 'new', type: 'object', example: ['title' => 'Buy almond milk'], additionalProperties: new OA\AdditionalProperties())], type: 'object', nullable: true),
                 new OA\Property(property: 'metadata', type: 'object', example: ['entity_data' => ['title' => 'Buy milk', 'status' => 'todo']], nullable: true, additionalProperties: new OA\AdditionalProperties()),
                 new OA\Property(property: 'created_at', type: 'string', format: 'date-time'),
             ],

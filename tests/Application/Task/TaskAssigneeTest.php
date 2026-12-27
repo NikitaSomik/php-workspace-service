@@ -104,6 +104,25 @@ final class TaskAssigneeTest extends ApiTestCase
     }
 
     #[Test]
+    public function auditLogShouldCarryTheAssigneeAsTheUsersNumberAndNoneOnceUnassigned(): void
+    {
+        $task = $this->task();
+        $this->put($this->assignee($task), ['user_id' => $this->colleague->id()]);
+        $this->delete($this->assignee($task));
+
+        $data = $this->jsonData($this->get($this->route('api_task_get_audit_logs', ['id' => $task->getId()->toRfc4122()])));
+
+        self::assertResponseIsSuccessful();
+        self::assertEquals(
+            [
+                ['old' => ['assignee_id' => null], 'new' => ['assignee_id' => $this->colleague->id()]],
+                ['old' => ['assignee_id' => $this->colleague->id()], 'new' => ['assignee_id' => null]],
+            ],
+            array_column(array_column($data, 'attributes'), 'attribute_changes'),
+        );
+    }
+
+    #[Test]
     public function memberShouldBeAbleToTakeATask(): void
     {
         $task = $this->task();

@@ -675,7 +675,7 @@
                         "content": {
                             "application/vnd.api+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/AuditLogCollectionResponseSchema"
+                                    "$ref": "#/components/schemas/TaskAuditLogResponseSchema"
                                 }
                             }
                         }
@@ -2937,20 +2937,14 @@
                                         "example": {
                                             "title": "Buy milk"
                                         },
-                                        "additionalProperties": {
-                                            "type": "string",
-                                            "nullable": true
-                                        }
+                                        "additionalProperties": {}
                                     },
                                     "new": {
                                         "type": "object",
                                         "example": {
                                             "title": "Buy almond milk"
                                         },
-                                        "additionalProperties": {
-                                            "type": "string",
-                                            "nullable": true
-                                        }
+                                        "additionalProperties": {}
                                     }
                                 },
                                 "type": "object",
@@ -3039,7 +3033,272 @@
                 },
                 "type": "object"
             },
-            "AuditLogCollectionResponseSchema": {
+            "TaskAuditLogEntrySchema": {
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/AuditLogResource"
+                    },
+                    {
+                        "required": [
+                            "attributes"
+                        ],
+                        "properties": {
+                            "attributes": {
+                                "required": [
+                                    "attribute_changes"
+                                ],
+                                "properties": {
+                                    "attribute_changes": {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "anyOf": [
+                                            {
+                                                "required": [
+                                                    "old",
+                                                    "new"
+                                                ],
+                                                "properties": {
+                                                    "old": {
+                                                        "required": [
+                                                            "title"
+                                                        ],
+                                                        "properties": {
+                                                            "title": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "additionalProperties": false
+                                                    },
+                                                    "new": {
+                                                        "required": [
+                                                            "title"
+                                                        ],
+                                                        "properties": {
+                                                            "title": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "additionalProperties": false
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "required": [
+                                                    "old",
+                                                    "new"
+                                                ],
+                                                "properties": {
+                                                    "old": {
+                                                        "required": [
+                                                            "description"
+                                                        ],
+                                                        "properties": {
+                                                            "description": {
+                                                                "type": "string",
+                                                                "nullable": true
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "additionalProperties": false
+                                                    },
+                                                    "new": {
+                                                        "required": [
+                                                            "description"
+                                                        ],
+                                                        "properties": {
+                                                            "description": {
+                                                                "type": "string",
+                                                                "nullable": true
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "additionalProperties": false
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "required": [
+                                                    "old",
+                                                    "new"
+                                                ],
+                                                "properties": {
+                                                    "old": {
+                                                        "required": [
+                                                            "status"
+                                                        ],
+                                                        "properties": {
+                                                            "status": {
+                                                                "$ref": "#/components/schemas/TaskStatus"
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "additionalProperties": false
+                                                    },
+                                                    "new": {
+                                                        "required": [
+                                                            "status"
+                                                        ],
+                                                        "properties": {
+                                                            "status": {
+                                                                "$ref": "#/components/schemas/TaskStatus"
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "additionalProperties": false
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "required": [
+                                                    "old",
+                                                    "new"
+                                                ],
+                                                "properties": {
+                                                    "old": {
+                                                        "required": [
+                                                            "cancellation_reason"
+                                                        ],
+                                                        "properties": {
+                                                            "cancellation_reason": {
+                                                                "type": "string",
+                                                                "nullable": true
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "additionalProperties": false
+                                                    },
+                                                    "new": {
+                                                        "required": [
+                                                            "cancellation_reason"
+                                                        ],
+                                                        "properties": {
+                                                            "cancellation_reason": {
+                                                                "type": "string",
+                                                                "nullable": true
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "additionalProperties": false
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "required": [
+                                                    "old",
+                                                    "new"
+                                                ],
+                                                "properties": {
+                                                    "old": {
+                                                        "required": [
+                                                            "block_reason"
+                                                        ],
+                                                        "properties": {
+                                                            "block_reason": {
+                                                                "type": "string",
+                                                                "nullable": true
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "additionalProperties": false
+                                                    },
+                                                    "new": {
+                                                        "required": [
+                                                            "block_reason"
+                                                        ],
+                                                        "properties": {
+                                                            "block_reason": {
+                                                                "type": "string",
+                                                                "nullable": true
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "additionalProperties": false
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "required": [
+                                                    "old",
+                                                    "new"
+                                                ],
+                                                "properties": {
+                                                    "old": {
+                                                        "required": [
+                                                            "due_date"
+                                                        ],
+                                                        "properties": {
+                                                            "due_date": {
+                                                                "type": "string",
+                                                                "format": "date",
+                                                                "nullable": true
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "additionalProperties": false
+                                                    },
+                                                    "new": {
+                                                        "required": [
+                                                            "due_date"
+                                                        ],
+                                                        "properties": {
+                                                            "due_date": {
+                                                                "type": "string",
+                                                                "format": "date",
+                                                                "nullable": true
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "additionalProperties": false
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "required": [
+                                                    "old",
+                                                    "new"
+                                                ],
+                                                "properties": {
+                                                    "old": {
+                                                        "required": [
+                                                            "assignee_id"
+                                                        ],
+                                                        "properties": {
+                                                            "assignee_id": {
+                                                                "type": "integer",
+                                                                "nullable": true
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "additionalProperties": false
+                                                    },
+                                                    "new": {
+                                                        "required": [
+                                                            "assignee_id"
+                                                        ],
+                                                        "properties": {
+                                                            "assignee_id": {
+                                                                "type": "integer",
+                                                                "nullable": true
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "additionalProperties": false
+                                                    }
+                                                }
+                                            }
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                ]
+            },
+            "TaskAuditLogResponseSchema": {
                 "required": [
                     "jsonapi",
                     "links",
@@ -3055,7 +3314,7 @@
                     "data": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/AuditLogResource"
+                            "$ref": "#/components/schemas/TaskAuditLogEntrySchema"
                         }
                     }
                 },
