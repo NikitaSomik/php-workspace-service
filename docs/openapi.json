@@ -1386,7 +1386,53 @@
                         "$ref": "#/components/responses/UnauthorizedError"
                     },
                     "403": {
-                        "description": "The account has another email (`invitation_for_another_email`), or members take all the places of the plan (`plan_limit_exceeded`, without `meta`); the invitation goes on waiting"
+                        "description": "The account has another email (`invitation_for_another_email`), or members take all the places of the plan (`plan_limit_exceeded`, without `meta`); the invitation goes on waiting",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "required": [
+                                        "jsonapi",
+                                        "errors"
+                                    ],
+                                    "properties": {
+                                        "jsonapi": {
+                                            "$ref": "#/components/schemas/JsonApiObjectSchema"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "required": [
+                                                    "status",
+                                                    "detail",
+                                                    "code",
+                                                    "title"
+                                                ],
+                                                "properties": {
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "detail": {
+                                                        "type": "string"
+                                                    },
+                                                    "code": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "invitation_for_another_email",
+                                                            "plan_limit_exceeded"
+                                                        ]
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "description": "The link leads to no invitation waiting for an answer"
@@ -1633,7 +1679,52 @@
                         "description": "Workspace not found, or the user is not a member of it"
                     },
                     "409": {
-                        "description": "The last owner cannot leave"
+                        "description": "The last owner cannot leave (`last_owner`)",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "required": [
+                                        "jsonapi",
+                                        "errors"
+                                    ],
+                                    "properties": {
+                                        "jsonapi": {
+                                            "$ref": "#/components/schemas/JsonApiObjectSchema"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "required": [
+                                                    "status",
+                                                    "detail",
+                                                    "code",
+                                                    "title"
+                                                ],
+                                                "properties": {
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "detail": {
+                                                        "type": "string"
+                                                    },
+                                                    "code": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "last_owner"
+                                                        ]
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/UnauthorizedError"
@@ -1689,7 +1780,7 @@
                 ],
                 "responses": {
                     "403": {
-                        "description": "The user is a member but not an owner"
+                        "$ref": "#/components/responses/ForbiddenError"
                     },
                     "200": {
                         "description": "Paginated list of invitations",
@@ -1743,7 +1834,89 @@
                 },
                 "responses": {
                     "403": {
-                        "description": "The user is a member but not an owner, or members and waiting invitations take all the places of the plan (`plan_limit_exceeded`)"
+                        "description": "The user is a member but not an owner, or members and waiting invitations take all the places of the plan (`plan_limit_exceeded`)",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "required": [
+                                        "jsonapi",
+                                        "errors"
+                                    ],
+                                    "properties": {
+                                        "jsonapi": {
+                                            "$ref": "#/components/schemas/JsonApiObjectSchema"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "required": [
+                                                    "status",
+                                                    "detail"
+                                                ],
+                                                "properties": {
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "detail": {
+                                                        "type": "string"
+                                                    },
+                                                    "code": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "plan_limit_exceeded"
+                                                        ]
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "meta": {
+                                                        "description": "The places of the full plan, and who takes them; comes with `plan_limit_exceeded`",
+                                                        "required": [
+                                                            "plan",
+                                                            "limit",
+                                                            "used",
+                                                            "members",
+                                                            "invitations"
+                                                        ],
+                                                        "properties": {
+                                                            "plan": {
+                                                                "type": "string",
+                                                                "example": "free"
+                                                            },
+                                                            "limit": {
+                                                                "type": "integer",
+                                                                "example": 3
+                                                            },
+                                                            "used": {
+                                                                "description": "Members and waiting invitations together",
+                                                                "type": "integer",
+                                                                "example": 3
+                                                            },
+                                                            "members": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "invitations": {
+                                                                "type": "integer",
+                                                                "example": 2
+                                                            },
+                                                            "next_plan": {
+                                                                "description": "Absent on the largest plan",
+                                                                "type": "string",
+                                                                "example": "team"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "201": {
                         "description": "Invitation created",
@@ -1767,7 +1940,53 @@
                         "description": "Workspace not found, or the user is not a member of it"
                     },
                     "409": {
-                        "description": "The email belongs to a member, or already has an invitation waiting"
+                        "description": "The email belongs to a member (`already_member`), or already has an invitation waiting (`already_invited`)",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "required": [
+                                        "jsonapi",
+                                        "errors"
+                                    ],
+                                    "properties": {
+                                        "jsonapi": {
+                                            "$ref": "#/components/schemas/JsonApiObjectSchema"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "required": [
+                                                    "status",
+                                                    "detail",
+                                                    "code",
+                                                    "title"
+                                                ],
+                                                "properties": {
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "detail": {
+                                                        "type": "string"
+                                                    },
+                                                    "code": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "already_member",
+                                                            "already_invited"
+                                                        ]
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "415": {
                         "description": "Body is not sent as application/json"
@@ -1782,6 +2001,52 @@
                                 "description": "Seconds to wait before asking again",
                                 "schema": {
                                     "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "required": [
+                                        "jsonapi",
+                                        "errors"
+                                    ],
+                                    "properties": {
+                                        "jsonapi": {
+                                            "$ref": "#/components/schemas/JsonApiObjectSchema"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "required": [
+                                                    "status",
+                                                    "detail",
+                                                    "code",
+                                                    "title"
+                                                ],
+                                                "properties": {
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "detail": {
+                                                        "type": "string"
+                                                    },
+                                                    "code": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "invitation_emails_exhausted",
+                                                            "unanswered_invitations"
+                                                        ]
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
                                 }
                             }
                         }
@@ -1824,7 +2089,89 @@
                 ],
                 "responses": {
                     "403": {
-                        "description": "The user is a member but not an owner, or the invitation has expired and members and waiting invitations take all the places of the plan (`plan_limit_exceeded`)"
+                        "description": "The user is a member but not an owner, or the invitation has expired and members and waiting invitations take all the places of the plan (`plan_limit_exceeded`)",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "required": [
+                                        "jsonapi",
+                                        "errors"
+                                    ],
+                                    "properties": {
+                                        "jsonapi": {
+                                            "$ref": "#/components/schemas/JsonApiObjectSchema"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "required": [
+                                                    "status",
+                                                    "detail"
+                                                ],
+                                                "properties": {
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "detail": {
+                                                        "type": "string"
+                                                    },
+                                                    "code": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "plan_limit_exceeded"
+                                                        ]
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    },
+                                                    "meta": {
+                                                        "description": "The places of the full plan, and who takes them; comes with `plan_limit_exceeded`",
+                                                        "required": [
+                                                            "plan",
+                                                            "limit",
+                                                            "used",
+                                                            "members",
+                                                            "invitations"
+                                                        ],
+                                                        "properties": {
+                                                            "plan": {
+                                                                "type": "string",
+                                                                "example": "free"
+                                                            },
+                                                            "limit": {
+                                                                "type": "integer",
+                                                                "example": 3
+                                                            },
+                                                            "used": {
+                                                                "description": "Members and waiting invitations together",
+                                                                "type": "integer",
+                                                                "example": 3
+                                                            },
+                                                            "members": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "invitations": {
+                                                                "type": "integer",
+                                                                "example": 2
+                                                            },
+                                                            "next_plan": {
+                                                                "description": "Absent on the largest plan",
+                                                                "type": "string",
+                                                                "example": "team"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "200": {
                         "description": "The invitation, with its new expiry",
@@ -1846,6 +2193,52 @@
                                 "description": "Seconds to wait before asking again",
                                 "schema": {
                                     "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "required": [
+                                        "jsonapi",
+                                        "errors"
+                                    ],
+                                    "properties": {
+                                        "jsonapi": {
+                                            "$ref": "#/components/schemas/JsonApiObjectSchema"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "required": [
+                                                    "status",
+                                                    "detail",
+                                                    "code",
+                                                    "title"
+                                                ],
+                                                "properties": {
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "detail": {
+                                                        "type": "string"
+                                                    },
+                                                    "code": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "invitation_emails_exhausted",
+                                                            "unanswered_invitations"
+                                                        ]
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
                                 }
                             }
                         }
@@ -1888,7 +2281,7 @@
                 ],
                 "responses": {
                     "403": {
-                        "description": "The user is a member but not an owner"
+                        "$ref": "#/components/responses/ForbiddenError"
                     },
                     "204": {
                         "description": "Invitation cancelled"
@@ -2040,10 +2433,55 @@
                         }
                     },
                     "403": {
-                        "description": "The user is a member but not an owner"
+                        "$ref": "#/components/responses/ForbiddenError"
                     },
                     "409": {
-                        "description": "The last owner cannot be given another role"
+                        "description": "The last owner cannot be given another role (`last_owner`)",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "required": [
+                                        "jsonapi",
+                                        "errors"
+                                    ],
+                                    "properties": {
+                                        "jsonapi": {
+                                            "$ref": "#/components/schemas/JsonApiObjectSchema"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "required": [
+                                                    "status",
+                                                    "detail",
+                                                    "code",
+                                                    "title"
+                                                ],
+                                                "properties": {
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "detail": {
+                                                        "type": "string"
+                                                    },
+                                                    "code": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "last_owner"
+                                                        ]
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "415": {
                         "description": "Body is not sent as application/json"
@@ -2092,10 +2530,55 @@
                         "description": "Member removed"
                     },
                     "403": {
-                        "description": "The user is a member but not an owner"
+                        "$ref": "#/components/responses/ForbiddenError"
                     },
                     "409": {
-                        "description": "An owner cannot remove themselves"
+                        "description": "An owner cannot remove themselves (`cannot_remove_yourself`)",
+                        "content": {
+                            "application/vnd.api+json": {
+                                "schema": {
+                                    "required": [
+                                        "jsonapi",
+                                        "errors"
+                                    ],
+                                    "properties": {
+                                        "jsonapi": {
+                                            "$ref": "#/components/schemas/JsonApiObjectSchema"
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "required": [
+                                                    "status",
+                                                    "detail",
+                                                    "code",
+                                                    "title"
+                                                ],
+                                                "properties": {
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "detail": {
+                                                        "type": "string"
+                                                    },
+                                                    "code": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "cannot_remove_yourself"
+                                                        ]
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/UnauthorizedError"
@@ -3957,6 +4440,45 @@
                                             "detail": {
                                                 "type": "string",
                                                 "example": "Unauthorized."
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "ForbiddenError": {
+                "description": "The user is a member but not an owner",
+                "content": {
+                    "application/vnd.api+json": {
+                        "schema": {
+                            "required": [
+                                "jsonapi",
+                                "errors"
+                            ],
+                            "properties": {
+                                "jsonapi": {
+                                    "$ref": "#/components/schemas/JsonApiObjectSchema"
+                                },
+                                "errors": {
+                                    "type": "array",
+                                    "items": {
+                                        "required": [
+                                            "status",
+                                            "detail"
+                                        ],
+                                        "properties": {
+                                            "status": {
+                                                "type": "string",
+                                                "example": "403"
+                                            },
+                                            "detail": {
+                                                "type": "string",
+                                                "example": "Forbidden."
                                             }
                                         },
                                         "type": "object"

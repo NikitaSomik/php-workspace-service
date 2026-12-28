@@ -111,7 +111,10 @@ final class WorkspaceInvitationControllerTest extends ApiTestCase
         $response = $this->post($this->invitations($workspace), ['email' => 'Member@Example.com', 'role' => 'member']);
 
         self::assertResponseStatusCodeSame(409);
-        self::assertSame('This user is already a member of the workspace.', $this->json($response)['errors'][0]['detail']);
+        self::assertSame(
+            [['status' => '409', 'detail' => 'This user is already a member of the workspace.', 'code' => 'already_member', 'title' => 'Already a member']],
+            $this->json($response)['errors'],
+        );
     }
 
     #[Test]
@@ -122,7 +125,10 @@ final class WorkspaceInvitationControllerTest extends ApiTestCase
         $response = $this->post($this->invitations($this->workspace), ['email' => 'NEW@example.com', 'role' => 'member']);
 
         self::assertResponseStatusCodeSame(409);
-        self::assertSame('This email already has an invitation to the workspace.', $this->json($response)['errors'][0]['detail']);
+        self::assertSame(
+            [['status' => '409', 'detail' => 'This email already has an invitation to the workspace.', 'code' => 'already_invited', 'title' => 'Already invited']],
+            $this->json($response)['errors'],
+        );
     }
 
     #[Test]

@@ -92,6 +92,15 @@ final class WorkspaceMemberControllerTest extends ApiTestCase
         return array_map(static fn ($record): string => $record->getMessage(), $records);
     }
 
+    private function assertRefusedAsTheLastOwner(Response $response): void
+    {
+        self::assertResponseStatusCodeSame(409);
+        self::assertSame(
+            [['status' => '409', 'detail' => 'A workspace must keep at least one owner.', 'code' => 'last_owner', 'title' => 'Last owner']],
+            $this->json($response)['errors'],
+        );
+    }
+
     #[Test]
     public function getAllShouldListTheMembersToAnyMember(): void
     {
@@ -214,8 +223,7 @@ final class WorkspaceMemberControllerTest extends ApiTestCase
 
         $response = $this->put($this->member($workspace, $this->user), ['role' => 'member']);
 
-        self::assertResponseStatusCodeSame(409);
-        self::assertSame('A workspace must keep at least one owner.', $this->json($response)['errors'][0]['detail']);
+        $this->assertRefusedAsTheLastOwner($response);
     }
 
     #[Test]
@@ -336,9 +344,7 @@ final class WorkspaceMemberControllerTest extends ApiTestCase
     {
         $workspace = $this->ownedWorkspace(WorkspaceRole::MEMBER);
 
-        $this->post($this->leave($workspace));
-
-        self::assertResponseStatusCodeSame(409);
+        $this->assertRefusedAsTheLastOwner($this->post($this->leave($workspace)));
     }
 
     #[Test]
@@ -346,9 +352,13 @@ final class WorkspaceMemberControllerTest extends ApiTestCase
     {
         $workspace = $this->ownedWorkspace(WorkspaceRole::OWNER);
 
-        $this->delete($this->member($workspace, $this->user));
+        $response = $this->delete($this->member($workspace, $this->user));
 
         self::assertResponseStatusCodeSame(409);
+        self::assertSame(
+            [['status' => '409', 'detail' => 'A member is removed by someone else; to stop being a member, leave the workspace.', 'code' => 'cannot_remove_yourself', 'title' => 'Cannot remove yourself']],
+            $this->json($response)['errors'],
+        );
         self::assertSame([], $this->auditMessages($workspace));
     }
 }

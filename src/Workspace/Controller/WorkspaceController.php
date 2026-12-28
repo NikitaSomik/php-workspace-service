@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Workspace\Controller;
 
 use App\Auth\Contract\AuthenticatedUser;
+use App\Shared\Api\Documentation\CodeOfRefusal;
 use App\Shared\Api\Documentation\JsonApiContent;
+use App\Shared\Api\Documentation\RefusalContent;
 use App\Shared\Api\JsonApiResponse;
 use App\Shared\Api\ResourceCollection;
 use App\Workspace\Api\Documentation\WorkspaceCollectionResponseSchema;
@@ -105,7 +107,7 @@ final class WorkspaceController extends AbstractController
     #[OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))]
     #[OA\Response(response: 204, description: 'The user is no longer a member')]
     #[OA\Response(response: 404, description: 'Workspace not found, or the user is not a member of it')]
-    #[OA\Response(response: 409, description: 'The last owner cannot leave')]
+    #[OA\Response(response: 409, description: 'The last owner cannot leave (`last_owner`)', content: new RefusalContent(CodeOfRefusal::ALWAYS, ['last_owner']))]
     public function leave(#[ValueResolver(MemberWorkspaceValueResolver::class)] Workspace $workspace, #[CurrentUser] AuthenticatedUser $user): Response
     {
         $this->leaveWorkspace->handle($workspace, $user->id());

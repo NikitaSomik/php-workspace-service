@@ -23,6 +23,8 @@ moved the boards people had kept personally into workspaces when it made that ru
   reads. One role per user in a workspace.
 - **A workspace keeps at least one owner.** The last one can be neither removed nor given
   another role; several owners are allowed. The entity enforces it and answers `409`.
+  *Extended on 2026-12-28, in #213:* the answer has the code `last_owner`, and an owner who
+  removes themselves gets `cannot_remove_yourself`.
 - **Every user has a personal workspace**, created at registration
   ([0018](0018-modules-meet-through-contracts.md)). It is an ordinary workspace named
   "Personal": people can be added to it later.

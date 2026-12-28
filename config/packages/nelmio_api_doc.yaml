@@ -35,6 +35,28 @@ when@dev:
                                                     detail:
                                                         type: string
                                                         example: Unauthorized.
+                    ForbiddenError:
+                        description: The user is a member but not an owner
+                        content:
+                            application/vnd.api+json:
+                                schema:
+                                    type: object
+                                    required: [jsonapi, errors]
+                                    properties:
+                                        jsonapi:
+                                            $ref: '#/components/schemas/JsonApiObjectSchema'
+                                        errors:
+                                            type: array
+                                            items:
+                                                type: object
+                                                required: [status, detail]
+                                                properties:
+                                                    status:
+                                                        type: string
+                                                        example: '403'
+                                                    detail:
+                                                        type: string
+                                                        example: Forbidden.
                     ValidationError:
                         description: 'Validation error: a value in the request body or a query parameter is invalid'
                         content:

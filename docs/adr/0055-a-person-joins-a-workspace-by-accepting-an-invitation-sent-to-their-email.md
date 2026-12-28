@@ -23,6 +23,8 @@ with the right email therefore proves nothing by itself.
 - **An invitation is an email, a role and an expiry, in one workspace.** `Workspace` owns
   it. An email has at most one waiting invitation in a workspace; a second one answers `409`, and so
   does the email of someone who is already a member, which an owner can see anyway.
+  *Extended on 2026-12-28, in #213:* the two answers have the codes `already_invited` and
+  `already_member`, so that a client need not read the sentence to tell them apart.
 - **Only who may `manage_workspace` invites, lists, sends again and cancels.** The role is
   chosen at the invitation, any of the three.
 - **Accepting takes both the link from the email and a signed-in account with that email.**

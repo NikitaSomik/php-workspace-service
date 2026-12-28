@@ -54,6 +54,14 @@ final readonly class OpenApiDescription
             $members = [...$members, ...self::optionalMembersOf($response['content'][self::MEDIA_TYPE]['schema'], $name)];
         }
 
+        foreach ($this->document['paths'] as $path => $operations) {
+            foreach ($operations as $method => $operation) {
+                foreach ($operation['responses'] ?? [] as $status => $response) {
+                    $members = [...$members, ...self::optionalMembersOf($response['content'][self::MEDIA_TYPE]['schema'] ?? [], sprintf('%s %s %s', strtoupper($method), $path, $status))];
+                }
+            }
+        }
+
         return $members;
     }
 
