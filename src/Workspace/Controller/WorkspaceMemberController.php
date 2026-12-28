@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Workspace\Controller;
 
 use App\Auth\Contract\AuthenticatedUser;
+use App\Shared\Api\Documentation\CodeOfRefusal;
 use App\Shared\Api\Documentation\JsonApiContent;
+use App\Shared\Api\Documentation\RefusalContent;
 use App\Shared\Api\JsonApiResponse;
 use App\Shared\Api\ResourceCollection;
 use App\Workspace\Api\Documentation\MemberCollectionResponseSchema;
@@ -69,8 +71,8 @@ final class WorkspaceMemberController extends AbstractController
     #[OA\Parameter(name: 'userId', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))]
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: new Model(type: ChangeMemberRoleDTO::class)))]
     #[OA\Response(response: 200, description: 'Role changed', content: new JsonApiContent(ref: new Model(type: MemberResponseSchema::class)))]
-    #[OA\Response(response: 403, description: 'The user is a member but not an owner')]
-    #[OA\Response(response: 409, description: 'The last owner cannot be given another role')]
+    #[OA\Response(ref: '#/components/responses/ForbiddenError', response: 403)]
+    #[OA\Response(response: 409, description: 'The last owner cannot be given another role (`last_owner`)', content: new RefusalContent(CodeOfRefusal::ALWAYS, ['last_owner']))]
     #[OA\Response(response: 415, description: 'Body is not sent as application/json')]
     #[OA\Response(ref: '#/components/responses/ValidationError', response: 422)]
     public function changeRole(int $userId, #[MapRequestPayload(acceptFormat: 'json')] ChangeMemberRoleDTO $dto, #[ValueResolver(MemberWorkspaceValueResolver::class)] Workspace $workspace, #[CurrentUser] AuthenticatedUser $user): JsonResponse
@@ -85,8 +87,8 @@ final class WorkspaceMemberController extends AbstractController
     #[OA\Delete(summary: 'Remove a member', description: 'Owners only, and only someone else: an owner who wants out leaves the workspace.')]
     #[OA\Parameter(name: 'userId', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))]
     #[OA\Response(response: 204, description: 'Member removed')]
-    #[OA\Response(response: 403, description: 'The user is a member but not an owner')]
-    #[OA\Response(response: 409, description: 'An owner cannot remove themselves')]
+    #[OA\Response(ref: '#/components/responses/ForbiddenError', response: 403)]
+    #[OA\Response(response: 409, description: 'An owner cannot remove themselves (`cannot_remove_yourself`)', content: new RefusalContent(CodeOfRefusal::ALWAYS, ['cannot_remove_yourself']))]
     public function remove(int $userId, #[ValueResolver(MemberWorkspaceValueResolver::class)] Workspace $workspace, #[CurrentUser] AuthenticatedUser $user): Response
     {
         $this->removeMember->handle($workspace, userId: $userId, actorId: $user->id());

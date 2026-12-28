@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Workspace\Controller;
 
 use App\Auth\Contract\AuthenticatedUser;
+use App\Shared\Api\Documentation\CodeOfRefusal;
 use App\Shared\Api\Documentation\JsonApiContent;
+use App\Shared\Api\Documentation\RefusalContent;
 use App\Shared\Api\JsonApiResponse;
 use App\Workspace\Api\Documentation\InvitationByLinkResponseSchema;
 use App\Workspace\Api\Documentation\WorkspaceResponseSchema;
@@ -55,7 +57,7 @@ final class InvitationLinkController extends AbstractController
     #[OA\RequestBody(required: true, content: new OA\JsonContent(ref: new Model(type: InvitationTokenDTO::class)))]
     #[OA\Response(response: 200, description: 'The workspace the user has joined', content: new JsonApiContent(ref: new Model(type: WorkspaceResponseSchema::class)))]
     #[OA\Response(ref: '#/components/responses/UnauthorizedError', response: 401)]
-    #[OA\Response(response: 403, description: 'The account has another email (`invitation_for_another_email`), or members take all the places of the plan (`plan_limit_exceeded`, without `meta`); the invitation goes on waiting')]
+    #[OA\Response(response: 403, description: 'The account has another email (`invitation_for_another_email`), or members take all the places of the plan (`plan_limit_exceeded`, without `meta`); the invitation goes on waiting', content: new RefusalContent(CodeOfRefusal::ALWAYS, ['invitation_for_another_email', 'plan_limit_exceeded']))]
     #[OA\Response(response: 404, description: 'The link leads to no invitation waiting for an answer')]
     #[OA\Response(response: 415, description: 'Body is not sent as application/json')]
     #[OA\Response(ref: '#/components/responses/ValidationError', response: 422)]
