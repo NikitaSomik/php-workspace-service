@@ -150,8 +150,11 @@ final class WorkspaceInvitationControllerTest extends ApiTestCase
 
         self::assertResponseStatusCodeSame(201);
         self::assertSame(
-            [['new@example.com', 'waiting'], ['new@example.com', 'expired']],
-            $this->emailsAndStatuses($this->get($this->invitations($this->workspace))),
+            ['expired', 'waiting'],
+            static::getContainer()->get(EntityManagerInterface::class)->getConnection()->fetchFirstColumn(
+                'SELECT status FROM workspace_invitations WHERE email = ? ORDER BY created_at',
+                ['new@example.com'],
+            ),
         );
     }
 
@@ -261,6 +264,74 @@ final class WorkspaceInvitationControllerTest extends ApiTestCase
             $this->emailsAndStatuses($response),
         );
         self::assertSame(3, $this->json($response)['meta']['page']['total']);
+    }
+
+    #[Test]
+    public function getAllShouldListAnEmailInvitedAgainAfterExpiryOnlyByItsNewInvitation(): void
+    {
+        InvitationFactory::new()->expired()->create(['workspace' => $this->workspace, 'email' => 'again@example.com']);
+        $this->post($this->invitations($this->workspace), ['email' => 'again@example.com', 'role' => 'member']);
+        self::assertResponseStatusCodeSame(201);
+
+        $response = $this->get($this->invitations($this->workspace));
+
+        self::assertSame([['again@example.com', 'waiting']], $this->emailsAndStatuses($response));
+        self::assertSame(1, $this->json($response)['meta']['page']['total']);
+    }
+
+    #[Test]
+    public function getAllShouldListAnEmailInvitedAgainAfterDecliningOnlyByItsNewInvitation(): void
+    {
+        $declined = InvitationFactory::createOne(['workspace' => $this->workspace, 'email' => 'again@example.com', 'createdAt' => new \DateTimeImmutable('-1 day')]);
+        $declined->decline(new \DateTimeImmutable());
+        static::getContainer()->get(EntityManagerInterface::class)->flush();
+        $this->post($this->invitations($this->workspace), ['email' => 'again@example.com', 'role' => 'member']);
+        self::assertResponseStatusCodeSame(201);
+
+        $response = $this->get($this->invitations($this->workspace));
+
+        self::assertSame([['again@example.com', 'waiting']], $this->emailsAndStatuses($response));
+        self::assertSame(1, $this->json($response)['meta']['page']['total']);
+    }
+
+    #[Test]
+    public function getAllShouldNotListAnEmailWhoseNewInvitationWasCancelled(): void
+    {
+        InvitationFactory::new()->expired()->create(['workspace' => $this->workspace, 'email' => 'again@example.com']);
+        $invited = $this->post($this->invitations($this->workspace), ['email' => 'again@example.com', 'role' => 'member']);
+        $this->delete($this->invitation($this->workspace, $this->jsonData($invited)['id']));
+        self::assertResponseStatusCodeSame(204);
+
+        $response = $this->get($this->invitations($this->workspace));
+
+        self::assertSame([], $this->emailsAndStatuses($response));
+        self::assertSame(0, $this->json($response)['meta']['page']['total']);
+    }
+
+    #[Test]
+    public function getAllShouldTakeTheLaterIdForTheLatestOfInvitationsCreatedInTheSameSecond(): void
+    {
+        $sameSecond = new \DateTimeImmutable('-1 hour');
+        $declined = InvitationFactory::createOne(['workspace' => $this->workspace, 'email' => 'again@example.com', 'createdAt' => $sameSecond]);
+        $declined->decline(new \DateTimeImmutable());
+        static::getContainer()->get(EntityManagerInterface::class)->flush();
+        InvitationFactory::createOne(['workspace' => $this->workspace, 'email' => 'again@example.com', 'createdAt' => $sameSecond]);
+
+        $response = $this->get($this->invitations($this->workspace));
+
+        self::assertSame([['again@example.com', 'waiting']], $this->emailsAndStatuses($response));
+    }
+
+    #[Test]
+    public function getAllShouldStillListAnEmailInvitedAgainInAnotherWorkspace(): void
+    {
+        InvitationFactory::new()->expired()->create(['workspace' => $this->workspace, 'email' => 'again@example.com']);
+        InvitationFactory::createOne(['email' => 'again@example.com']);
+
+        $response = $this->get($this->invitations($this->workspace));
+
+        self::assertSame([['again@example.com', 'expired']], $this->emailsAndStatuses($response));
+        self::assertSame(1, $this->json($response)['meta']['page']['total']);
     }
 
     #[Test]

@@ -11,6 +11,7 @@ use App\Workspace\ValueObject\InvitationToken;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Component\Uid\Uuid;
@@ -117,20 +118,47 @@ final class InvitationRepository extends ServiceEntityRepository
     }
 
     /**
+     * The latest invitation of each email, while it waits or after it was declined or expired.
+     *
      * @return list<Invitation>
      */
     public function findForWorkspaceList(Uuid $workspaceId, PageQueryDTO $page): array
     {
-        return $this->findBy(
-            ['workspace' => $workspaceId, 'status' => self::LISTED],
-            ['createdAt' => 'DESC', 'id' => 'DESC'],
-            limit: $page->size,
-            offset: ($page->number - 1) * $page->size,
-        );
+        /** @var list<Invitation> $invitations */
+        $invitations = $this->latestOfEachEmailListed($workspaceId)
+            ->orderBy('i.createdAt', 'DESC')
+            ->addOrderBy('i.id', 'DESC')
+            ->setFirstResult(($page->number - 1) * $page->size)
+            ->setMaxResults($page->size)
+            ->getQuery()
+            ->getResult();
+
+        return $invitations;
     }
 
     public function countForWorkspaceList(Uuid $workspaceId): int
     {
-        return $this->count(['workspace' => $workspaceId, 'status' => self::LISTED]);
+        return (int) $this->latestOfEachEmailListed($workspaceId)
+            ->select('COUNT(i.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /** One invited again is replaced by its new invitation, whatever became of that one. */
+    private function latestOfEachEmailListed(Uuid $workspaceId): QueryBuilder
+    {
+        $newer = $this->getEntityManager()->createQueryBuilder()
+            ->select('1')
+            ->from(Invitation::class, 'n')
+            ->where('n.workspace = i.workspace')
+            ->andWhere('n.email = i.email')
+            ->andWhere('n.createdAt > i.createdAt OR (n.createdAt = i.createdAt AND n.id > i.id)');
+
+        return $this->createQueryBuilder('i')
+            ->where('i.workspace = :workspaceId')
+            ->andWhere('i.status IN (:listed)')
+            ->andWhere(sprintf('NOT EXISTS (%s)', $newer->getDQL()))
+            ->setParameter('workspaceId', $workspaceId, UuidType::NAME)
+            ->setParameter('listed', self::LISTED);
     }
 }

@@ -40,6 +40,9 @@ with the right email therefore proves nothing by itself.
 - **An invitation waits, then ends once:** accepted, declined, cancelled or expired. An ended
   one is kept for 30 days, so that an owner sees who declined or never answered, and then
   purged. The audit log keeps what happened, without the email.
+  *Extended on 2026-12-30, in #218:* the list shows the latest invitation of each email: one
+  invited again after it was declined or expired is replaced there by its new invitation, even
+  when that one is cancelled, and is still kept and purged as before.
 - **The number of invitations is not limited**, except by the places in the plan
   ([0056](0056-an-invitation-holds-a-place-in-the-plan-until-it-ends.md)). What
   is limited is email to people who do not answer
