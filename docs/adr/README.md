@@ -95,3 +95,4 @@ Statuses:
 | [0059](0059-emails-are-limited-for-people-who-do-not-answer-not-invitations.md) | Emails are limited for people who do not answer, not invitations | accepted | 2026-12-26 |
 | [0060](0060-a-waiting-invitation-is-reminded-of-once-and-its-sender-hears-once-a-day.md) | A waiting invitation is reminded of once, and its sender hears once a day of those that failed | proposed | |
 | [0061](0061-a-forgotten-password-is-replaced-through-a-link-sent-to-the-users-email.md) | A forgotten password is replaced through a link sent to the user's email | accepted | 2026-12-26 |
+| [0062](0062-a-task-keeps-a-reference-to-the-words-it-came-from-never-the-words.md) | A task keeps a reference to the words it came from, never the words | accepted | 2026-12-30 |

@@ -1123,6 +1123,13 @@
                                     "type": "string",
                                     "example": "me",
                                     "nullable": true
+                                },
+                                "meeting": {
+                                    "description": "The id of the meeting where what led to the task was said.",
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "example": "019b0c5e-7d1c-7c3e-9d59-0a4d5f1b2c3d",
+                                    "nullable": true
                                 }
                             },
                             "type": "object"
@@ -2808,6 +2815,11 @@
                         "pattern": ".*(^(me|none|[1-9]\\d{0,8})\\z).*",
                         "nullable": true,
                         "default": null
+                    },
+                    "meeting": {
+                        "type": "string",
+                        "nullable": true,
+                        "default": null
                     }
                 },
                 "type": "object"
@@ -2842,6 +2854,35 @@
                 },
                 "type": "object"
             },
+            "TaskOriginDTO": {
+                "description": "What was said in a meeting and led to the task. Its format is checked, not whether the meeting has such words.",
+                "required": [
+                    "meeting_id",
+                    "user_id",
+                    "said_at"
+                ],
+                "properties": {
+                    "meeting_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "019b0c5e-7d1c-7c3e-9d59-0a4d5f1b2c3d"
+                    },
+                    "user_id": {
+                        "description": "Who said it",
+                        "type": "integer",
+                        "example": 7,
+                        "maximum": 2147483647,
+                        "minimum": 1
+                    },
+                    "said_at": {
+                        "description": "When it was said, with a time zone and at most milliseconds; answered in UTC with milliseconds",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-01T10:00:03.320+00:00"
+                    }
+                },
+                "type": "object"
+            },
             "CreateTaskDTO": {
                 "required": [
                     "title"
@@ -2865,6 +2906,21 @@
                         "format": "date",
                         "example": "2026-04-01",
                         "nullable": true,
+                        "default": null
+                    },
+                    "origin": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/TaskOriginDTO"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ],
                         "default": null
                     }
                 },
@@ -3176,6 +3232,7 @@
                             "cancellation_reason",
                             "block_reason",
                             "due_date",
+                            "origin",
                             "created_at",
                             "updated_at"
                         ],
@@ -3207,6 +3264,20 @@
                                 "type": "string",
                                 "format": "date",
                                 "nullable": true
+                            },
+                            "origin": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/TaskOriginDTO"
+                                    },
+                                    {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "enum": [
+                                            null
+                                        ]
+                                    }
+                                ]
                             },
                             "created_at": {
                                 "type": "string",

@@ -7,6 +7,7 @@ namespace App\Fixtures\Task;
 use App\Fixtures\Workspace\WorkspaceFactory;
 use App\Task\Entity\Task;
 use App\Task\Enum\TaskStatus;
+use App\Task\ValueObject\TaskOrigin;
 use App\Workspace\Entity\Workspace;
 use Symfony\Component\Uid\Uuid;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
@@ -38,6 +39,7 @@ final class TaskFactory extends PersistentObjectFactory
             // Null means the owner of the workspace.
             'creatorId' => null,
             'assigneeId' => null,
+            'origin' => null,
         ];
     }
 
@@ -88,11 +90,12 @@ final class TaskFactory extends PersistentObjectFactory
              *     blockReason: string|null,
              *     createdAt: \DateTimeImmutable,
              *     assigneeId: int|null,
+             *     origin: TaskOrigin|null,
              * } $attributes
              */
             $workspace = $attributes['workspace'];
 
-            $task = new Task(id: Uuid::v7(), workspaceId: $workspace->getId(), creatorId: $attributes['creatorId'] ?? $workspace->getMembers()[0]->getUserId());
+            $task = new Task(id: Uuid::v7(), workspaceId: $workspace->getId(), creatorId: $attributes['creatorId'] ?? $workspace->getMembers()[0]->getUserId(), origin: $attributes['origin']);
             $task->setTitle($attributes['title']);
             $task->setDescription($attributes['description']);
             $task->setDueDate($attributes['dueDate']);

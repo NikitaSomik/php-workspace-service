@@ -45,6 +45,10 @@ The rules it enforces now:
   missing ([0012](docs/adr/0012-synchronous-audit-log-one-transaction.md)).
 - **A task is found by what it says.** Search covers the title and the description and
   puts the best match first ([0013](docs/adr/0013-task-search-postgresql-full-text.md)).
+- **A task remembers the words it came from.** One created from the transcript of a meeting
+  keeps which meeting it was, who spoke and when, never the words themselves, and the tasks
+  of a meeting can be listed
+  ([0062](docs/adr/0062-a-task-keeps-a-reference-to-the-words-it-came-from-never-the-words.md)).
 - **A session can be ended.** Logging out ends the session of that device, and a new
   password ends those the user has on every device, within 15 minutes at most; only a
   sign-in with the old password in the very moment of the change may keep its session

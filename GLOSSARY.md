@@ -80,6 +80,10 @@ _Avoid_: closed, done, final (for a task)
 The one member who works on a task; always someone who may work on tasks.
 _Avoid_: owner (of a task), responsible, executor
 
+**Origin**:
+The words in a meeting that a task was created from: which meeting, who spoke and when. The words themselves are in Transcript.
+_Avoid_: source, quote (for the reference)
+
 **Cancellation reason** / **block reason**:
 The explanation a task keeps when it is cancelled or blocked.
 _Avoid_: comment, note

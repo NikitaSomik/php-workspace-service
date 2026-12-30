@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Task\Entity;
 
+use App\Shared\Persistence\Doctrine\DateTimeTzMillisecondsType;
 use App\Task\Enum\TaskStatus;
 use App\Task\Enum\TaskTransition;
 use App\Task\Exception\TaskAlreadyFinishedException;
@@ -11,6 +12,7 @@ use App\Task\Exception\TaskTransitionNotAllowedException;
 use App\Task\Repository\TaskRepository;
 use App\Task\ValueObject\BlockReason;
 use App\Task\ValueObject\CancellationReason;
+use App\Task\ValueObject\TaskOrigin;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -21,6 +23,7 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Entity(repositoryClass: TaskRepository::class)]
 #[ORM\Table(name: 'tasks')]
 #[ORM\Index(name: 'idx_tasks_workspace_id_assignee_id', columns: ['workspace_id', 'assignee_id'])]
+#[ORM\Index(name: 'idx_tasks_workspace_id_origin_meeting_id', columns: ['workspace_id', 'origin_meeting_id'], options: ['where' => '(origin_meeting_id IS NOT NULL)'])]
 #[ORM\Index(name: 'idx_tasks_search_vector', columns: ['search_vector'])]
 #[ORM\HasLifecycleCallbacks]
 class Task
@@ -97,6 +100,15 @@ class Task
     #[ORM\Column(nullable: true)]
     private ?int $assigneeId = null;
 
+    #[ORM\Column(type: UuidType::NAME, nullable: true)]
+    private ?Uuid $originMeetingId = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $originUserId = null;
+
+    #[ORM\Column(type: DateTimeTzMillisecondsType::NAME, nullable: true, columnDefinition: 'TIMESTAMP(3) WITH TIME ZONE DEFAULT NULL')]
+    private ?\DateTimeImmutable $originSaidAt = null;
+
     /**
      * Write-only on purpose: a transition adds its row here and nothing reads the collection, so
      * the history of a task is never loaded with it. Reading goes through the repository.
@@ -106,7 +118,7 @@ class Task
     #[ORM\OneToMany(targetEntity: TaskStatusChange::class, mappedBy: 'task', cascade: ['persist'], fetch: 'EXTRA_LAZY')]
     private Collection $statusChanges;
 
-    public function __construct(Uuid $id, Uuid $workspaceId, int $creatorId)
+    public function __construct(Uuid $id, Uuid $workspaceId, int $creatorId, ?TaskOrigin $origin = null)
     {
         $this->id = $id;
         $this->workspaceId = $workspaceId;
@@ -114,6 +126,12 @@ class Task
         $this->statusChanges = new ArrayCollection();
         $this->createdAt = new \DateTimeImmutable();
         $this->updatedAt = new \DateTimeImmutable();
+
+        if (null !== $origin) {
+            $this->originMeetingId = $origin->meetingId;
+            $this->originUserId = $origin->userId;
+            $this->originSaidAt = $origin->saidAt;
+        }
     }
 
     #[ORM\PreUpdate]
@@ -268,5 +286,14 @@ class Task
     public function getCreatorId(): int
     {
         return $this->creatorId;
+    }
+
+    public function getOrigin(): ?TaskOrigin
+    {
+        if (null === $this->originMeetingId || null === $this->originUserId || null === $this->originSaidAt) {
+            return null;
+        }
+
+        return new TaskOrigin($this->originMeetingId, userId: $this->originUserId, saidAt: $this->originSaidAt);
     }
 }

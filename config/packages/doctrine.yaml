@@ -8,6 +8,7 @@ doctrine:
 
         types:
             tsvector: MartinGeorgiev\Doctrine\DBAL\Types\Tsvector
+            datetimetz_milliseconds: App\Shared\Persistence\Doctrine\DateTimeTzMillisecondsType
 
         mapping_types:
             tsvector: !php/const MartinGeorgiev\Doctrine\DBAL\Type::TSVECTOR

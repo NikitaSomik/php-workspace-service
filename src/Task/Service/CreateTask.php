@@ -8,6 +8,7 @@ use App\Task\Entity\Task;
 use App\Task\Event\TaskCreated;
 use App\Task\Identity\TaskIdGenerator;
 use App\Task\ValueObject\TaskDetails;
+use App\Task\ValueObject\TaskOrigin;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -21,10 +22,10 @@ final class CreateTask
     ) {
     }
 
-    public function handle(Uuid $workspaceId, TaskDetails $details, int $creatorId): Task
+    public function handle(Uuid $workspaceId, TaskDetails $details, ?TaskOrigin $origin, int $creatorId): Task
     {
-        return $this->em->wrapInTransaction(function () use ($workspaceId, $details, $creatorId): Task {
-            $task = new Task(id: $this->taskIdGenerator->generate(), workspaceId: $workspaceId, creatorId: $creatorId);
+        return $this->em->wrapInTransaction(function () use ($workspaceId, $details, $origin, $creatorId): Task {
+            $task = new Task(id: $this->taskIdGenerator->generate(), workspaceId: $workspaceId, creatorId: $creatorId, origin: $origin);
             $task->setTitle($details->title);
             $task->setDescription($details->description);
             $task->setDueDate($details->dueDate);

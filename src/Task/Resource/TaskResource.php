@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Task\Resource;
 
 use App\Shared\Api\ResourceItem;
+use App\Task\DTO\TaskOriginDTO;
 use App\Task\Entity\Task;
 use App\Task\Enum\TaskStatus;
 use App\Task\Enum\TaskTransition;
+use App\Task\ValueObject\TaskOrigin;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -18,7 +20,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
         new OA\Property(property: 'id', type: 'string', format: 'uuid', example: '0195f2f7-1f0a-7db2-b6f6-5d1d48d6752b'),
         new OA\Property(
             property: 'attributes',
-            required: ['title', 'description', 'status', 'cancellation_reason', 'block_reason', 'due_date', 'created_at', 'updated_at'],
+            required: ['title', 'description', 'status', 'cancellation_reason', 'block_reason', 'due_date', 'origin', 'created_at', 'updated_at'],
             properties: [
                 new OA\Property(property: 'title', type: 'string', example: 'Buy milk'),
                 new OA\Property(property: 'description', type: 'string', example: '2 liters', nullable: true),
@@ -26,6 +28,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
                 new OA\Property(property: 'cancellation_reason', type: 'string', example: 'Task is no longer needed', nullable: true),
                 new OA\Property(property: 'block_reason', description: 'Set while the task is blocked', type: 'string', example: 'Waiting for access from the client', nullable: true),
                 new OA\Property(property: 'due_date', type: 'string', format: 'date', nullable: true),
+                new OA\Property(property: 'origin', ref: new Model(type: TaskOriginDTO::class), nullable: true),
                 new OA\Property(property: 'created_at', type: 'string', format: 'date-time'),
                 new OA\Property(property: 'updated_at', type: 'string', format: 'date-time'),
             ],
@@ -93,6 +96,7 @@ final readonly class TaskResource
                 'cancellation_reason' => $task->getCancellationReason(),
                 'block_reason' => $task->getBlockReason(),
                 'due_date' => $task->getDueDate()?->format('Y-m-d'),
+                'origin' => $this->origin($task->getOrigin()),
                 'created_at' => $task->getCreatedAt()->format(\DateTimeInterface::ATOM),
                 'updated_at' => $task->getUpdatedAt()->format(\DateTimeInterface::ATOM),
             ],
@@ -103,6 +107,20 @@ final readonly class TaskResource
             ],
             links: $this->links($task),
         );
+    }
+
+    /** @return array{meeting_id: string, user_id: int, said_at: string}|null */
+    private function origin(?TaskOrigin $origin): ?array
+    {
+        if (null === $origin) {
+            return null;
+        }
+
+        return [
+            'meeting_id' => $origin->meetingId->toRfc4122(),
+            'user_id' => $origin->userId,
+            'said_at' => $origin->saidAt->format(\DateTimeInterface::RFC3339_EXTENDED),
+        ];
     }
 
     /** @return array<string, string> */
