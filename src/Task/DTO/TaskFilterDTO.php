@@ -7,6 +7,7 @@ namespace App\Task\DTO;
 use App\Shared\Query\SearchQuery;
 use App\Task\Enum\TaskStatus;
 use App\Task\Query\AssigneeFilter;
+use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
@@ -32,6 +33,10 @@ readonly class TaskFilterDTO
         // At most nine digits: any such id fits the 32-bit assignee_id column.
         #[Assert\Regex(pattern: '/^(me|none|[1-9]\d{0,8})\z/', message: 'Use "me", "none" or the id of a user.')]
         public ?string $assignee = null,
+
+        #[Assert\NotBlank(allowNull: true)]
+        #[Assert\Uuid]
+        public ?string $meeting = null,
     ) {
     }
 
@@ -43,6 +48,11 @@ readonly class TaskFilterDTO
             'none' => AssigneeFilter::unassigned(),
             default => AssigneeFilter::assignedTo((int) $this->assignee),
         };
+    }
+
+    public function meetingId(): ?Uuid
+    {
+        return null === $this->meeting ? null : Uuid::fromString($this->meeting);
     }
 
     public function searchQuery(): ?SearchQuery

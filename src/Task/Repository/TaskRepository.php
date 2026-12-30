@@ -14,6 +14,7 @@ use App\Task\Enum\TaskStatus;
 use App\Task\Query\AssigneeFilter;
 use App\Task\Query\Specification\TaskAssigneeSpecification;
 use App\Task\Query\Specification\TaskDueRangeSpecification;
+use App\Task\Query\Specification\TaskMeetingSpecification;
 use App\Task\Query\Specification\TaskSearchRankSpecification;
 use App\Task\Query\Specification\TaskSearchSpecification;
 use App\Task\Query\Specification\TaskSortSpecification;
@@ -60,6 +61,7 @@ class TaskRepository extends ServiceEntityRepository
             new TaskStatusSpecification($query->filter->status),
             new TaskDueRangeSpecification($query->filter->dueFrom(), $query->filter->dueTo()),
             new TaskAssigneeSpecification($assignee),
+            new TaskMeetingSpecification($query->filter->meetingId()),
             // The chosen field comes first; relevance then breaks its ties, best match first. Without
             // a chosen field relevance is the sort itself, in the requested direction.
             new TaskSortSpecification(null === $field ? null : new Sort($field->value, $direction)),
@@ -103,6 +105,7 @@ class TaskRepository extends ServiceEntityRepository
             new TaskStatusSpecification($query->filter->status),
             new TaskDueRangeSpecification($query->filter->dueFrom(), $query->filter->dueTo()),
             new TaskAssigneeSpecification($assignee),
+            new TaskMeetingSpecification($query->filter->meetingId()),
         ]);
 
         return (int) $queryBuilder
