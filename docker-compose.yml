@@ -42,6 +42,7 @@ services:
   worker-stripe-events:
     extends:
       service: app
+    profiles: [billing]
     command: ["php", "bin/console", "messenger:consume", "stripe_events", "--bus=billing.bus", "--time-limit=3600", "--memory-limit=128M"]
     environment:
       XDEBUG_MODE: "off"
