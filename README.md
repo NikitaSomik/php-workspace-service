@@ -293,6 +293,19 @@ still fails after its retries is kept in PostgreSQL: `make queue-failed` lists t
 `make queue-stats` counts what is waiting. The worker and the relay run the code they
 started with, so `make restart-worker` after changing a handler or a fact's class.
 
+Stripe's events are handled by `worker-stripe-events`, which starts only with the `billing`
+profile, since nothing reaches it without `stripe listen`. Set the profile in the shell before
+`make up` and keep it for `make down`, so that both see the worker:
+
+```sh
+export COMPOSE_PROFILES=billing
+```
+
+Without it, a webhook still answers, but the subscription's id waits in the `stripe_events`
+queue and the workspace's plan does not change until the worker starts
+([0037](docs/adr/0037-a-stripe-webhook-is-a-signal-to-fetch-the-subscription-again.md)). A worker
+left over from a start with the profile is removed by `COMPOSE_PROFILES=billing make down`.
+
 The S3 storage for the whole platform's files, RustFS, runs here too: the recordings of
 meetings wait there until their transcription is done or has failed. The containers on
 `workspace-network` reach it as `http://s3:9000`
